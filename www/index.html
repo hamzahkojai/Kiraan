@@ -3790,6 +3790,260 @@ addBtn();
   const gapOk=(a,b)=>(new Date(b)-new Date(a))/864e5<=4;
   const FUT=32;   // zon SELEPAS = 32 candle M15 = 8 jam
 
+  // =====================================================================
+  // STEP 2 · padankan CANDLE TERKINI (screenshot zoom) dengan pasangan Step 1
+  // =====================================================================
+  let LAST1=null, IMG2=null, DET2=null, RES2=null;
+  // ---- baca candle dari screenshot MT5 (warna naik/turun, badan & sumbu) ----
+  function detectCandles(img){
+    const W=Math.min(1400,img.naturalWidth), Hh=Math.round(img.naturalHeight*W/img.naturalWidth);
+    const cv=document.createElement('canvas'); cv.width=W; cv.height=Hh;
+    const cx=cv.getContext('2d',{willReadFrequently:true}); cx.drawImage(img,0,0,W,Hh);
+    const px=cx.getImageData(0,0,W,Hh).data;
+    const hist={}; let bg=[0,0,0], best=0;
+    for(let y=0;y<Hh;y+=4)for(let x=0;x<W;x+=4){const i=(y*W+x)*4,k=(px[i]>>4)+'_'+(px[i+1]>>4)+'_'+(px[i+2]>>4);hist[k]=(hist[k]||0)+1;if(hist[k]>best){best=hist[k];bg=[px[i],px[i+1],px[i+2]];}}
+    const cls=new Uint8Array(W*Hh), gray=new Uint8Array(W*Hh);
+    for(let y=0;y<Hh;y++)for(let x=0;x<W;x++){
+      const i=(y*W+x)*4, r=px[i], g=px[i+1], b=px[i+2], mx=Math.max(r,g,b), mn=Math.min(r,g,b), sat=mx?(mx-mn)/mx:0;
+      if(sat>=.22 && mx>=60){                                   // .22: sumbu nipis (warna pudar sebab JPEG) tetap dikira
+        let h; const d=mx-mn; if(mx===r) h=((g-b)/d)%6; else if(mx===g) h=(b-r)/d+2; else h=(r-g)/d+4; h*=60; if(h<0) h+=360;
+        if(h<=25||h>=330) cls[y*W+x]=2; else if(h>=70&&h<=265) cls[y*W+x]=1;
+      } else if(sat<.14 && Math.abs(r-bg[0])+Math.abs(g-bg[1])+Math.abs(b-bg[2])>70) gray[y*W+x]=1;
+    }
+    // bingkai: bawah (garis kelabu), kanan (garis kelabu), atas (bar SELL/BUY berwarna / garis)
+    let B=null; for(let y=Math.floor(Hh*.97);y>Hh*.5;y--){let c=0;for(let x=0;x<W;x++)c+=gray[y*W+x];if(c>W*.5){B=y;break;}}
+    if(B==null) B=Math.floor(Hh*.9);
+    let T=Math.floor(Hh*.05);
+    { let run=0; const xw=Math.floor(W*.8); for(let y=0;y<Hh*.4;y++){let c=0,g=0;for(let x=0;x<W;x++){ if(x<xw) c+=cls[y*W+x]?1:0; g+=gray[y*W+x];}
+        if(c>xw*.3){ if(++run>=8) T=Math.max(T,y+3); } else run=0;       // bar SELL/BUY (tebal) — abaikan kotak harga di paksi kanan       // bar SELL/BUY (tebal) — bukan garis harga nipis
+        if(g>W*.6 && y<Hh*.2) T=Math.max(T,y+3); } }
+    let R=null; for(let x=Math.floor(W*.995);x>W*.5;x--){let c=0;for(let y=T;y<B;y++)c+=gray[y*W+x];if(c>(B-T)*.6){R=x;break;}}
+    if(R==null) R=Math.floor(W*.86);
+    const L=0, x1=R-2, y0=T, y1=B-2;
+    // buang garis harga mendatar (bid/ask)
+    for(let y=y0;y<y1;y++){let c=0;for(let x=L;x<x1;x++)if(cls[y*W+x])c++; if(c>(x1-L)*.35) for(let x=L;x<x1;x++)cls[y*W+x]=0;}
+    // label simbol kiri atas (biru) — buang
+    const lblY=y0+Math.round((y1-y0)*.07), lblX=Math.round(W*.45);
+    for(let y=y0;y<Math.min(y1,lblY);y++)for(let x=L;x<lblX;x++){const i=(y*W+x)*4,r=px[i],g=px[i+1],b=px[i+2]; if(cls[y*W+x]===1 && b>g+30) cls[y*W+x]=0;}
+    // kumpul kolum → blob candle
+    const colN=new Int32Array(W);
+    for(let x=L;x<x1;x++){let c=0;for(let y=y0;y<y1;y++)if(cls[y*W+x])c++;colN[x]=c;}
+    let blobs=[], st=-1;
+    for(let x=L;x<=x1;x++){const on=x<x1&&colN[x]>0; if(on&&st<0)st=x; if(!on&&st>=0){blobs.push([st,x-1]);st=-1;}}
+    if(!blobs.length) return null;
+    const ws=blobs.map(b=>b[1]-b[0]+1).sort((a,b)=>a-b), wMed=ws[ws.length>>1];
+    const cens=blobs.map(b=>(b[0]+b[1])/2), gaps=[]; for(let i=1;i<cens.length;i++) gaps.push(cens[i]-cens[i-1]);
+    gaps.sort((a,b)=>a-b); let pitch=gaps.length?gaps[gaps.length>>1]:wMed+2;
+    if(pitch<wMed) pitch=wMed+1;
+    const split=[]; blobs.forEach(b=>{ const w=b[1]-b[0]+1, k=Math.max(1,Math.round(w/pitch)); if(k===1||w<wMed*1.7){split.push(b);return;}
+      for(let j=0;j<k;j++) split.push([Math.round(b[0]+j*w/k), Math.round(b[0]+(j+1)*w/k)-1]); });
+    const out=[];
+    split.forEach(b=>{
+      let hi=1e9,lo=-1,up=0,dn=0; const rows=new Map();
+      for(let x=b[0];x<=b[1];x++)for(let y=y0;y<y1;y++){const c=cls[y*W+x]; if(!c) continue; if(c===1)up++;else dn++; if(y<hi)hi=y; if(y>lo)lo=y; rows.set(y,(rows.get(y)||0)+1);}
+      if(lo<0||lo-hi<1) return;
+      // kekalkan segmen menegak terbesar sahaja (buang serpihan teks/label yang terpisah jauh)
+      { const segs=[]; let s0=-1,last=-1,cnt=0;
+        for(let y=hi;y<=lo;y++){ const v=rows.get(y)||0; if(!v) continue; if(s0<0||y-last>Math.max(14,pitch*1.5)){ if(s0>=0) segs.push([s0,last,cnt]); s0=y; cnt=0; } last=y; cnt+=v; }
+        if(s0>=0) segs.push([s0,last,cnt]);
+        if(segs.length>1){ segs.sort((a,b)=>b[2]-a[2]); const k=segs[0]; hi=k[0]; lo=k[1];
+          rows.forEach((v,y)=>{ if(y<hi||y>lo) rows.delete(y); }); } }
+      if(lo-hi<1) return;
+      if(hi<Hh*.06) return;
+      let bw=0; rows.forEach(v=>{ if(v>bw) bw=v; });
+      let bt=null,bb=null;
+      if(bw>=3){ const th=Math.max(2,bw*.6); let cs=-1,ce=-1,bs=-1,be=-1,gap=0;
+        for(let y=hi;y<=lo+1;y++){ const ok=(rows.get(y)||0)>=th;
+          if(ok){ if(cs<0)cs=y; ce=y; gap=0; } else if(cs>=0){ if(++gap>2||y>lo){ if(ce-cs>be-bs){bs=cs;be=ce;} cs=-1; gap=0; } } }
+        if(cs>=0&&ce-cs>be-bs){bs=cs;be=ce;}
+        if(bs>=0){bt=bs;bb=be;} }
+      if(bt==null){ const m=(hi+lo)/2; bt=bb=m; }
+      const isUp=up>=dn;
+      out.push({x:(b[0]+b[1])/2, w:b[1]-b[0]+1, hi, lo, bt, bb, up:isUp,
+        o:-(isUp?bb:bt), h:-hi, l:-lo, c:-(isUp?bt:bb)});
+    });
+    out.sort((a,b)=>a.x-b.x);
+    // buang candle 'palsu' yang terlalu rapat (teks, ikon)
+    const fin=[]; out.forEach(c=>{ const p=fin[fin.length-1]; if(p&&c.x-p.x<pitch*.45){ if(c.lo-c.hi>p.lo-p.hi) fin[fin.length-1]=c; } else fin.push(c); });
+    // isi candle yang tertinggal (doji putih/kelabu) supaya urutan tak lari
+    const full=[]; fin.forEach((c,i)=>{ const p=full[full.length-1];
+      if(p){ const k=Math.round((c.x-p.x)/pitch)-1; for(let j=1;j<=k&&k<=3;j++){ const yy=p.up?p.bt:p.bb;
+        full.push({x:p.x+(c.x-p.x)*j/(k+1), w:1, hi:yy, lo:yy, bt:yy, bb:yy, up:true, o:-yy, h:-yy, l:-yy, c:-yy, fill:true}); } }
+      full.push(c); });
+    return {cands:full, pitch, box:{x0:L,x1,y0,y1}, W, H:Hh, sc:img.naturalWidth/W};
+  }
+  // ---- jarak bentuk candle (dinormalkan ikut tetingkap sendiri, candle terbaru lebih berat) ----
+  function normC(arr){ let lo=1e9,hi=-1e9; arr.forEach(v=>{ if(v[2]<lo)lo=v[2]; if(v[1]>hi)hi=v[1]; }); const r=(hi-lo)||1; return arr.map(v=>v.map(x=>(x-lo)/r)); }
+  function candDist(A,B){
+    const n=A.length; let s=0, ws=0, dp=0, dw=0;
+    for(let i=0;i<n;i++){ const a=A[i], b=B[i], w=.55+.9*i/(n-1||1);
+      s+=w*(2*(a[3]-b[3])**2+(a[0]-b[0])**2+.7*(a[1]-b[1])**2+.7*(a[2]-b[2])**2); ws+=w*4.4;
+      const ba=a[3]-a[0], bb=b[3]-b[0], g=(Math.abs(ba)+Math.abs(bb))*w; if(ba*bb<0) dp+=g; dw+=g; }
+    return s/ws + .22*(dw?dp/dw:0);
+  }
+  const hmIdx=i=>{ const m=60+i*15; return String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0'); };
+  function step2Run(nUse){
+    if(!LAST1||!DET2) return;
+    const all=DET2.cands, n=Math.max(8,Math.min(all.length,nUse||all.length));
+    const qc=all.slice(-n), Qn=normC(qc.map(c=>[c.o,c.h,c.l,c.c]));
+    const S=LAST1.S, out=[];
+    LAST1.res.slice(0,30).forEach((r,ri)=>{
+      const ser=[], add=(d,arr,from)=>{ if(!arr) return; for(let k=from;k<arr.length;k++) ser.push({d,k,v:arr[k]}); };
+      if(r.c0) add(r.D0, r.c0, Math.max(0,r.c0.length-40));
+      const s1=ser.length; add(r.D1, r.c1, 0);
+      const s2=ser.length; add(r.D2, r.c2, 0);
+      const e2=ser.length-1;
+      if(r.D3) add(r.D3, closes(r.D3), 0);
+      const en=s2+Math.max(0,S.nT-1);
+      let best=null;
+      for(let e=Math.max(n-1,s1+Math.floor(n/2)); e<=Math.min(e2,ser.length-9); e++){
+        const H_=normC(ser.slice(e-n+1,e+1).map(o=>o.v));
+        const d=candDist(Qn,H_)+.06*Math.min(1,((e-en)/48)**2);
+        if(!best||d<best.d) best={d,e};
+      }
+      if(!best) return;
+      const e=best.e, now=ser[e].v[3], aft=ser.slice(e+1,e+1+FUT).map(o=>o.v);
+      let after=null;
+      if(aft.length){ let hi=-1e9,lo=1e9,hiI=0,loI=0; aft.forEach((v,i)=>{ if(v[1]>hi){hi=v[1];hiI=i;} if(v[2]<lo){lo=v[2];loI=i;} });
+        after={chg:aft[aft.length-1][3]-now, hi:hi-now, lo:lo-now, hiH:(hiI+1)/4, loH:(loI+1)/4}; }
+      const st=ser[e-n+1], en_=ser[e];
+      out.push({r,ri,ser,e,n,d:best.d,sim:Math.max(0,Math.min(99,Math.round(100*(1-best.d/.25)))),after,now,
+        from:st.d+' '+hmIdx(st.k), to:en_.d+' '+hmIdx(en_.k), endDay:en_.d, endHm:hmIdx(en_.k)});
+    });
+    out.sort((a,b)=>a.d-b.d);
+    RES2=out.slice(0,10);
+    paint2(qc);
+  }
+  function paint2(qc){
+    const top=RES2, el=$('ks2Res'); if(!el) return;
+    const dir=a=>!a?'':(a.chg>1.5?'NAIK':a.chg<-1.5?'TURUN':'SIDEWAY');
+    const ic={NAIK:'▲',TURUN:'▼',SIDEWAY:'↔'}, col={NAIK:'var(--grn)',TURUN:'var(--red)',SIDEWAY:'var(--mut)'};
+    const usd=v=>(v>=0?'+':'−')+'$'+Math.abs(v).toFixed(1);
+    const cnt={NAIK:0,TURUN:0,SIDEWAY:0}; top.slice(0,5).forEach(m=>{ const k=dir(m.after); if(k) cnt[k]++; });
+    el.innerHTML=`<div style="margin:14px 0 4px;font-weight:800;color:var(--gold)">🎯 TOP ${top.length} · CANDLE PALING SAMA (${qc.length} candle terakhir)</div>
+      <div class="h" style="margin-bottom:8px">Dicari dalam 30 pasangan Step 1 · Top 5 lepas "sekarang": <b style="color:var(--grn)">${cnt.NAIK}▲</b> <b style="color:var(--red)">${cnt.TURUN}▼</b> <b>${cnt.SIDEWAY}↔</b></div>
+      ${top.map((m,i)=>{ const k=dir(m.after); return `<div class="ksRow" style="padding:8px;border:1px solid var(--ln);border-radius:10px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px">
+          <span style="font-size:.82em"><b style="color:var(--mut)">#${i+1}</b> <b>${m.endDay}</b> ${m.from.slice(11)}→${m.endHm} <span style="color:var(--mut)">· dari pasangan #${m.ri+1}</span></span>
+          <b style="color:var(--gold)">≈${m.sim}%</b></div>
+        <canvas id="ks2Mini${i}" class="ks2Pair" width="1000" height="700" style="width:100%;height:auto;display:block;margin-top:6px;border-radius:7px;background:#0b0e14"></canvas>
+        ${m.after?`<div style="font-size:.8em;margin-top:5px;color:${col[k]};font-weight:700">Lepas sekarang (8 jam): ${ic[k]} ${k} ${usd(m.after.chg)} <span style="color:var(--mut);font-weight:500">· high ${usd(m.after.hi)} ~${m.after.hiH.toFixed(1)}j · low ${usd(m.after.lo)} ~${m.after.loH.toFixed(1)}j</span></div>`:''}
+        <div style="display:flex;gap:6px;margin-top:6px">
+          <button class="btn2 ks2Fav" data-i="${i}" style="flex:1.15;padding:7px;font-size:.78em">☆ Favorit</button>
+          <button class="btn2 ks2Big" data-i="${i}" style="flex:1;padding:7px;font-size:.78em">🔍 Besar</button>
+          <button class="btn2 ks2Save" data-i="${i}" style="flex:1;padding:7px;font-size:.78em">⬇ Simpan</button></div></div>`; }).join('')}`;
+    top.forEach((m,i)=>setTimeout(()=>{ try{ candleCanvas($('ks2Mini'+i),m,qc,i,1); }catch(e){ console.warn(e); } },30*i));
+    const hd=i=>{ const c=document.createElement('canvas'); candleCanvas(c,top[i],qc,i,2.5); return c; };
+    const fname=i=>'KIRAAN_CANDLE_'+CURDATE+'_'+top[i].endDay+'_'+top[i].endHm.replace(':','')+'.png';
+    const big=i=>{ const c=hd(i); lightbox(c.toDataURL('image/png'), fname(i)); };
+    el.querySelectorAll('.ks2Big,.ks2Pair').forEach(b=>b.onclick=()=>big(+(b.dataset.i??b.id.replace('ks2Mini',''))));
+    el.querySelectorAll('.ks2Save').forEach(b=>b.onclick=async()=>{ const i=+b.dataset.i, o=b.textContent; b.textContent='⏳';
+      try{ await kgSaveFile(hd(i).toDataURL('image/png'), fname(i)); b.textContent='✓ Disimpan'; }catch(e){ b.textContent='⚠ Gagal'; } setTimeout(()=>b.textContent=o,1600); });
+    const key2=m=>'scan2|'+CURDATE+'|'+m.endDay+'|'+m.endHm;
+    const has2=m=>Array.isArray(FB)&&FB.some(e=>e&&e.scanKey===key2(m));
+    const paintF=(b,on)=>{ b.textContent=on?'★ Dalam jurnal':'☆ Favorit'; b.style.color=on?'#f2c55c':''; b.style.boxShadow=on?'0 0 0 1.5px rgba(242,197,92,.55)':''; };
+    el.querySelectorAll('.ks2Fav').forEach(b=>{ const m=top[+b.dataset.i]; paintF(b,has2(m));
+      b.onclick=async()=>{ const k=key2(m), ix=FB.findIndex(e=>e&&e.scanKey===k);
+        if(ix>=0){ const v=FB[ix]; if(v.imgId) try{ idbDel(v.imgId); }catch(e){} FB.splice(ix,1); saveFB(); paintF(b,false); return; }
+        const a=m.after, dr=!a?'':(a.chg>1.5?'▲ NAIK':a.chg<-1.5?'▼ TURUN':'↔ SIDEWAY');
+        const note='🎯 CANDLE SAMA · '+m.sim+'%\n'+m.from+' → '+m.endHm+' (server)\nDari pasangan Step 1 #'+(m.ri+1)+': semalam ≈ '+m.r.D1+' → hari ni ≈ '+m.r.D2+'\n'+
+          (a?'Lepas sekarang (8 jam): '+dr+' '+usd(a.chg)+' · high '+usd(a.hi)+' ~'+a.hiH.toFixed(1)+'j · low '+usd(a.lo)+' ~'+a.loH.toFixed(1)+'j\n':'')+qc.length+' candle terakhir dipadankan';
+        const entry={t:Date.now(), date:CURDATE||new Date().toISOString().slice(0,10), note, scanKey:k};
+        try{ const du=hd(+b.dataset.i).toDataURL('image/jpeg',.93); const id=newImgId(); await idbPut(id,du); entry.imgId=id; }catch(e){}
+        FB.unshift(entry); FB=FB.slice(0,500); saveFB(); paintF(b,true);
+        try{ navigator.vibrate&&navigator.vibrate([8,40,8]); }catch(e){} }; });
+    setTimeout(()=>{ const h=el.firstElementChild; if(h) h.scrollIntoView({behavior:'smooth',block:'start'}); },80);
+  }
+  // ---- gambar 2 tingkat: atas = screenshot candle kau (zoom) + bayang, bawah = candle sejarah besar + SELEPAS ----
+  function candleCanvas(cv,m,qc,rank,SC){
+    if(!cv||!IMG2||!DET2) return;
+    SC=SC||1; const W=1000, TH=330, gap=30, foot=62, Hc=TH*2+gap*2+foot;
+    cv.width=W*SC; cv.height=Hc*SC; const g=cv.getContext('2d'); g.setTransform(SC,0,0,SC,0,0); g.imageSmoothingQuality='high';
+    g.fillStyle='#0b0e14'; g.fillRect(0,0,W,Hc);
+    const n=qc.length, F=Math.min(FUT, m.ser.length-1-m.e), tot=n+Math.max(F,16), kx=W/tot, Xn=n*kx;
+    const yT=gap, yB=TH+gap*2, D=DET2, sc=D.sc, p=D.pitch;
+    // ATAS: potong screenshot
+    let qhi=1e9,qlo=-1e9; qc.forEach(c=>{ if(c.hi<qhi)qhi=c.hi; if(c.lo>qlo)qlo=c.lo; });
+    const span=Math.max(10,qlo-qhi), sy0=Math.max(0,(qhi-span*.12))*sc, sy1=Math.min(D.H,(qlo+span*.12))*sc;
+    const sx0=(qc[0].x-p/2)*sc, sx1=(qc[n-1].x+p/2)*sc;
+    g.fillStyle='#000'; g.fillRect(0,yT,Xn,TH);
+    g.drawImage(IMG2, sx0, sy0, Math.max(1,sx1-sx0), Math.max(1,sy1-sy0), 0, yT, Xn, TH);
+    const toY=yy=>yT+(yy*sc-sy0)/(sy1-sy0)*TH;
+    g.fillStyle='#161b26'; g.fillRect(Xn,yT,W-Xn,TH);
+    const win=m.ser.slice(m.e-n+1,m.e+1).map(o=>o.v); let hh=-1e9,ll=1e9; win.forEach(v=>{ if(v[1]>hh)hh=v[1]; if(v[2]<ll)ll=v[2]; });
+    const ppu=((qlo-qhi)*sc/(sy1-sy0)*TH)/Math.max(.3,hh-ll), yNow=toY(qc[n-1].up?qc[n-1].bt:qc[n-1].bb);
+    const aft=m.ser.slice(m.e+1,m.e+1+F).map(o=>o.v);
+    if(aft.length){ const clip=y=>Math.max(yT+2,Math.min(yT+TH-2,y)), X=i=>Xn+(i+.5)*kx;
+      g.setLineDash([6,6]); g.strokeStyle='rgba(240,185,61,.55)'; g.lineWidth=1; g.beginPath(); g.moveTo(Xn,yNow); g.lineTo(W,yNow); g.stroke(); g.setLineDash([]);
+      aft.forEach((v,i)=>{ const up=v[3]>=v[0], c=up?'rgba(42,167,234,.55)':'rgba(232,40,47,.55)'; g.strokeStyle=c; g.fillStyle=c; g.lineWidth=1;
+        const x=X(i); g.beginPath(); g.moveTo(x,clip(yNow-(v[1]-m.now)*ppu)); g.lineTo(x,clip(yNow-(v[2]-m.now)*ppu)); g.stroke();
+        const a=clip(yNow-(Math.max(v[0],v[3])-m.now)*ppu), b=clip(yNow-(Math.min(v[0],v[3])-m.now)*ppu); g.fillRect(x-kx*.3,a,kx*.6,Math.max(1,b-a)); });
+      g.fillStyle='#f0b93d'; g.font='700 14px system-ui'; g.fillText('BAYANG SEJARAH',Xn+6,yT+17); }
+    // BAWAH: candle sejarah
+    const bars=m.ser.slice(m.e-n+1,m.e+1+F);
+    let lo=1e9,hi=-1e9; bars.forEach(o=>{ if(o.v[1]>hi)hi=o.v[1]; if(o.v[2]<lo)lo=o.v[2]; }); const pd=(hi-lo)*.06||1; lo-=pd; hi+=pd;
+    const Yb=v=>yB+(1-(v-lo)/(hi-lo))*TH;
+    g.fillStyle='#000'; g.fillRect(0,yB,W,TH); g.fillStyle='rgba(240,185,61,.07)'; g.fillRect(Xn,yB,W-Xn,TH);
+    bars.forEach((o,i)=>{ const [op,h,l,c]=o.v, up=c>=op, col=up?'#2aa7ea':'#e8282f', x=(i+.5)*kx;
+      g.strokeStyle=col; g.fillStyle=col; g.lineWidth=Math.max(1,kx*.12); g.beginPath(); g.moveTo(x,Yb(h)); g.lineTo(x,Yb(l)); g.stroke();
+      const bw=Math.max(1.5,kx*.62), a=Yb(Math.max(op,c)), b=Yb(Math.min(op,c)); g.fillRect(x-bw/2,a,bw,Math.max(1,b-a));
+      if(i>0&&bars[i-1].d!==o.d){ g.setLineDash([5,5]); g.strokeStyle='rgba(150,160,180,.7)'; g.lineWidth=1.5; g.beginPath(); g.moveTo(i*kx,yB); g.lineTo(i*kx,yB+TH); g.stroke(); g.setLineDash([]);
+        g.fillStyle='rgba(170,180,200,.95)'; g.font='600 12px system-ui'; g.fillText(o.d.slice(2),i*kx+4,yB+TH-6); } });
+    g.setLineDash([6,6]); g.strokeStyle='rgba(240,185,61,.7)'; g.lineWidth=1.5; g.beginPath(); g.moveTo(Xn,Yb(m.now)); g.lineTo(W,Yb(m.now)); g.stroke(); g.setLineDash([]);
+    g.strokeStyle='#f0b93d'; g.lineWidth=3; [yT,yB].forEach(yy=>{ g.beginPath(); g.moveTo(Xn,yy); g.lineTo(Xn,yy+TH); g.stroke(); });
+    const f=(w,s)=>g.font=w+' '+s+'px system-ui,Segoe UI,sans-serif';
+    f('800',19); g.fillStyle='#f0b93d'; g.fillText('CANDLE TERKINI · '+n+' candle',8,21);
+    f('800',18); g.fillStyle='#e8eef7'; g.fillText('#'+(rank+1)+'  '+m.from+' → '+m.endHm+'  ·  '+m.sim+'%',8,TH+gap+21);
+    f('700',14); g.fillStyle='#f0b93d'; g.fillText('SELEPAS '+(F/4).toFixed(0)+' JAM →',Math.min(W-130,Xn+6),TH+gap+20);
+    const a=m.after;
+    if(a){ const dr=a.chg>1.5?'NAIK':a.chg<-1.5?'TURUN':'SIDEWAY', ic={NAIK:'▲',TURUN:'▼',SIDEWAY:'↔'}[dr], cl={NAIK:'#26c281',TURUN:'#ff5c6c',SIDEWAY:'#b4bece'}[dr], u=v=>(v>=0?'+':'-')+'$'+Math.abs(v).toFixed(1);
+      f('700',17); g.fillStyle=cl; g.fillText(`Lepas 'sekarang':  ${ic} ${dr} ${u(a.chg)} · high ${u(a.hi)} ~${a.hiH.toFixed(1)}j · low ${u(a.lo)} ~${a.loH.toFixed(1)}j`,8,TH*2+gap*2+24); }
+    f('600',14); g.fillStyle='#8a99b3'; g.fillText('Pasangan Step 1 #'+(m.ri+1)+': semalam ≈ '+m.r.D1+' → hari ni ≈ '+m.r.D2+' · masa server XM',8,TH*2+gap*2+50);
+  }
+  function step2Preview(){
+    const c=$('ks2Cv'); if(!c||!IMG2) return; const D=DET2;
+    c.style.display='block';
+    if(!D){ c.width=IMG2.naturalWidth; c.height=IMG2.naturalHeight; c.getContext('2d').drawImage(IMG2,0,0); $('ks2Msg').innerHTML='⚠ Tak jumpa candle. Pastikan screenshot chart MT5 (candle warna).'; return; }
+    const sc=D.sc, oy=Math.round(D.box.y0*sc), oh=Math.round((D.box.y1-D.box.y0)*sc);          // tunjuk kawasan chart sahaja
+    c.width=IMG2.naturalWidth; c.height=oh; const g=c.getContext('2d'); g.drawImage(IMG2,0,oy,c.width,oh,0,0,c.width,oh); g.translate(0,-oy);
+    const nU=+($('ks2N')||{}).value||D.cands.length, first=D.cands.length-nU;
+    g.lineWidth=Math.max(2,c.width/400);
+    D.cands.forEach((k,i)=>{ g.strokeStyle=i>=first?'#ff6bd6':'rgba(255,107,214,.25)'; g.strokeRect((k.x-D.pitch*.42)*sc,k.hi*sc-2,D.pitch*.84*sc,(k.lo-k.hi)*sc+4); });
+  }
+  function step2Load(file){
+    const im=new Image(); im.onload=()=>{
+      IMG2=im; try{ DET2=detectCandles(im); }catch(e){ DET2=null; console.warn(e); }
+      const n=DET2?DET2.cands.length:0;
+      const sl=$('ks2NWrap');
+      if(n>=8){ sl.style.display='block'; const r=$('ks2N'); r.max=n; r.min=Math.min(12,n); r.value=Math.min(n,60); $('ks2NV').textContent=r.value;
+        $('ks2Msg').innerHTML='✅ <b>'+n+' candle</b> dikesan (kotak pink = candle yang app nampak). Guna <b>'+r.value+'</b> candle terakhir untuk padankan.';
+        step2Preview(); step2Run(+r.value);
+      } else { sl.style.display='none'; step2Preview(); $('ks2Msg').innerHTML='⚠ Cuma '+n+' candle dikesan — zoom sampai candle nampak jelas (30–80 candle) & screenshot semula.'; }
+    };
+    im.src=URL.createObjectURL(file);
+  }
+  function step2Card(){
+    return `<div id="ks2Card" style="margin:10px 0 14px;padding:12px;border-radius:16px;border:1.5px solid rgba(240,185,61,.45);background:linear-gradient(160deg,rgba(240,185,61,.10),transparent 70%)">
+      <div style="font-weight:800;color:var(--gold)">🔎 STEP 2 · Padankan candle terkini</div>
+      <div class="h" style="margin:4px 0 8px">Zoom chart M15 kat MT5 sampai candle nampak jelas (30–80 candle terakhir), screenshot, upload sini. App cari bahagian yang candle dia paling sama dalam 30 pasangan Step 1 — tunjuk candle besar & apa jadi lepas tu.</div>
+      <button class="btn2" id="ks2Up" style="width:100%;padding:11px">🖼️ Upload screenshot candle (zoom)</button>
+      <input type="file" id="ks2File" accept="image/*" hidden>
+      <canvas id="ks2Cv" style="width:100%;height:auto;display:none;margin-top:8px;border-radius:10px;background:#05070d"></canvas>
+      <div id="ks2NWrap" style="display:none;font-size:.78em;color:var(--mut);margin-top:8px">Bilangan candle terakhir dipadankan: <b id="ks2NV" style="color:var(--gold)"></b>
+        <input type="range" id="ks2N" min="8" max="60" value="40" style="width:100%"></div>
+      <div id="ks2Msg" class="h" style="margin-top:6px"></div>
+    </div><div id="ks2Res"></div>`;
+  }
+  function step2Bind(){
+    const up=$('ks2Up'), fi=$('ks2File'); if(!up) return;
+    up.onclick=()=>fi.click();
+    fi.onchange=e=>{ const f=e.target.files[0]; if(f) step2Load(f); e.target.value=''; };
+    const r=$('ks2N'); r.oninput=()=>{ $('ks2NV').textContent=r.value; step2Preview(); };
+    r.onchange=()=>{ $('ks2Msg').innerHTML='✅ <b>'+DET2.cands.length+' candle</b> dikesan · guna <b>'+r.value+'</b> candle terakhir.'; step2Run(+r.value); };
+    if(IMG2&&DET2&&DET2.cands.length>=8){ const n=DET2.cands.length; $('ks2NWrap').style.display='block'; r.max=n; r.min=Math.min(12,n); r.value=Math.min(n,60); $('ks2NV').textContent=r.value;
+      $('ks2Msg').innerHTML='✅ Guna semula screenshot candle tadi (<b>'+n+' candle</b>). Upload baru bila market bergerak.'; step2Preview(); step2Run(+r.value); }
+  }
+
   function scan2d(){
     const S=SEG;
     const wT=S.nT>=4?0.55:0, wS=wT?0.35:0.6, wK=S.nK>=3?(wT?0.10:0.4):0;
@@ -3836,14 +4090,15 @@ addBtn();
     M.forEach(m=>{ m.sim=null; m.score=9; });
     res.forEach(r=>r.ms.forEach(m=>{ if(m.sim==null||r.sim>m.sim){ m.sim=r.sim; m.score=r.d; } }));
     const top=res.slice(0,20);
+    LAST1={res,S};
     const dir=a=>!a?'':(a.chg>1.5?'NAIK':a.chg<-1.5?'TURUN':'SIDEWAY');
     const cnt={NAIK:0,TURUN:0,SIDEWAY:0}; top.slice(0,10).forEach(r=>{ const k=dir(r.after); if(k) cnt[k]++; });
     const ic={NAIK:'▲',TURUN:'▼',SIDEWAY:'↔'}, col={NAIK:'var(--grn)',TURUN:'var(--red)',SIDEWAY:'var(--mut)'};
     const usd=v=>(v>=0?'+':'−')+'$'+Math.abs(v).toFixed(1);
     const sh=d=>d.slice(2).split('-').reverse().join('/');
     const tag=r=>r.ms.map(m=>`${sh(m.date)} = ${m.beza} (Δ${m.sel}) → ${m.date===r.D1?'semalam':'hari ni'}`).join(' · ');
-    $('ksRes').innerHTML=`
-      <div style="margin:10px 0 4px;font-weight:800;color:var(--gold)">TOP ${top.length} PASANGAN (semalam + hari ni) · beza ${CURBZ??SB[CURDATE]??''}</div>
+    $('ksRes').innerHTML=step2Card()+`
+      <div style="margin:10px 0 4px;font-weight:800;color:var(--gold)">STEP 1 · TOP ${top.length} PASANGAN (semalam + hari ni) · beza ${CURBZ??SB[CURDATE]??''}</div>
       <div class="h" style="margin-bottom:8px">${S.nK?`kemarin ${S.nK} · `:''}semalam ${S.nS}${S.sFull?'':' (separuh)'} · hari ni ${S.nT} candle (01:00 → ~${S.hh})${wT?'':' · 🌅 mod pagi: banding kemarin + semalam'}
         <br>Top 10 lepas "sekarang": <b style="color:var(--grn)">${cnt.NAIK}▲</b> <b style="color:var(--red)">${cnt.TURUN}▼</b> <b>${cnt.SIDEWAY}↔</b></div>
       ${top.map((r,i)=>{ const k=dir(r.after); return `<div class="ksRow" data-i="${i}" style="padding:8px;border:1px solid var(--ln);border-radius:10px;margin-bottom:8px;cursor:pointer">
@@ -3860,6 +4115,7 @@ addBtn();
       <div class="h" style="margin-top:6px">${res.length} pasangan dibanding${missingDates().length?` · ${missingDates().length} tarikh belum ada data candle (tekan ⬇ Tarik data)`:''}</div>`;
     // lukis satu-satu supaya phone tak tersangkut
     top.forEach((r,i)=>setTimeout(()=>{ try{ pairCanvas($('ksMini'+i),r,Q,S,i,{sh,tag}); }catch(e){ console.warn(e); } }, 30*i));
+    step2Bind();
     document.querySelectorAll('.ksOpen').forEach(el=>el.onclick=()=>{
       const r=top[+el.dataset.i]; const m=r&&r.ms[0]; if(!m) return;
       close(); OPENBK=m.bk.toFixed(1); draw(m); renderMatches();
