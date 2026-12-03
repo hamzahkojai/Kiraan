@@ -1,0 +1,12 @@
+{
+  "appId": "app.kiraangold.android",
+  "appName": "KIRAAN GOLD",
+  "webDir": "www",
+  "backgroundColor": "#0b0e0d",
+  "android": {
+    "backgroundColor": "#0b0e0d",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

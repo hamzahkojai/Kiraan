@@ -1,0 +1,15 @@
+{
+  "name": "kiraan-gold-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KIRAAN GOLD — app Android (Capacitor) yang membalut web app KIRAAN GOLD",
+  "scripts": {
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^9.0.0",
+    "@capacitor/app": "^9.0.2",
+    "@capacitor/cli": "^9.0.0",
+    "@capacitor/core": "^9.0.0"
+  }
+}

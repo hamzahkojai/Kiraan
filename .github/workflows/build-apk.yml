@@ -1,0 +1,70 @@
+name: Build APK KIRAAN GOLD
+
+on:
+  push:
+    branches: [android-app]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Ambil kod
+        uses: actions/checkout@v4
+
+      - name: Node 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Pasang pakej
+        run: npm ci
+
+      - name: Salin web app ke projek Android
+        run: npx cap sync android
+
+      - name: Build APK (release, bertandatangan)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Namakan APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk KIRAAN-GOLD.apk
+
+      - name: Simpan APK (artifact)
+        uses: actions/upload-artifact@v4
+        with:
+          name: KIRAAN-GOLD-apk
+          path: KIRAAN-GOLD.apk
+
+      - name: Terbit ke Releases (senang download dari phone)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app-v1.0.${{ github.run_number }}
+          name: KIRAAN GOLD 1.0.${{ github.run_number }}
+          body: |
+            APK KIRAAN GOLD (build ${{ github.run_number }}).
+            Download **KIRAAN-GOLD.apk** di bawah, buka dari phone dan Install.
+            Versi baru boleh terus install atas versi lama — data kekal.
+          files: KIRAAN-GOLD.apk
+          make_latest: true

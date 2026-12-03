@@ -1,0 +1,63 @@
+{
+  "id": "./",
+  "name": "KIRAAN GOLD",
+  "short_name": "KIRAAN GOLD",
+  "lang": "ms",
+  "description": "Kiraan beza GOLDmicro M15: cari hari lalu dengan beza sama, banding chart semalam + hari ni, scan bentuk dan jurnal.",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e0d",
+  "theme_color": "#0b0e0d",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": [
+    "finance",
+    "productivity",
+    "utilities"
+  ],
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "launch_handler": {
+    "client_mode": "navigate-existing"
+  },
+  "screenshots": [
+    {
+      "src": "screenshot-1.png",
+      "sizes": "824x1760",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Utama — beza & tarikh"
+    },
+    {
+      "src": "screenshot-2.png",
+      "sizes": "824x1760",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Scan bentuk — pasangan candle"
+    }
+  ]
+}
