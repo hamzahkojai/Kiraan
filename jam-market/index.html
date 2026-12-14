@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jam Market</title>
-<meta name="claude:search" content="A live world-clock page for forex and gold traders, shown in Malaysia time, with a date picker to see any past or future date. It shows a big clock, the broker server time, each trading session (Sydney, Tokyo, London, New York) on a 24-hour timeline, daylight saving status with the next clock change, key daily event times, a yearly daylight-saving table, and a time converter. Dark, soft neumorphic panels with gold accents, like a trading session map.">
+<meta name="claude:search" content="A live world-clock page for forex and gold traders, shown in Malaysia time, with a date picker to see any past or future date, and a gold PO level calculator that picks which M1 candle times to read for that date. It shows a big clock, the broker server time, each trading session (Sydney, Tokyo, London, New York) on a 24-hour timeline, daylight saving status with the next clock change, key daily event times, a yearly daylight-saving table, and a time converter. Dark, soft neumorphic panels with gold accents, like a trading session map.">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#16181d"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -80,6 +80,47 @@ header h1 b{color:var(--gold);font-weight:700}
     <div id="act" class="mut"></div>
   </div>
   <div class="minis" id="minis"></div>
+</section>
+
+<style>
+.po{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px}
+@media(max-width:760px){.po{grid-template-columns:minmax(0,1fr)}}
+#pos{font-size:16px;color:var(--ink)}#pos b{color:var(--gold)}
+.seg{display:flex;gap:10px}
+.seg button{flex:1}
+.seg button.on{color:#16181d;background:var(--gold);box-shadow:none}
+.pot{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0 12px}
+.pot div{padding:14px}
+.pot b{display:block;font:600 36px/1.1 "Inter Tight",sans-serif;color:var(--gold);margin:2px 0}
+.rl{display:grid;gap:4px;font-size:14px}
+.rl div{padding:7px 12px;border-radius:10px;color:var(--mut)}
+.rl div.on{background:#2a2518;color:var(--ink);font-weight:600}
+.calc{display:grid;gap:14px;align-content:start}
+.cc{padding:14px;display:grid;gap:12px}
+.cc label{display:grid;gap:6px;font-weight:600}
+.lv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.lv div{padding:8px 4px;border-radius:10px;background:var(--pn)}
+.lv span{display:block;font-size:12px;color:var(--mut)}
+.lv b{font:600 19px "Inter Tight",sans-serif}
+.lv .a b{color:var(--up)}.lv .w b{color:var(--dn)}.lv .g b{color:var(--gold)}
+</style>
+<section class="pn">
+  <h2>Formula PO gold</h2>
+  <div class="po">
+    <div>
+      <div id="pos"></div>
+      <div class="mut" style="margin:14px 0 8px">Candle pertama server buka pukul</div>
+      <div class="seg" id="pseg"><button data-v="0">00:00</button><button data-v="1">01:00</button></div>
+      <div class="pot" id="pot"></div>
+      <div class="rl" id="prl"></div>
+    </div>
+    <div class="calc">
+      <div class="in cc"><label><span id="pl0">High M1 PO 1</span><input type="number" step="0.01" inputmode="decimal" id="ph0" placeholder="Masukkan High M1"></label><div class="lv" id="pv0"></div></div>
+      <div class="in cc"><label><span id="pl1">High M1 PO 2</span><input type="number" step="0.01" inputmode="decimal" id="ph1" placeholder="Masukkan High M1"></label><div class="lv" id="pv1"></div></div>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><button id="pcp">Copy semua PO</button><span id="pcm" class="mut"></span></div>
+    </div>
+  </div>
+  <p class="mut" style="margin:14px 0 0">PO bawah = High − 15.6 · PO tengah = bawah + 10.2 · PO atas = bawah + 24.4. "Buka 7am / 6am" ikut server XM (winter / US DST), dikira automatik dari tarikh.</p>
 </section>
 
 <style>
@@ -290,6 +331,36 @@ function conv(){
 function setNow(){const z=CZ[+$('cz').value];$('ct').value=hm(P(z.tz,T()));conv()}
 $('ct').addEventListener('input',conv);$('cz').addEventListener('change',setNow);$('cnow').addEventListener('click',setNow);
 
+const PR=[{s:7,o:0,t:[[10,15],[11,15]]},{s:7,o:1,t:[[11,15],[12,15]]},{s:6,o:0,t:[[8,15],[9,15]]},{s:6,o:1,t:[[9,15],[10,15]]}];
+let PO_OPEN=1,PO_CUR=null;
+try{const v=localStorage.getItem('jm-po-open');if(v!==null)PO_OPEN=+v}catch(e){}
+const f2=n=>n.toFixed(2);
+function po(t){
+ const p=P(MYT,t),tt=at(MYT,p.y,p.m,p.d,12,0),q=P(MYT,tt),s=isDst(NY,tt)?6:7,r=PR.find(x=>x.s===s&&x.o===PO_OPEN),sd=P(SRV,tt),id=iso(q);
+ const wk=q.wd===0||q.wd===6;
+ $('pos').innerHTML='<b>'+HR[q.wd]+', '+q.d+' '+BL[q.m-1]+' '+q.y+'</b><br>Market buka <b>'+s+'am Malaysia</b> ('+(s===6?'summer, US DST, server GMT+3':'winter, server GMT+2')+')'+(wk?'<br><span style="color:var(--dn)">Hujung minggu, market tutup</span>':'');
+ PO_CUR={id,r,sd,list:r.t.map(([h,m])=>({h,m,x:at(SRV,sd.y,sd.m,sd.d,h,m)}))};
+ $('pot').innerHTML=PO_CUR.list.map((o,i)=>'<div class="in"><span class="mut">PO '+(i+1)+' · ambil High M1</span><b>'+pad(o.h)+':'+pad(o.m)+'</b><span class="mut">server · '+hm(P(MYT,o.x))+' MYT</span></div>').join('');
+ $('prl').innerHTML=PR.map(x=>'<div class="'+(x===r?'on':'')+'">Buka '+x.s+'am, server '+pad(x.o)+':00 → '+x.t.map(a=>pad(a[0])+':'+pad(a[1])).join(' & ')+' server</div>').join('');
+ for(const b of $('pseg').children)b.classList.toggle('on',+b.dataset.v===PO_OPEN);
+ PO_CUR.list.forEach((o,i)=>{const k='jm-ph-'+id+'-'+pad(o.h)+pad(o.m);o.k=k;$('pl'+i).textContent='High M1 '+pad(o.h)+':'+pad(o.m)+' server ('+hm(P(MYT,o.x))+' MYT)';let v='';try{v=localStorage.getItem(k)||''}catch(e){}$('ph'+i).value=v;pcalc(i,false)});
+ $('pcm').textContent='';
+}
+function lvl(v){const b=v-15.6;return{a:b+24.4,g:b+10.2,b}}
+function pcalc(i,save){
+ const raw=$('ph'+i).value,v=parseFloat(raw),ok=!isNaN(v),L=ok&&lvl(v),c=(cl,n,x)=>'<div class="'+cl+'"><span>'+n+'</span><b>'+(ok?f2(x):'—')+'</b></div>';
+ $('pv'+i).innerHTML=c('a','PO atas',L.a)+c('g','PO tengah',L.g)+c('w','PO bawah',L.b);
+ if(save&&PO_CUR)try{raw?localStorage.setItem(PO_CUR.list[i].k,raw):localStorage.removeItem(PO_CUR.list[i].k)}catch(e){}
+}
+[0,1].forEach(i=>$('ph'+i).addEventListener('input',()=>pcalc(i,true)));
+$('pseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;PO_OPEN=+b.dataset.v;try{localStorage.setItem('jm-po-open',PO_OPEN)}catch(x){}po(T())});
+$('pcp').addEventListener('click',async()=>{
+ if(!PO_CUR)return;const q=PO_CUR.id.split('-');
+ const lines=PO_CUR.list.map((o,i)=>{const v=parseFloat($('ph'+i).value);if(isNaN(v))return null;const L=lvl(v);return'PO '+pad(o.h)+':'+pad(o.m)+' server (High '+f2(v)+'): atas '+f2(L.a)+' | tengah '+f2(L.g)+' | bawah '+f2(L.b)}).filter(Boolean);
+ if(!lines.length){$('pcm').textContent='Masukkan High dulu';return}
+ const txt='Formula PO '+q[2]+'/'+q[1]+'/'+q[0]+'\n'+lines.join('\n');
+ try{await navigator.clipboard.writeText(txt);$('pcm').textContent='Dah copy'}catch(e){$('pcm').textContent='Copy tak dibenarkan kat sini'}
+});
 let SEL=null;
 function T(){const n=Date.now();if(!SEL)return n;const p=P(MYT,n);return at(MYT,SEL.y,SEL.m,SEL.d,p.h,p.mi)+p.s*1000+n%1000}
 const iso=p=>p.y+'-'+pad(p.m)+'-'+pad(p.d);
@@ -301,7 +372,7 @@ function setDate(v){
  $('db').classList.toggle('hist',!!SEL);
  $('lbl').textContent=SEL?'Waktu Malaysia pada tarikh dipilih':'Sekarang di Malaysia';
  $('hmode').innerHTML=SEL?'Mode sejarah: semua di bawah dikira untuk <b>'+HR[sp.wd]+', '+sp.d+' '+BL[sp.m-1]+' '+sp.y+'</b>, jam ikut waktu sekarang.':'Live, hari ini. Pilih tarikh lain untuk tengok waktu masa tu.';
- lastMin=-1;lastHr=-1;tick();setNow();years();
+ lastMin=-1;lastHr=-1;tick();setNow();years();po(T());
 }
 function shift(n){const b=SEL||P(MYT,Date.now()),d=day(MYT,b,n);setDate(d.y+'-'+pad(d.m)+'-'+pad(d.d))}
 $('dt').addEventListener('change',e=>setDate(e.target.value));
