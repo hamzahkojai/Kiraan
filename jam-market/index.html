@@ -341,7 +341,7 @@ function po(t){
  const wk=q.wd===0||q.wd===6;
  $('pos').innerHTML='<b>'+HR[q.wd]+', '+q.d+' '+BL[q.m-1]+' '+q.y+'</b><br>Market buka <b>'+s+'am Malaysia</b> ('+(s===6?'summer, US DST, server GMT+3':'winter, server GMT+2')+')'+(wk?'<br><span style="color:var(--dn)">Hujung minggu, market tutup</span>':'');
  const sh=SHEET&&SHEET[id];
- if(SHEET&&!wk)$('pos').innerHTML+='<br><span class="mut">'+(sh?'Sheet: High 9:15 '+f2(+sh[0])+' · High 10:15 '+f2(+sh[1])+' · Beza '+f2(Math.abs(sh[0]-sh[1])*10):'Tiada data sheet untuk tarikh ni')+'</span>';
+ if(SHEET&&!wk)$('pos').innerHTML+='<br><span class="mut">'+(sh?'Sheet: High PO 1 '+f2(+sh[0])+' · High PO 2 '+f2(+sh[1])+' · Beza '+f2(Math.abs(sh[0]-sh[1])*10):'Tiada data sheet untuk tarikh ni')+'</span>';
  PO_CUR={id,r,sd,list:r.t.map(([h,m])=>({h,m,x:at(SRV,sd.y,sd.m,sd.d,h,m)}))};
  $('pot').innerHTML=PO_CUR.list.map((o,i)=>'<div class="in"><span class="mut">PO '+(i+1)+' · ambil High M1</span><b>'+pad(o.h)+':'+pad(o.m)+'</b><span class="mut">server · '+hm(P(MYT,o.x))+' MYT</span></div>').join('');
  $('prl').innerHTML=PR.map(x=>'<div class="'+(x===r?'on':'')+'">Buka '+x.s+'am, server '+pad(x.o)+':00 → '+x.t.map(a=>pad(a[0])+':'+pad(a[1])).join(' & ')+' server</div>').join('');
