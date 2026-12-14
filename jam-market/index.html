@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Jam Market</title>
-<meta name="claude:search" content="A live world-clock page for forex and gold traders, shown in Malaysia time, with a date picker to see any past or future date, and a gold PO level calculator that picks which M1 candle times to read for that date. It shows a big clock, the broker server time, each trading session (Sydney, Tokyo, London, New York) on a 24-hour timeline, daylight saving status with the next clock change, key daily event times, a yearly daylight-saving table, and a time converter. Dark, soft neumorphic panels with gold accents, like a trading session map.">
+<meta name="claude:search" content="A live world-clock page for forex and gold traders, shown in Malaysia time, with a date picker to see any past or future date, and a gold PO level calculator that picks which M1 candle times to read for that date and fills in past Highs from a saved dataset. It shows a big clock, the broker server time, each trading session (Sydney, Tokyo, London, New York) on a 24-hour timeline, daylight saving status with the next clock change, key daily event times, a yearly daylight-saving table, and a time converter. Dark, soft neumorphic panels with gold accents, like a trading session map.">
 <link rel="manifest" href="manifest.json"><meta name="theme-color" content="#16181d"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -332,18 +332,21 @@ function setNow(){const z=CZ[+$('cz').value];$('ct').value=hm(P(z.tz,T()));conv(
 $('ct').addEventListener('input',conv);$('cz').addEventListener('change',setNow);$('cnow').addEventListener('click',setNow);
 
 const PR=[{s:7,o:0,t:[[10,15],[11,15]]},{s:7,o:1,t:[[11,15],[12,15]]},{s:6,o:0,t:[[8,15],[9,15]]},{s:6,o:1,t:[[9,15],[10,15]]}];
-let PO_OPEN=1,PO_CUR=null;
+let PO_OPEN=1,PO_CUR=null,SHEET=null;
+fetch('po.json').then(x=>x.json()).then(j=>{SHEET=j;po(T())}).catch(()=>{});
 try{const v=localStorage.getItem('jm-po-open');if(v!==null)PO_OPEN=+v}catch(e){}
 const f2=n=>n.toFixed(2);
 function po(t){
  const p=P(MYT,t),tt=at(MYT,p.y,p.m,p.d,12,0),q=P(MYT,tt),s=isDst(NY,tt)?6:7,r=PR.find(x=>x.s===s&&x.o===PO_OPEN),sd=P(SRV,tt),id=iso(q);
  const wk=q.wd===0||q.wd===6;
  $('pos').innerHTML='<b>'+HR[q.wd]+', '+q.d+' '+BL[q.m-1]+' '+q.y+'</b><br>Market buka <b>'+s+'am Malaysia</b> ('+(s===6?'summer, US DST, server GMT+3':'winter, server GMT+2')+')'+(wk?'<br><span style="color:var(--dn)">Hujung minggu, market tutup</span>':'');
+ const sh=SHEET&&SHEET[id];
+ if(SHEET&&!wk)$('pos').innerHTML+='<br><span class="mut">'+(sh?'Sheet: High 9:15 '+f2(+sh[0])+' · High 10:15 '+f2(+sh[1])+' · Beza '+f2(Math.abs(sh[0]-sh[1])*10):'Tiada data sheet untuk tarikh ni')+'</span>';
  PO_CUR={id,r,sd,list:r.t.map(([h,m])=>({h,m,x:at(SRV,sd.y,sd.m,sd.d,h,m)}))};
  $('pot').innerHTML=PO_CUR.list.map((o,i)=>'<div class="in"><span class="mut">PO '+(i+1)+' · ambil High M1</span><b>'+pad(o.h)+':'+pad(o.m)+'</b><span class="mut">server · '+hm(P(MYT,o.x))+' MYT</span></div>').join('');
  $('prl').innerHTML=PR.map(x=>'<div class="'+(x===r?'on':'')+'">Buka '+x.s+'am, server '+pad(x.o)+':00 → '+x.t.map(a=>pad(a[0])+':'+pad(a[1])).join(' & ')+' server</div>').join('');
  for(const b of $('pseg').children)b.classList.toggle('on',+b.dataset.v===PO_OPEN);
- PO_CUR.list.forEach((o,i)=>{const k='jm-ph-'+id+'-'+pad(o.h)+pad(o.m);o.k=k;$('pl'+i).textContent='High M1 '+pad(o.h)+':'+pad(o.m)+' server ('+hm(P(MYT,o.x))+' MYT)';let v='';try{v=localStorage.getItem(k)||''}catch(e){}$('ph'+i).value=v;pcalc(i,false)});
+ PO_CUR.list.forEach((o,i)=>{const k='jm-ph-'+id+'-'+pad(o.h)+pad(o.m);o.k=k;$('pl'+i).textContent='High M1 '+pad(o.h)+':'+pad(o.m)+' server ('+hm(P(MYT,o.x))+' MYT)';let v='',src='';try{v=localStorage.getItem(k)||''}catch(e){}if(!v&&sh&&sh[i]!=null){v=String(sh[i]);src=' · dari sheet'}$('pl'+i).textContent+=src;$('ph'+i).value=v;pcalc(i,false)});
  $('pcm').textContent='';
 }
 function lvl(v){const b=v-15.6;return{a:b+24.4,g:b+10.2,b}}
