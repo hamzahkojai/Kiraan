@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jam Market</title>
+<meta name="claude:search" content="A live world-clock page for forex and gold traders, shown in Malaysia time, with a date picker to see any past or future date. It shows a big clock, the broker server time, each trading session (Sydney, Tokyo, London, New York) on a 24-hour timeline, daylight saving status with the next clock change, key daily event times, a yearly daylight-saving table, and a time converter. Dark, soft neumorphic panels with gold accents, like a trading session map.">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#16181d"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#16181d;--pn:#1c1f25;--hi:#262a32;--lo:#0d0f12;--ink:#eceae4;--mut:#9a9ea8;--gold:#e9b949;--up:#5fd39a;--dn:#ef6a5f;--r:22px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:22px;font-weight:600;margin-bottom:14px}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px;display:grid;gap:22px}
+.pn{background:var(--pn);border-radius:var(--r);box-shadow:9px 9px 20px var(--lo),-7px -7px 18px var(--hi);padding:20px;animation:rise .6s ease both}
+.in{background:var(--bg);border-radius:14px;box-shadow:inset 4px 4px 9px var(--lo),inset -3px -3px 8px var(--hi)}
+.mut{color:var(--mut);font-size:14px}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 currentColor}50%{box-shadow:0 0 0 5px transparent}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 16px}
+header h1{font-size:clamp(32px,6vw,44px);font-weight:700}
+header h1 b{color:var(--gold);font-weight:700}
+.hero{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.clock .big{font-size:clamp(60px,15vw,112px);font-weight:600;letter-spacing:-.02em}
+.clock .big span{color:var(--mut);font-size:.42em;margin-left:6px}
+#mytd{font-size:18px;margin:6px 0 18px}
+.gold{display:flex;align-items:center;gap:12px;padding:14px 16px;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;color:var(--up);background:currentColor;animation:pulse 2s infinite}
+.dot.off{color:var(--dn);animation:none}
+#gs{font-weight:600}#gn{margin-left:auto}
+#act{margin-top:12px}
+.minis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;align-content:start}
+.mini{padding:14px 16px}
+.mini .t{font:600 30px/1.1 "Inter Tight",sans-serif;margin:4px 0}
+.mini .n{font-weight:600;font-size:15px}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:99px;background:#2b2f37;color:var(--mut);margin-left:4px}
+.tag.s{background:#3a3020;color:var(--gold)}
+.mini.srv{outline:1.5px solid #4a3d1d}
+</style>
+<header>
+  <h1>Jam <b>Market</b></h1>
+  <div class="mut">Semua dalam waktu Malaysia (MYT, UTC+8). Malaysia tak ada DST.</div>
+</header>
+<style>
+.db{display:grid;gap:10px;padding:16px 18px}
+.dbr{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.dbr label{display:flex;align-items:center;gap:10px;font-weight:600;flex:1 1 230px}
+.dbr input{flex:1}
+.dbr button{min-width:48px}
+.db.hist{outline:2px solid var(--gold)}
+#hmode b{color:var(--gold)}
+</style>
+<section class="pn db" id="db">
+  <div class="dbr">
+    <label>Tarikh <input type="date" id="dt" min="2010-01-01" max="2035-12-31"></label>
+    <button id="dp" aria-label="Hari sebelum">‹</button>
+    <button id="dn" aria-label="Hari seterusnya">›</button>
+    <button id="dtd">Hari ini</button>
+  </div>
+  <div id="hmode" class="mut"></div>
+</section>
+
+<section class="hero">
+  <div class="pn clock">
+    <div class="mut" id="lbl">Sekarang di Malaysia</div>
+    <div class="big" id="myt">--:--<span>--</span></div>
+    <div id="mytd" class="mut"></div>
+    <div class="in gold"><i class="dot" id="gd"></i><span id="gs">Gold (XAUUSD)</span><span id="gn" class="mut"></span></div>
+    <div id="act" class="mut"></div>
+  </div>
+  <div class="minis" id="minis"></div>
+</section>
+
+<style>
+.tl{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;align-items:center}
+.row b{font-size:14px;font-weight:600}
+.trk{position:relative;height:28px}
+.bar{position:absolute;top:4px;bottom:4px;border-radius:8px;font-size:12px;font-weight:600;color:#14161a;padding:0 7px;line-height:20px;white-space:nowrap;overflow:hidden;transition:opacity .4s}
+.bar.br{background:repeating-linear-gradient(45deg,#3a3e47 0 5px,#2c3038 5px 10px);color:var(--mut)}
+.axis{position:relative;height:18px;margin-left:102px;font-size:12px;color:var(--mut)}
+.axis span{position:absolute;transform:translateX(-50%)}
+.axis span:first-child{transform:none}.axis span:last-child{transform:translateX(-100%)}
+.nd{position:absolute;top:-6px;bottom:22px;width:2px;background:var(--gold);border-radius:2px;box-shadow:0 0 10px var(--gold);transition:left 1s linear;pointer-events:none}
+.nd::before{content:"";position:absolute;top:-5px;left:-4px;width:10px;height:10px;border-radius:50%;background:var(--gold)}
+.tlw{position:relative}
+.ndw{position:absolute;inset:0 0 0 102px}
+@media(max-width:600px){.row{grid-template-columns:70px minmax(0,1fr)}.axis{margin-left:80px}.ndw{left:80px}.row b{font-size:13px}}
+</style>
+<section class="pn">
+  <h2>Peta sesi hari ini (MYT)</h2>
+  <div class="tlw">
+    <div class="tl" id="tl"></div>
+    <div class="axis" id="ax"></div>
+    <div class="ndw"><div class="nd" id="nd"></div></div>
+  </div>
+  <p class="mut" style="margin:14px 0 0">Waktu sesi ikut kebiasaan forex: Sydney 07:00–16:00, Tokyo 09:00–18:00, London 08:00–17:00, New York 08:00–17:00 (waktu tempatan masing-masing). DST dah dikira automatik.</p>
+</section>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px}
+.card{padding:16px;border-left:4px solid var(--c)}
+.card .h{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card .h b{font:600 19px "Inter Tight",sans-serif}
+.st{font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;background:#2b2f37;color:var(--mut)}
+.st.on{background:#1f3a2c;color:var(--up)}
+.card .tm{font:600 26px/1.2 "Inter Tight",sans-serif;margin:8px 0 2px}
+</style>
+<section class="pn">
+  <h2>Sesi market dalam MYT</h2>
+  <div class="cards" id="sess"></div>
+</section>
+
+<style>
+.dst{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.dz{padding:18px}
+.dz .k{font:600 18px "Inter Tight",sans-serif}
+.dz .now{font:600 24px/1.2 "Inter Tight",sans-serif;margin:8px 0 4px}
+.dz .now.s{color:var(--gold)}
+.dz .nx{margin-top:12px;padding-top:12px;border-top:1px solid #2a2e36;font-size:15px}
+.dz .nx strong{color:var(--ink)}
+.cd{font:600 15px "Inter Tight",sans-serif;color:var(--gold)}
+</style>
+<section class="pn">
+  <h2>Status DST (daylight saving)</h2>
+  <div class="dst" id="dst"></div>
+</section>
+
+<style>
+.yt{width:100%;border-collapse:collapse}
+.yt th{text-align:left;font-size:13px;color:var(--mut);font-weight:600;padding:6px 8px}
+.yt td{padding:6px 8px;border-top:1px solid #2a2e36}
+.yt td:first-child{font:600 18px "Inter Tight",sans-serif}
+.yt tr.cur td{background:#2a2518}
+.yt tr.cur td:first-child{color:var(--gold)}
+.yt button{min-height:36px;padding:6px 10px;font-size:14px;margin:2px 4px 2px 0}
+@media(max-width:600px){.yt button{font-size:13px;padding:6px 8px}}
+</style>
+<section class="pn">
+  <h2>Jadual DST ikut tahun</h2>
+  <p class="mut" style="margin:-6px 0 12px">Masa US DST: <b style="color:var(--ink)">MYT = server + 5 jam</b>. Masa lain: <b style="color:var(--ink)">MYT = server + 6 jam</b>. Tekan tarikh untuk lompat ke hari tu.</p>
+  <div class="scroll"><table class="yt" id="yt"></table></div>
+  <p class="mut" style="margin:12px 0 0">Minggu US dah tukar tapi UK belum (Mac, 2–3 minggu) dan UK dah tukar tapi US belum (hujung Okt–awal Nov, ~1 minggu): sesi London nampak lari 1 jam berbanding biasa.</p>
+</section>
+
+<style>
+.keys{display:grid;gap:8px}
+.ky{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px}
+.ky .t{font:600 24px "Inter Tight",sans-serif;color:var(--gold)}
+.ky .w{font-weight:600}
+.ky .s{font-size:13px;color:var(--mut);text-align:right}
+</style>
+<section class="pn">
+  <h2>Waktu penting harian (MYT)</h2>
+  <div class="keys" id="keys"></div>
+  <p class="mut" style="margin:12px 0 0">Data US keluar 08:30 New York bila ada jadual (NFP Jumaat pertama, CPI bulanan). FOMC 8 kali setahun sahaja.</p>
+</section>
+
+<style>
+.cv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-bottom:16px}
+.cv label{display:grid;gap:6px;font-size:14px;color:var(--mut)}
+input,select{font:600 18px Inter,sans-serif;color:var(--ink);background:var(--bg);border:0;border-radius:12px;padding:12px 14px;min-height:48px;box-shadow:inset 4px 4px 9px var(--lo),inset -3px -3px 8px var(--hi);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button{font:600 15px Inter,sans-serif;color:var(--ink);background:var(--pn);border:0;border-radius:12px;padding:10px 16px;min-height:44px;box-shadow:5px 5px 12px var(--lo),-4px -4px 10px var(--hi);cursor:pointer}
+button:active{box-shadow:inset 3px 3px 7px var(--lo),inset -3px -3px 7px var(--hi)}
+.out{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.out div{padding:12px 14px}
+.out b{display:block;font:600 26px/1.2 "Inter Tight",sans-serif}
+.out em{font-style:normal;color:var(--gold);font-size:13px}
+</style>
+<section class="pn">
+  <h2>Tukar waktu</h2>
+  <div class="cv">
+    <label>Waktu<input type="time" id="ct"></label>
+    <label>Zon<select id="cz"></select></label>
+  </div>
+  <button id="cnow">Guna waktu sekarang</button>
+  <div class="out" id="co" style="margin-top:16px"></div>
+</section>
+
+<footer class="mut" style="font-size:13px">
+  Server XM (MT5) = GMT+2 masa winter, GMT+3 masa US DST — candle harian bermula 17:00 New York. Gold XM buka Isnin 01:05 dan tutup Jumaat 23:50 waktu server; rehat harian lebih kurang 23:55–01:05 server. Waktu cuti umum boleh berubah — sahkan dalam MT5 › Symbol › Specification.
+</footer>
+</main>
+
+<script>
+{
+const MYT='Asia/Kuala_Lumpur',NY='America/New_York',LON='Europe/London',TKY='Asia/Tokyo',SYD='Australia/Sydney',SRV='SERVER';
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const HR=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+const BL=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+const F={};
+const fm=tz=>F[tz]||(F[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric',weekday:'short'}));
+function raw(tz,t){const o={};for(const p of fm(tz).formatToParts(new Date(t)))o[p.type]=p.value;return{y:+o.year,m:+o.month,d:+o.day,h:+o.hour%24,mi:+o.minute,s:+o.second,wd:WD.indexOf(o.weekday)}}
+function off(tz,t){if(tz===SRV)return off(NY,t)+420;const p=raw(tz,t),b=t-((t%1000)+1000)%1000;return Math.round((Date.UTC(p.y,p.m-1,p.d,p.h,p.mi,p.s)-b)/60000)}
+function P(tz,t){if(tz!==SRV)return raw(tz,t);const d=new Date(t+off(SRV,t)*60000);return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),h:d.getUTCHours(),mi:d.getUTCMinutes(),s:d.getUTCSeconds(),wd:d.getUTCDay()}}
+function at(tz,y,m,d,h,mi){const g=Date.UTC(y,m-1,d,h,mi);let t=g-off(tz,g)*60000;return g-off(tz,t)*60000}
+const pad=n=>String(n).padStart(2,'0'),hm=p=>pad(p.h)+':'+pad(p.mi);
+const utc=o=>'UTC'+(o<0?'−':'+')+Math.abs(o/60)+(o%60?':'+pad(Math.abs(o%60)):'');
+const isDst=(tz,t)=>{const y=P(tz,t).y,a=off(tz,Date.UTC(y,0,15)),b=off(tz,Date.UTC(y,6,15));return a!==b&&off(tz,t)===Math.max(a,b)};
+function dur(ms){const m=Math.max(0,Math.round(ms/60000)),d=Math.floor(m/1440),h=Math.floor(m%1440/60),mi=m%60;return(d?d+' hari ':'')+(h?h+'j ':'')+(d?'':mi+'m')}
+function day(tz,p,i){const d=new Date(Date.UTC(p.y,p.m-1,p.d+i));return{y:d.getUTCFullYear(),m:d.getUTCMonth()+1,d:d.getUTCDate(),wd:d.getUTCDay()}}
+
+const S=[
+ {k:'Sydney',tz:SYD,o:[7,0],c:[16,0],col:'#4cc3d9'},
+ {k:'Tokyo',tz:TKY,o:[9,0],c:[18,0],col:'#ef7a9a'},
+ {k:'London',tz:LON,o:[8,0],c:[17,0],col:'#9b97f4'},
+ {k:'New York',tz:NY,o:[8,0],c:[17,0],col:'#f39a5b'}];
+function occ(s,t){const p=P(s.tz,t),r=[];for(let i=-2;i<=5;i++){const d=day(s.tz,p,i);if(d.wd===0||d.wd===6)continue;r.push({a:at(s.tz,d.y,d.m,d.d,...s.o),b:at(s.tz,d.y,d.m,d.d,...s.c)})}return r}
+function sstat(s,t){const o=occ(s,t),cur=o.find(x=>x.a<=t&&t<x.b),nx=o.filter(x=>x.a>t).sort((x,y)=>x.a-y.a)[0];return{cur,nx}}
+
+function goldOpen(t){const p=P(SRV,t),m=p.h*60+p.mi;return p.wd>=1&&p.wd<=5&&m>=65&&m<(p.wd===5?1430:1435)}
+function goldNext(t){const o=goldOpen(t);let x=t-t%60000;for(let i=1;i<=5000;i++){x+=60000;if(goldOpen(x)!==o)return x}return null}
+
+const MZ=[{k:'Server XM',tz:SRV,c:'srv'},{k:'New York',tz:NY},{k:'London',tz:LON},{k:'Tokyo',tz:TKY},{k:'Sydney',tz:SYD}];
+const $=id=>document.getElementById(id);
+
+function clocks(t){
+ const p=P(MYT,t);
+ $('myt').innerHTML=hm(p)+'<span>'+pad(p.s)+'</span>';
+ $('mytd').textContent=HR[p.wd]+', '+p.d+' '+BL[p.m-1]+' '+p.y;
+ MZ.forEach((z,i)=>{const q=P(z.tz,t),e=$('mz'+i);if(e)e.textContent=hm(q)})
+}
+function minis(t){
+ $('minis').innerHTML=MZ.map((z,i)=>{const o=off(z.tz,t),q=P(z.tz,t),dz=isDst(z.tz===SRV?NY:z.tz,t);const diff=(480-o)/60;
+  return '<div class="pn mini '+(z.c||'')+'"><div class="n">'+z.k+(dz?'<span class="tag s">DST</span>':z.tz===TKY?'<span class="tag">tiada DST</span>':'<span class="tag">winter</span>')+'</div><div class="t" id="mz'+i+'">'+hm(q)+'</div><div class="mut">'+utc(o)+' · MYT '+(diff?(diff>0?'+':'−')+Math.abs(diff)+'j':'sama')+'</div></div>'}).join('')
+}
+
+function timeline(t){
+ const p=P(MYT,t),w0=at(MYT,p.y,p.m,p.d,0,0),W=864e5,pc=x=>(x-w0)/W*100;
+ const seg=(list,col,lab,cls)=>list.map(x=>{const a=Math.max(x.a,w0),b=Math.min(x.b,w0+W);if(b<=a)return'';return'<div class="bar '+(cls||'')+'" style="left:'+pc(a)+'%;width:'+(pc(b)-pc(a))+'%;background:'+(col||'')+'">'+hm(P(MYT,x.a))+'–'+hm(P(MYT,x.b))+'</div>'}).join('');
+ const mid=w0+W/2;
+ let rows=S.map(s=>'<div class="row"><b>'+s.k+'</b><div class="trk in">'+seg(occ(s,mid),s.col)+'</div></div>');
+ const L=occ(S[2],mid),N=occ(S[3],mid),ov=[];L.forEach(a=>N.forEach(b=>{const x=Math.max(a.a,b.a),y=Math.min(a.b,b.b);if(y>x)ov.push({a:x,b:y})}));
+ rows.push('<div class="row"><b>London+NY</b><div class="trk in">'+seg(ov,'var(--gold)')+'</div></div>');
+ const sp=P(SRV,mid),br=[];for(let i=-2;i<=2;i++){const d=day(SRV,sp,i),a=at(SRV,d.y,d.m,d.d,23,55),b=a+70*60000;br.push({a,b})}
+ const cl=[];for(let x=w0;x<w0+W;x+=60000){const o=goldOpen(x);if(!o){const l=cl[cl.length-1];if(l&&l.b===x)l.b=x+60000;else cl.push({a:x,b:x+60000})}}
+ rows.push('<div class="row"><b>Gold tutup</b><div class="trk in">'+seg(cl,'','', 'br')+'</div></div>');
+ $('tl').innerHTML=rows.join('');
+ $('ax').innerHTML=[0,3,6,9,12,15,18,21,24].map(h=>'<span style="left:'+h/24*100+'%">'+pad(h)+'</span>').join('');
+ $('nd').style.left=pc(t)+'%';
+}
+
+function sessions(t){
+ $('sess').innerHTML=S.map(s=>{const{cur,nx}=sstat(s,t),x=cur||nx;
+  return '<div class="in card" style="--c:'+s.col+'"><div class="h"><b>'+s.k+'</b><span class="st '+(cur?'on':'')+'">'+(cur?'BUKA':'TUTUP')+'</span></div><div class="tm">'+hm(P(MYT,x.a))+' – '+hm(P(MYT,x.b))+'</div><div class="mut">'+(cur?'Tutup dalam '+dur(cur.b-t):'Buka dalam '+dur(nx.a-t)+(P(MYT,nx.a).d!==P(MYT,t).d?' ('+HR[P(MYT,nx.a).wd]+')':''))+'</div></div>'}).join('');
+ const go=goldOpen(t),gn=goldNext(t);
+ $('gd').className='dot'+(go?'':' off');
+ $('gs').textContent='Gold (XAUUSD) '+(go?'BUKA':'TUTUP');
+ $('gn').textContent=gn?(go?'tutup ':'buka ')+HR[P(MYT,gn).wd]+' '+hm(P(MYT,gn))+' · '+dur(gn-t):'';
+ const a=S.filter(s=>sstat(s,t).cur).map(s=>s.k);
+ $('act').textContent=a.length?'Sesi aktif: '+a.join(' + ')+(a.includes('London')&&a.includes('New York')?' — overlap, volatiliti paling tinggi':''):'Tiada sesi utama aktif sekarang';
+}
+
+const lj=d=>d>0?'MYT laju '+d+' jam':d<0?'MYT lambat '+(-d)+' jam':'sama dengan MYT';
+const DZ=[{k:'Amerika (New York)',tz:NY,n:'Server XM & sesi NY ikut jadual ni'},{k:'UK / Eropah (London)',tz:LON,n:'Sesi London ikut jadual ni'},{k:'Australia (Sydney)',tz:SYD,n:'Sesi Sydney ikut jadual ni'}];
+function nextChange(tz,t){const o=off(tz,t);let a=t,b=t;for(let i=0;i<400;i++){b+=864e5;if(off(tz,b)!==o)break;a=b}if(off(tz,b)===o)return null;while(b-a>60000){const m=Math.floor((a+b)/2);if(off(tz,m)===o)a=m;else b=m}return b}
+function dst(t){
+ $('dst').innerHTML=DZ.map(z=>{const o=off(z.tz,t),s=isDst(z.tz,t),c=nextChange(z.tz,t),o2=c&&off(z.tz,c),pm=P(MYT,c),d1=(480-o)/60,d2=(480-o2)/60;
+  return '<div class="in dz"><div class="k">'+z.k+'</div><div class="now '+(s?'s':'')+'">'+(s?'Summer time (DST)':'Winter time')+'</div><div class="mut">'+utc(o)+' · '+lj(d1)+' · '+z.n+'</div>'+
+  (c?'<div class="nx mut">Tukar seterusnya: <strong>'+HR[pm.wd]+', '+pm.d+' '+BL[pm.m-1]+' '+pm.y+'</strong> ('+hm(pm)+' MYT)<br>Lepas tu '+(s?'DST habis':'DST mula')+' → '+lj(d2)+', sesi '+(o2>o?'buka 1 jam awal':'buka 1 jam lambat')+' dalam MYT<div class="cd">'+dur(c-t)+' lagi</div></div>':'')+'</div>'}).join('');
+}
+
+const K=[{k:'Candle harian XM baru',tz:SRV,h:0,m:0,s:'00:00 server'},{k:'London buka',tz:LON,h:8,m:0,s:'08:00 London'},{k:'LBMA Gold fix (AM)',tz:LON,h:10,m:30,s:'10:30 London'},{k:'LBMA Gold fix (PM)',tz:LON,h:15,m:0,s:'15:00 London'},{k:'Data US (NFP, CPI…)',tz:NY,h:8,m:30,s:'08:30 New York'},{k:'Saham US buka',tz:NY,h:9,m:30,s:'09:30 New York'},{k:'Keputusan FOMC',tz:NY,h:14,m:0,s:'14:00 New York'},{k:'Rollover / NY tutup',tz:NY,h:17,m:0,s:'17:00 New York'}];
+function keys(t){
+ const p=P(MYT,t),w0=at(MYT,p.y,p.m,p.d,0,0);
+ const r=K.map(k=>{const q=P(k.tz,w0+432e5),d=day(k.tz,q,0),x=at(k.tz,d.y,d.m,d.d,k.h,k.m),mp=P(MYT,x);return{...k,x,mm:mp.h*60+mp.mi,mp}}).sort((a,b)=>a.mm-b.mm);
+ $('keys').innerHTML=r.map(k=>'<div class="in ky"><div class="t">'+hm(k.mp)+'</div><div class="w">'+k.k+'</div><div class="s">'+k.s+(k.tz!==SRV?'<br>server '+hm(P(SRV,k.x)):'')+'</div></div>').join('');
+}
+
+const CZ=[{k:'Malaysia (MYT)',tz:MYT},{k:'Server XM',tz:SRV},{k:'New York',tz:NY},{k:'London',tz:LON},{k:'Tokyo',tz:TKY},{k:'Sydney',tz:SYD},{k:'GMT / UTC',tz:'UTC'}];
+$('cz').innerHTML=CZ.map((z,i)=>'<option value="'+i+'">'+z.k+'</option>').join('');
+try{const v=localStorage.getItem('jm-cz');if(v)$('cz').value=v}catch(e){}
+function conv(){
+ const z=CZ[+$('cz').value],v=$('ct').value||'00:00',[h,m]=v.split(':').map(Number),now=T(),p=P(z.tz,now),x=at(z.tz,p.y,p.m,p.d,h,m),base=Date.UTC(p.y,p.m-1,p.d);
+ $('co').innerHTML=CZ.filter(c=>c!==z).map(c=>{const q=P(c.tz,x),dd=Math.round((Date.UTC(q.y,q.m-1,q.d)-base)/864e5);return'<div class="in"><span class="mut">'+c.k+'</span><b>'+hm(q)+'</b><em>'+(dd===1?'esoknya':dd===-1?'hari sebelum':'hari sama')+'</em></div>'}).join('');
+ try{localStorage.setItem('jm-cz',$('cz').value)}catch(e){}
+}
+function setNow(){const z=CZ[+$('cz').value];$('ct').value=hm(P(z.tz,T()));conv()}
+$('ct').addEventListener('input',conv);$('cz').addEventListener('change',setNow);$('cnow').addEventListener('click',setNow);
+
+let SEL=null;
+function T(){const n=Date.now();if(!SEL)return n;const p=P(MYT,n);return at(MYT,SEL.y,SEL.m,SEL.d,p.h,p.mi)+p.s*1000+n%1000}
+const iso=p=>p.y+'-'+pad(p.m)+'-'+pad(p.d);
+function setDate(v){
+ const td=iso(P(MYT,Date.now()));
+ if(!v||v===td)SEL=null;else{const[y,m,d]=v.split('-').map(Number);if(!y)return;SEL={y,m,d}}
+ const cur=SEL?iso(SEL):td;$('dt').value=cur;
+ const sp=SEL&&P(MYT,at(MYT,SEL.y,SEL.m,SEL.d,12,0));
+ $('db').classList.toggle('hist',!!SEL);
+ $('lbl').textContent=SEL?'Waktu Malaysia pada tarikh dipilih':'Sekarang di Malaysia';
+ $('hmode').innerHTML=SEL?'Mode sejarah: semua di bawah dikira untuk <b>'+HR[sp.wd]+', '+sp.d+' '+BL[sp.m-1]+' '+sp.y+'</b>, jam ikut waktu sekarang.':'Live, hari ini. Pilih tarikh lain untuk tengok waktu masa tu.';
+ lastMin=-1;lastHr=-1;tick();setNow();years();
+}
+function shift(n){const b=SEL||P(MYT,Date.now()),d=day(MYT,b,n);setDate(d.y+'-'+pad(d.m)+'-'+pad(d.d))}
+$('dt').addEventListener('change',e=>setDate(e.target.value));
+$('dp').addEventListener('click',()=>shift(-1));$('dn').addEventListener('click',()=>shift(1));$('dtd').addEventListener('click',()=>setDate(''));
+function years(){
+ const cy=(SEL||P(MYT,Date.now())).y,rows=[];
+ const ch=(tz,y)=>{const a=nextChange(tz,Date.UTC(y,0,1)),b=a&&nextChange(tz,a+60000);return[a,b]};
+ const btn=(tz,c)=>{const q=P(tz,c);return'<button data-d="'+iso(q)+'">'+q.d+' '+BL[q.m-1]+'</button>'};
+ for(let y=2018;y<=2030;y++){const[u1,u2]=ch(NY,y),[k1,k2]=ch(LON,y);rows.push('<tr'+(y===cy?' class="cur"':'')+'><td>'+y+'</td><td>'+btn(NY,u1)+'– '+btn(NY,u2)+'</td><td>'+btn(LON,k1)+'– '+btn(LON,k2)+'</td></tr>')}
+ $('yt').innerHTML='<thead><tr><th>Tahun</th><th>US DST (server GMT+3)</th><th>UK / Eropah DST</th></tr></thead><tbody>'+rows.join('')+'</tbody>';
+}
+$('yt').addEventListener('click',e=>{const b=e.target.closest('button');if(b){setDate(b.dataset.d);window.scrollTo({top:0,behavior:'smooth'})}});
+let lastMin=-1,lastHr=-1;
+function tick(){
+ const t=T(),p=P(MYT,t);
+ if(lastMin<0)minis(t);
+ clocks(t);
+ if(p.mi!==lastMin){lastMin=p.mi;timeline(t);sessions(t);keys(t);if(p.h!==lastHr){lastHr=p.h;dst(t);minis(t)}}
+ else $('nd').style.left=((t-at(MYT,p.y,p.m,p.d,0,0))/864e5*100)+'%';
+}
+setDate('');setInterval(tick,1000);
+}
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script>
+</body>
+</html>
