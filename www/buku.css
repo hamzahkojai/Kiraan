@@ -16,6 +16,17 @@
 .bkFan:active i:nth-child(3){transform:rotate(26deg)}
 .bkgrp summary .bkL{display:flex;align-items:center;gap:10px;min-width:0}
 
+/* kad beza: simpan, tekan lama, zoom dua jari */
+.mc{touch-action:pan-y;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.mc img{-webkit-user-drag:none}
+.mc .kdl{position:absolute;top:49px;right:5px;z-index:3;width:40px;height:38px;padding:0;margin:0;border:0;border-radius:10px;display:grid;place-items:center;background:rgba(0,0,0,.6);color:#8fe6c3;box-shadow:none}
+.mc .kdl svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.mc .kdl::after{content:"";position:absolute;inset:-4px -5px -6px -6px}
+.mg:not(.lg) .mc .kdl{top:5px;right:auto;left:5px;width:34px;height:32px}
+.mc .kzr{position:absolute;left:8px;top:8px;z-index:3;width:auto;height:34px;padding:0 10px 0 12px;margin:0;border:0;border-radius:999px;display:flex;align-items:center;gap:6px;background:rgba(5,7,13,.82);color:#e8efeb;font-size:.8em;font-weight:700;font-variant-numeric:tabular-nums;box-shadow:none}
+.mc .kzr svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
+.mg:not(.lg) .mc .kzr{left:auto;right:5px;top:auto;bottom:34px;height:28px}
+
 /* ---------- skrin penuh ---------- */
 #bk{position:fixed;inset:0;z-index:12000;display:none;flex-direction:column;color:var(--txt);background:var(--bg);
   padding:calc(max(env(safe-area-inset-top,0px),var(--kg-sat,0px)) + 8px) 12px calc(env(safe-area-inset-bottom,0px) + 10px);
@@ -86,9 +97,11 @@
 #bk .act button.fav.on{color:#ffd24a}
 #bk .act button.fav.on svg{fill:#ffd24a}
 /* panel simpan */
-#bkS{position:absolute;inset:0;z-index:40;display:none;align-items:flex-end;background:rgba(0,0,0,.6)}
+#bkS{position:fixed;inset:0;z-index:13000;color:var(--txt);font-family:'Inter','Segoe UI',system-ui,sans-serif;user-select:none;-webkit-user-select:none;overscroll-behavior:contain;display:none;align-items:flex-end;background:rgba(0,0,0,.6)}
 #bkS.on{display:flex}
 #bkS .bx{width:100%;max-width:560px;margin:0 auto;background:var(--c1);border-radius:26px;margin-bottom:calc(env(safe-area-inset-bottom,0px) + 12px);margin-left:auto;margin-right:auto;padding:18px 14px 14px;box-shadow:0 20px 50px rgba(0,0,0,.6);width:calc(100% - 24px)}
+#bkS *{box-sizing:border-box}
+#bkS button{margin:0;font-family:inherit;-webkit-tap-highlight-color:transparent}
 #bkS h3{margin:0 6px 10px;font-size:1.08em;font-weight:800}
 #bkS .op{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:13px 12px;border-radius:16px;background:transparent;color:var(--txt);border:0;box-shadow:none}
 #bkS .op+.op{margin-top:2px}
