@@ -1,5 +1,5 @@
 /* KIRAAN GOLD (GitHub Pages): HTML ikut rangkaian dahulu supaya update terus sampai, lepas tu salinan luar talian. */
-const CACHE = 'kiraan-gold-gh-v3';
+const CACHE = 'kiraan-gold-gh-v4';
 const SHELL = ['./', './index.html', './manifest.json', './data-h.js', './motion.min.js', './buku.css', './buku.js', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 /* Buang simpanan lama KIRAAN GOLD sahaja — Jam Market & Backtest kongsi domain yang sama */
