@@ -1209,7 +1209,8 @@ async function loadDrive(){
 }
 document.getElementById('ldrv').onclick=loadDrive;
 // auto-muat masa buka
-window.addEventListener('load',()=>{ setTimeout(loadDrive,300); });
+window.addEventListener('load',()=>{ setTimeout(()=>{ if($('akey').value.trim()) loadDrive(); else $('dvs').textContent='Gambar Drive belum dimuat — isi API key Google kat atas (sekali je).'; },300); });
+$('akey').addEventListener('change',()=>{ if($('akey').value.trim()){ loadDrive(); loadDriveM1(); } });
 
 async function loadDriveM1(){
   const fid=$('fidM1').value.trim(), key=$('akey').value.trim();
@@ -1239,7 +1240,7 @@ async function loadDriveM1(){
   }
 }
 document.getElementById('ldrvM1').onclick=loadDriveM1;
-window.addEventListener('load',()=>{ setTimeout(loadDriveM1,300); });
+window.addEventListener('load',()=>{ setTimeout(()=>{ if($('akey').value.trim()) loadDriveM1(); },300); });
 
 function syncBeza(){
   const id=document.getElementById('sid').value.trim();
