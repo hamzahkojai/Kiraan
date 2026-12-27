@@ -6,6 +6,7 @@
 <script>/* app Android (Capacitor)? */try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.documentElement.classList.add('native')}catch(e){}</script>
 <title>KIRAAN GOLD</title>
 <link rel="manifest" href="./manifest.json">
+<link rel="stylesheet" href="./buku.css">
 <meta name="theme-color" content="#0b0e0d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -939,6 +940,7 @@ document.querySelectorAll('.bnavBtn').forEach(btn=>{
     function handleBack(){
       var o;
       if((o=vis('kgExit'))){ hideExit(); }
+      else if(window.BUKU&&window.BUKU.back()){ return; }
       else if((o=vis('ksLb'))){ o.style.display='none'; }
       else if((o=vis('imglb'))||(o=vis('lb'))){ o.remove(); }
       else if((o=vis('ksPanel'))){
@@ -1651,7 +1653,7 @@ function kgNote(html,actions){
     d.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:25000;padding:12px 14px;border-radius:18px;background:var(--c1);color:var(--txt);border:1px solid var(--ln);box-shadow:0 14px 36px rgba(0,0,0,.5);font-size:.84em;display:flex;align-items:center;gap:10px;transition:opacity .3s,transform .35s cubic-bezier(.34,1.56,.64,1)';
     document.body.appendChild(d); }
   d.innerHTML='<div style="flex:1;line-height:1.35">'+html+'</div>'; (actions||[]).forEach(a=>{ const b=document.createElement('button'); b.className='btn2'; b.style.cssText='width:auto;padding:8px 12px;font-size:.85em'; b.textContent=a[0]; b.onclick=a[1]; d.appendChild(b); });
-  d.style.opacity='1'; d.style.transform='none'; clearTimeout(d._t); d._t=setTimeout(()=>{ d.style.opacity='0'; d.style.transform='translateY(20px)'; },4200);
+  d.style.opacity='1'; d.style.pointerEvents='auto'; d.style.transform='none'; clearTimeout(d._t); d._t=setTimeout(()=>{ d.style.opacity='0'; d.style.pointerEvents='none'; d.style.transform='translateY(20px)'; },4200);
 }
 async function kgSaveFile(src, name){
   const blob = src instanceof Blob ? src : await (await fetch(src)).blob();
@@ -4466,5 +4468,6 @@ addBtn();
 })();
 
 </script>
+<script src="./buku.js"></script>
 </body>
 </html>
