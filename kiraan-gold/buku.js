@@ -35,7 +35,7 @@ function hUrl(m){ if(!hCache[m.date]) hCache[m.date]=hCanvas(m,1280,720).toDataU
 // ---------- bina muka surat ----------
 function pic(o,label,now){
   var b=D.createElement('div'); b.className='ph'+(now?' now':''); var im=new Image(); im.decoding='sync'; im.alt=label; b.appendChild(im);
-  if(o.fid){ b.dataset.z=thumb(o.fid,2200); loadDriveImg(im,o.fid,1600); } else { b.dataset.z=o.url; im.src=o.url; }
+  if(o.fid){ b.dataset.z=GBR.off()&&GBR.ada(o.fid)||thumb(o.fid,2200); loadDriveImg(im,o.fid,1600); } else { b.dataset.z=o.url; im.src=o.url; }
   b.dataset.cap=label; var l=D.createElement('span'); l.className='lb'; l.textContent=label; b.appendChild(l); return b; }
 function page(i){
   var m=S.L[i], p=D.createElement('div'); p.className='pg'; p.dataset.i=i;
@@ -203,10 +203,13 @@ async function sniff(b){ var t=kind(new Uint8Array(await b.slice(0,12).arrayBuff
 // app Android: ambil terus ikut sambungan native (tak kena sekat CORS, tak perlu API key)
 async function viaNative(id){ var HT=kgPlug('CapacitorHttp'); if(!HT) return null; var us=['https://drive.google.com/uc?export=download&id='+id,thumb(id,1920)];
   for(var i=0;i<us.length;i++){ try{ var r=await HT.get({url:us[i],responseType:'blob',connectTimeout:15000,readTimeout:30000}); if(r&&r.status===200&&r.data){ var b=await sniff(b64blob(r.data,'')); if(b) return b; } }catch(e){} } return null; }
-async function getBlob(m){
+async function getBlob(m,segera){   // m.img = id Drive; tanpa gambar → lukis dari data
   if(!m.img){ if(!H[m.date]) return null; return new Promise(function(res){ hCanvas(m,1920,1080).toBlob(res,'image/png'); }); }
-  if(AKEY){ await _slot(); try{ var b=await sniff(await _fetchBlob(m.img,2)); if(b) return b; }catch(e){} finally{ _release(); } }
-  return native()?viaNative(m.img):null; }
+  var b=await GBR.salinan(m.img,864e5); if(b) return b;
+  if(AKEY){ if(!segera) await _slot(); try{ b=await sniff(await _fetchBlob(m.img,2)); }catch(e){} finally{ if(!segera) _release(); } }
+  if(!b&&native()) b=await viaNative(m.img);
+  if(b) GBR.simpan(m.img,b); else b=await GBR.salinan(m.img);
+  return b; }
 // tulis ke Gallery: Pictures/KIRAAN GOLD, kalau telefon tak bagi → Documents/KIRAAN GOLD
 async function put(blob,name,sub){
   var FS=kgPlug('Filesystem'), data=await kgBlobToB64(blob), p='KIRAAN GOLD/'+(sub?sub+'/':'')+name;
@@ -278,8 +281,8 @@ async function poster(L,sub){
   if(nt) note1(h,uris,'Beza '+k); else kgNote(h); }
 
 // ================= PINTU MASUK (tab Utama & M1) =================
-function fan(L){ var a=L.filter(function(m){return m.img;}).slice(0,3), h='<span class="bkFan" role="button" aria-label="Buka buku">'; for(var i=0;i<3;i++) h+='<i'+(a[i]?' style="background-image:url(\''+thumb(a[i].img,220)+'\')"':'')+'></i>'; return h+'</span>'; }
-function folder3(L){ var a=L.filter(function(m){return m.img;}).slice(0,3), h='<span class="fd" aria-hidden="true">'; for(var i=2;i>=0;i--) h+='<i'+(a[i]?' style="background-image:url(\''+thumb(a[i].img,220)+'\')"':'')+'></i>'; return h+'<b></b></span>'; }
+function fan(L){ var a=L.filter(function(m){return m.img;}).slice(0,3), h='<span class="bkFan" role="button" aria-label="Buka buku">'; for(var i=0;i<3;i++) h+='<i'+(a[i]?' data-bg="'+a[i].img+'"':'')+'></i>'; return h+'</span>'; }
+function folder3(L){ var a=L.filter(function(m){return m.img;}).slice(0,3), h='<span class="fd" aria-hidden="true">'; for(var i=2;i>=0;i--) h+='<i'+(a[i]?' data-bg="'+a[i].img+'"':'')+'></i>'; return h+'<b></b></span>'; }
 function dress(src){
   var G=$id(src==='M1'?'mgrM1':'mgr'), g=groups(src), ks=Object.keys(g).sort(), cta=$id('bkCta'+src), N=(src==='M1'?M_M1:M).length;
   if(!cta){ cta=D.createElement('div'); cta.id='bkCta'+src; cta.className='bkCta'; cta.setAttribute('role','button'); cta.tabIndex=0; G.parentNode.insertBefore(cta,G); cta.style.marginTop='12px'; cta.addEventListener('click',function(){ open(src,cta.dataset.k,cta.querySelector('.bkFan')); }); }
@@ -287,7 +290,7 @@ function dress(src){
   Array.prototype.forEach.call(G.querySelectorAll('.bkgrp'),function(d){ var sp=d.querySelector('summary>span'), k=(sp.textContent.match(/\d\.\d/)||[])[0]; if(!g[k]||d.querySelector('.fd')) return; sp.className='bkL'; sp.innerHTML=folder3(g[k])+'<span>BEZA '+k+'</span>';
     var bb=D.createElement('button'), ar=d.querySelector('.bkA'); var tk=ar.parentNode.firstChild; if(tk&&tk.nodeType===3&&/ tarikh/.test(tk.nodeValue)){ var w=D.createElement('span'); w.innerHTML=tk.nodeValue.replace(' tarikh','<span class="bkW"> tarikh</span>'); tk.replaceWith(w); } bb.type='button'; bb.className='bkB'; bb.setAttribute('aria-label','Buka buku beza '+k); bb.innerHTML=IC.book; ar.parentNode.insertBefore(bb,ar);
     bb.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); open(src,k,sp.querySelector('.fd')); }); });
-  window.kgKecil&&kgKecil(G); }
+  GBR.hias(cta); GBR.hias(G); window.kgKecil&&kgKecil(G); }
 
 // ================= KAD BEZA: butang simpan, tekan lama, zoom dua jari =================
 var ZK={}, zkTag={M15:'',M1:''}, SVGD=IC.save;   // zoom diingat ikut tarikh supaya tak hilang bila grid dilukis semula

@@ -35,7 +35,9 @@
 #vs .rg input{flex:1;min-width:0;height:32px;margin:0;padding:0;border:0;background:transparent;box-shadow:none;accent-color:var(--gold);touch-action:pan-x}
 #vs .vs{flex:0 0 auto;display:flex;gap:7px;overflow-x:auto;padding:10px 12px 4px;touch-action:pan-x;scrollbar-width:none}
 #vs .vs::-webkit-scrollbar{display:none}
-#vs .vs button{width:68px;height:40px;border-radius:8px;background:#0c1017 center/contain no-repeat;opacity:.45;transition:opacity .2s,transform .3s cubic-bezier(.34,1.56,.64,1);font-size:.62em;font-weight:700}
+#vs .vs button{width:68px;height:40px;border-radius:8px;background:#0c1017 center/contain no-repeat;opacity:.62;transition:opacity .2s,transform .3s cubic-bezier(.34,1.56,.64,1);position:relative;overflow:hidden}
+#vs .vs button span{font-size:.72em;font-weight:600;color:#c9d2df;font-variant-numeric:tabular-nums}
+#vs .vs button.ada span{display:none}
 #vs .vs button.on{opacity:1;transform:translateY(-3px);box-shadow:0 0 0 2px var(--gold)}
 #vs .vb{flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:4px 8px 0}
 #vs .vb button{width:52px;height:50px;border-radius:15px}
@@ -60,9 +62,12 @@ body.kgVS.vsDr #kgPin #kgPinTv iframe{pointer-events:none}
 html body.kgVS #rc#rc,html body.kgVS #fc#fc,html body.kgVS #pane-home#pane-home,html body.kgVS #pane-jurnal#pane-jurnal,html body.vsZ #rc#rc,html body.vsZ #fc#fc,html body.vsZ #pane-home#pane-home,html body.vsZ #pane-jurnal#pane-jurnal{transform:none!important;opacity:1!important;filter:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation:none!important;transition:none!important;will-change:auto!important;contain:none!important;z-index:auto!important;overflow:visible!important}
 body.vsZ #kgPin{z-index:12600!important}
 #vs .gh{z-index:0}
-#vs .er{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:#c9d2df;font-size:.9em;pointer-events:none}
-#vs .er.on{display:grid}
 /* masa tangkapan: buang lencana & tip supaya gambar bersih */
 body.vsSnap #vs .zz,body.vsSnap #vs .tip{visibility:hidden}
 #vs .vb .sb{color:var(--gold);animation:vsSb .7s ease-in-out infinite alternate}
 @keyframes vsSb{to{opacity:.35}}
+#vs .gl{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:#dbe2ec;font-size:.92em;line-height:1.5;pointer-events:none}
+#vs .gl.on{display:grid}
+#vs .gl button{margin:14px auto 0;height:46px;padding:0 22px;border-radius:14px;background:#1b2330;color:#eef2f8;font-size:1em;font-weight:700;pointer-events:auto}
+#vs .gl .pu{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.16);border-top-color:var(--gold);animation:vsPu .8s linear infinite}
+@keyframes vsPu{to{transform:rotate(1turn)}}
