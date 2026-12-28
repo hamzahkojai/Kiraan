@@ -8,10 +8,10 @@ def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
 android {
-    namespace = "app.kiraangold.android"
+    namespace = "app.kiraanvol75.android"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "app.kiraangold.android"
+        applicationId "app.kiraanvol75.android"
         minSdkVersion rootProject.ext.minSdkVersion
         // versionCode naik sendiri ikut nombor build GitHub Actions (supaya APK baru boleh install atas yang lama)
         versionCode (System.getenv("GITHUB_RUN_NUMBER") ? System.getenv("GITHUB_RUN_NUMBER").toInteger() + 1 : 1)

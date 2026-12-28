@@ -71,9 +71,9 @@ function notaLama(kini){ var o=[], s={}; if(kini) s[kini.toLowerCase()]=1; FAV.f
 /* o: {src:'M15'|'M1', m, star, from}  from = gambar yang akan "terbang" masuk panel */
 function tekan(o){
   if(cur) return; if(!S) build(); var src=o.src, m=o.m, e=cari(src,m), baru=!e;
-  if(baru){ e={today:src==='M1'?CURDATE_M1:CURDATE,match:m.date,bk:m.bk.toFixed(1),dir:m.dir,beza:m.beza,sel:m.sel,note:''}; if(src==='M1') e.src='M1'; if(m.img) e.thumbUrl='https://drive.google.com/thumbnail?id='+m.img+'&sz=w2200'; FAV.unshift(e); FAV=FAV.slice(0,300); bintang(src,m.date,true); percik(o.star); }
+  if(baru){ e={today:src==='M1'?CURDATE_M1:CURDATE,match:m.date,bk:m.bk.toFixed(1),dir:m.dir,beza:m.beza,sel:m.sel,note:''}; if(src==='M1') e.src='M1'; if(m.img) e.thumbUrl=m.img; FAV.unshift(e); FAV=FAV.slice(0,300); bintang(src,m.date,true); percik(o.star); }
   cur={e:e,src:src,m:m,baru:baru,cb:o.done}; var kad=o.star&&o.star.closest('.mc'); if(kad&&src==='M15') kgPilih(kad);
-  var im=S.querySelector('.th img'), sh=S.querySelector('.sh'), th=S.querySelector('.th'), ta=S.querySelector('textarea'), from=o.from; var url=from&&(from.currentSrc||from.src)||e.thumbUrl||''; im.src=url; th.style.display=url?'':'none';
+  var im=S.querySelector('.th img'), sh=S.querySelector('.sh'), th=S.querySelector('.th'), ta=S.querySelector('textarea'), from=o.from; var url=from&&(from.currentSrc||from.src)||V75.url(e.thumbUrl); im.src=url; th.style.display=url?'':'none';
   S.querySelector('.tx b').innerHTML='<i class="fvI"></i>'+(baru?'Masuk Favorit':'Dalam Favorit'); S.querySelector('.tx span').innerHTML=nice(m.date)+'<br>Beza '+esc(m.beza)+' · selisih '+esc(m.sel);
   ta.value=e.note||''; S.querySelector('.cp').innerHTML=''; notaLama((e.note||'').trim()).forEach(function(n){ var b=D.createElement('button'); b.type='button'; b.textContent=n; b.dataset.t=n; S.querySelector('.cp').appendChild(b); });
   sh.style.bottom='0px'; sh.style.transform='none'; S.classList.add('on'); tinggi(); var t=th.getBoundingClientRect(), H=sh.offsetHeight; fade(0,1,260); slide(sh,'translate3d(0,'+H+'px,0)','none',460);

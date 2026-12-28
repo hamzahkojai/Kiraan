@@ -1,8 +1,8 @@
 {
-  "name": "kiraan-gold-app",
+  "name": "kiraan-vol75-app",
   "version": "1.0.0",
   "private": true,
-  "description": "KIRAAN GOLD — app Android (Capacitor) yang membalut web app KIRAAN GOLD",
+  "description": "KIRAAN VOL 75 — app Android (Capacitor) yang membalut web app KIRAAN VOL 75",
   "scripts": {
     "sync": "cap sync android"
   },

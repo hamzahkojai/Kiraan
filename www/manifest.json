@@ -1,9 +1,9 @@
 {
   "id": "./",
-  "name": "KIRAAN GOLD",
-  "short_name": "KIRAAN GOLD",
+  "name": "KIRAAN VOL 75",
+  "short_name": "VOL 75",
   "lang": "ms",
-  "description": "Kiraan beza GOLDmicro M15: cari hari lalu dengan beza sama, banding chart semalam + hari ni, scan bentuk dan jurnal.",
+  "description": "Kiraan beza Volatility 75 Index M15: cari hari lalu dengan beza sama, banding chart semalam + hari ni, test arah dan jurnal.",
   "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
@@ -43,21 +43,5 @@
   ],
   "launch_handler": {
     "client_mode": "navigate-existing"
-  },
-  "screenshots": [
-    {
-      "src": "screenshot-1.png",
-      "sizes": "824x1760",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Utama — beza & tarikh"
-    },
-    {
-      "src": "screenshot-2.png",
-      "sizes": "824x1760",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Scan bentuk — pasangan candle"
-    }
-  ]
+  }
 }
