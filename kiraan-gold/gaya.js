@@ -29,7 +29,7 @@ new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==='characte
 var run=[], gh=[];
 function siap(){ run.splice(0).forEach(function(a){ try{ a.finish(); }catch(_){} }); gh.splice(0).forEach(function(x){ x.remove(); }); D.querySelectorAll('.kgTop').forEach(function(x){ x.classList.remove('kgTop'); }); }
 function go(el,kf,o){ var a=el.animate(kf,o); run.push(a); a.onfinish=function(){ var i=run.indexOf(a); if(i>=0) run.splice(i,1); a.cancel(); }; return a; }
-function atas(){ var p=$id('kgPin'), y=0; if(p&&p.offsetParent){ var r=p.getBoundingClientRect(); if(r.top<=1) y=Math.max(0,r.bottom); } return y; }   // sempadan bawah chart semasa
+function atas(){ var p=$id('kgPin'), y=0; if(p&&p.offsetParent){ var r=p.getBoundingClientRect(); if(r.top<=(parseFloat(getComputedStyle(p).top)||0)+1) y=Math.max(0,r.bottom); } return y; }   // sempadan bawah chart semasa
 function bawah(){ var n=$id('bnav'); return n?n.getBoundingClientRect().top:innerHeight; }
 function ikut(G){ var o=[], e=G; for(var k=0;k<3&&e&&e!==D.body;k++,e=e.parentElement){ for(var s=e.nextElementSibling;s;s=s.nextElementSibling){ if(s.id!=='bnav'&&s.offsetHeight&&getComputedStyle(s).position!=='fixed') o.push(s); } if(e.classList.contains('tabPane')) break; } return o; }
 function rot(i){ return [-9,8,-3,4][i%4]; }

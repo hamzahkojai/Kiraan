@@ -2,6 +2,7 @@
 
 | App | Buka | Kod |
 |---|---|---|
+| **KIRAAN GOLD** (page download, untuk dikongsi) | https://hamzahkojai.github.io/Kiraan/gold/ | folder `gold/` |
 | **KIRAAN GOLD** (web) | https://hamzahkojai.github.io/Kiraan/kiraan-gold/ | folder `kiraan-gold/` |
 | **KIRAAN GOLD** (APK Android) | [Releases](https://github.com/hamzahkojai/Kiraan/releases) | branch `android-app` |
 | **KIRAAN VOL 75** (web) | https://hamzahkojai.github.io/Kiraan/kiraan-vol75/ | folder `kiraan-vol75/` |

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>KIRAAN GOLD: download app Android</title>
+<meta name="description" content="App Android untuk cari hari lalu dengan beza yang sama, dan banding dengan market gold M15 sekarang.">
+<meta name="theme-color" content="#0b0e0d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KIRAAN GOLD">
+<meta property="og:description" content="App Android untuk cari hari lalu dengan beza yang sama, dan banding dengan market gold M15 sekarang.">
+<meta property="og:url" content="https://hamzahkojai.github.io/Kiraan/gold/">
+<meta property="og:image" content="https://hamzahkojai.github.io/Kiraan/gold/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../kiraan-gold/icon-192.png">
+<link rel="apple-touch-icon" href="../kiraan-gold/icon-180.png">
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#0b0e0d;--txt:#e6ece9;--mut:#98a39e;--mint:#6ad9b0;--ln:#26302c}
+body{margin:0;background:var(--bg);color:var(--txt);font:17px/1.55 Inter,'Segoe UI',system-ui,-apple-system,Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 56px) 24px calc(env(safe-area-inset-bottom,0px) + 40px)}
+.logo{width:88px;height:88px;border-radius:22px;display:block}
+h1{font-size:34px;line-height:1.15;letter-spacing:-.02em;font-weight:800;margin:22px 0 10px;text-wrap:balance}
+.lead{margin:0;color:var(--mut);max-width:42ch;text-wrap:pretty}
+.dl{display:flex;align-items:center;justify-content:center;min-height:58px;margin:30px 0 10px;border-radius:16px;background:var(--mint);color:#06130e;font-weight:750;font-size:18px;text-decoration:none;transition:transform .15s,background .15s}
+.dl:hover{background:#7fe3be}.dl:active{transform:scale(.98)}
+a:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.ver{margin:0;color:var(--mut);font-size:15px;font-variant-numeric:tabular-nums}
+h2{font-size:19px;margin:44px 0 6px;letter-spacing:-.01em}
+ol{margin:0;padding:0;list-style:none;counter-reset:n}
+li{counter-increment:n;display:grid;grid-template-columns:28px 1fr;padding:14px 0;border-bottom:1px solid var(--ln)}
+li:last-child{border-bottom:0}
+li::before{content:counter(n);color:var(--mint);font-weight:750;font-variant-numeric:tabular-nums}
+.web{margin:26px 0 0;color:var(--mut);font-size:15px}
+.web a{color:var(--mint);text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){.dl{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="../kiraan-gold/icon-192.png" width="88" height="88" alt="">
+  <h1>KIRAAN GOLD</h1>
+  <p class="lead">Cari hari lalu dengan beza yang sama, dan banding dengan market gold M15 sekarang.</p>
+  <a class="dl" id="dl" href="https://github.com/hamzahkojai/Kiraan/releases/download/app-v1.0.13/KIRAAN-GOLD.apk">Download untuk Android</a>
+  <p class="ver" id="ver">Versi 1.0.13</p>
+  <h2>Cara install</h2>
+  <ol>
+    <li><span>Tekan <b>Download untuk Android</b>.</span></li>
+    <li><span>Buka fail <b>KIRAAN-GOLD.apk</b> dari notifikasi atau folder Downloads.</span></li>
+    <li><span>Kalau Android tanya, benarkan install dari browser kau, lepas tu tekan <b>Install</b>.</span></li>
+  </ol>
+  <p class="web">Guna komputer atau iPhone? Ada <a href="../kiraan-gold/">versi web</a>, tapi gambar chart perlukan API key Google.</p>
+</main>
+<script>
+/* Butang sentiasa ambil APK KIRAAN GOLD paling baru. Repo ni dikongsi dengan app lain, jadi cari tag "app-v" sahaja.
+   Kalau GitHub tak jawab, link yang tertulis di atas masih jalan. */
+(function(){
+  var no=function(t){ return t.slice(5).split('.').map(Number); }, beza=function(a,b){ for(var i=0;i<3;i++) if((a[i]||0)!==(b[i]||0)) return (b[i]||0)-(a[i]||0); return 0; };
+  fetch('https://api.github.com/repos/hamzahkojai/Kiraan/releases?per_page=60').then(function(r){ if(!r.ok) throw 0; return r.json(); }).then(function(L){
+    var C=L.filter(function(r){ return /^app-v[\d.]+$/.test(r.tag_name)&&!r.draft; }).map(function(r){ return {v:no(r.tag_name),a:r.assets.find(function(a){ return a.name==='KIRAAN-GOLD.apk'; })}; }).filter(function(x){ return x.a; }).sort(function(x,y){ return beza(x.v,y.v); });
+    if(!C.length) return; var x=C[0]; document.getElementById('dl').href=x.a.browser_download_url;
+    document.getElementById('ver').textContent='Versi '+x.v.join('.')+' · '+(x.a.size/1048576).toFixed(1)+' MB';
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
