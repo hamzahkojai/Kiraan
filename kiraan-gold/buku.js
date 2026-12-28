@@ -341,7 +341,9 @@ function kadBind(G){
 ['renderMatches','renderMatchesM1'].forEach(function(n){ var f=window[n], src=n==='renderMatches'?'M15':'M1'; if(typeof f!=='function') return; window[n]=function(){ var r=f.apply(this,arguments); try{ dress(src); }catch(e){ console.warn('buku',e); } return r; }; });
 
 window.BUKU={lukis:hUrl,simpan:function(src,m){ if(JOB) return; if(!S.open) S.src=src; saveOne(m); },
-  simpanBlob:async function(b,name){ var n=safe(name)+'.'+extOf(b); if(native()){ var r=await put(b,n,''); note1('✅ Dah simpan<br><span style="color:var(--mut);font-size:.9em">Gallery › KIRAAN GOLD › '+n+'</span>',[r.uri],n); } else { dl(b,n); kgNote('✅ Dah simpan dalam Downloads'); } },
+  // untuk vs.js: tulis satu fail (Gallery dalam app, Downloads dalam web)
+  tulis:async function(b,name){ var n=safe(name)+'.'+extOf(b); if(native()) return put(b,n,''); dl(b,n); return null; },
+  nama:function(src,m){ return 'Beza_'+m.bk.toFixed(1)+'_'+m.date+(src==='M1'?'_M1':''); },nota:function(h,u,t){ if(native()) note1(h,u,t); else kgNote(h); },tiada:noKey,
   blob:getBlob,open:open,close:close,step:step,state:S,
   back:function(){ var s=$id('bkS'); if(s&&s.classList.contains('on')){ if(JOB) JOB.stop=true; else sheetHide(); return true; } if(!S.open) return false; if(Z.on) zoomClose(); else close(); return true; }};
 })();

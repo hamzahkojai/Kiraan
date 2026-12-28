@@ -62,3 +62,7 @@ body.vsZ #kgPin{z-index:12600!important}
 #vs .gh{z-index:0}
 #vs .er{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:#c9d2df;font-size:.9em;pointer-events:none}
 #vs .er.on{display:grid}
+/* masa tangkapan: buang lencana & tip supaya gambar bersih */
+body.vsSnap #vs .zz,body.vsSnap #vs .tip{visibility:hidden}
+#vs .vb .sb{color:var(--gold);animation:vsSb .7s ease-in-out infinite alternate}
+@keyframes vsSb{to{opacity:.35}}
