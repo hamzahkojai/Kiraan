@@ -289,6 +289,9 @@ html.native body{padding-top:calc(var(--sat) + 10px)!important}
 html.native #ksPanel>div:first-child{padding-top:calc(var(--sat) + 12px)!important}
 html.native #ksLb>div:first-child,html.native #kgPin[style*="position:fixed"]{padding-top:calc(var(--sat) + 8px)!important}
 html.native #bnav{padding-bottom:var(--sab)!important}
+/* chart semasa melekat DI BAWAH bar status (jam/wifi/bateri), dan kawasan bar status sentiasa kosong supaya tiada apa bertindih */
+html.native #kgPin[style*="position:sticky"]{top:var(--sat)!important}
+html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--sbg,var(--bg));z-index:41;pointer-events:none}
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
