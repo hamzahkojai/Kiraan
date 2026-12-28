@@ -1141,25 +1141,14 @@ function _showRetry(imgEl,fid,w,msg){
 
 async function loadDriveImg(imgEl,fid,w){
   imgEl.removeAttribute('crossorigin');
-  // GUNA THUMBNAIL sbg cara UTAMA papar gambar — link ni paling longgar,
-  // jalan asalkan file "anyone with link can view". Endpoint alt=media (blob)
-  // selalu gagal kat sesetengah API key/browser, jadi kita elak utk display.
-  // (Blob cuma dipakai masa Simpan PNG — lihat ensureBlob di bawah.)
+  // Thumbnail = cara utama. Bila Drive menolak, GBR (gbr.js) cari laluan lain: salinan dalam phone, API key, sambungan terus.
   const thumb='https://drive.google.com/thumbnail?id='+fid+'&sz=w'+(w||400);
   imgEl.style.opacity='1';
-  imgEl.onload=()=>{ imgEl.style.opacity='1'; const t=imgEl.closest('.mc')||imgEl.parentElement; const b=t&&t.querySelector('.err-badge'); if(b)b.remove(); };
-  imgEl.onerror=()=>{
-    imgEl.onerror=null;
-    // thumbnail pun gagal → cuba endpoint blob (retry+throttle) sbg last resort
-    (async()=>{
-      await _slot();
-      try{
-        const blob=await _fetchBlob(fid,2);
-        const url=URL.createObjectURL(blob); _blobCache[fid]=url; imgEl.src=url;
-      }catch(e){ _showRetry(imgEl,fid,w,e.message); }
-      finally{ _release(); }
-    })();
-  };
+  imgEl.onload=()=>{ GBR.tahu(fid,imgEl.currentSrc||imgEl.src); imgEl.style.backgroundImage='none'; imgEl.style.opacity='1'; const t=imgEl.closest('.mc')||imgEl.parentElement; const b=t&&t.querySelector('.err-badge'); if(b)b.remove(); };
+  const lain=(langkau)=>GBR.penuh(fid,{langkau}).then(u=>{ if(imgEl.dataset.fid&&imgEl.dataset.fid!==String(fid)) return; if(u){ if(/^blob:/.test(u)) _blobCache[fid]=u; imgEl.onerror=()=>{ imgEl.onerror=null; GBR.lupa(fid); _showRetry(imgEl,fid,w,'Gambar gagal'); }; imgEl.src=u; } else _showRetry(imgEl,fid,w,navigator.onLine===false?'Tiada internet':'Drive tak bagi gambar'); });
+  imgEl.onerror=()=>{ imgEl.onerror=null; GBR.kalah(); lain(true); };
+  const siap=GBR.ada(fid); if(siap){ imgEl.src=siap; return; }
+  if(GBR.off()){ imgEl._muat=()=>{ imgEl._muat=null; lain(true); }; imgEl.removeAttribute('src'); GBR.bilaNampak(imgEl,()=>imgEl._muat&&imgEl._muat()); return; }
   imgEl.src=thumb;
 }
 // Pastikan ada blob (CORS-safe) utk export PNG — dipanggil sebelum buildPNG.
@@ -1477,7 +1466,7 @@ function renderFav(){
       const it=document.createElement('div'); it.className='fit'; it.style.position='relative';
       it.innerHTML=`<span class="del" data-i="${f.i}">✕</span>
         <span class="pin on" data-pin="${f.i}" title="Unpin" style="position:absolute;top:3px;left:3px;background:rgba(0,0,0,.65);color:var(--gold);border-radius:5px;padding:1px 6px;font-weight:800;cursor:pointer;font-size:.85em;z-index:2">📌</span>
-        <img src="${f.thumbUrl||''}">
+        <img src="${f.thumbUrl||''}" onerror="GBR.tampung(this)">
         <div class="cap">${f.today} · ${f.match} · BEZA ${f.bk} · ${f.dir==='B'?'▲ NAIK':'▼ TURUN'}</div>
         ${f.note?`<div class="nt">✎ ${f.note}</div>`:''}`;
       const imgEl=it.querySelector('img');
@@ -1511,7 +1500,7 @@ function renderFav(){
         const it=document.createElement('div'); it.className='fit'; it.style.position='relative';
         it.innerHTML=`<span class="del" data-i="${f.i}">✕</span>
           <span class="pin${f.pinned?' on':''}" data-pin="${f.i}" title="${f.pinned?'Unpin':'Pin sbg match terbaik'}" style="position:absolute;top:3px;left:3px;background:rgba(0,0,0,.65);color:${f.pinned?'var(--gold)':'var(--mut)'};border-radius:5px;padding:1px 6px;font-weight:800;cursor:pointer;font-size:.85em;z-index:2">📌</span>
-          <img src="${f.thumbUrl||''}">
+          <img src="${f.thumbUrl||''}" onerror="GBR.tampung(this)">
           <div class="cap">${f.match} · BEZA ${f.bk} · ${f.dir==='B'?'▲ NAIK':'▼ TURUN'}</div>
           ${f.note?`<div class="nt">✎ ${f.note}</div>`:''}`;
         const imgEl=it.querySelector('img');
@@ -4387,6 +4376,7 @@ addBtn();
 })();
 
 </script>
+<script src="./gbr.js"></script>
 <script src="./buku.js"></script>
 <script src="./fav.js"></script>
 <script src="./gaya.js"></script>
