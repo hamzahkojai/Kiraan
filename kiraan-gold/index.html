@@ -8,6 +8,8 @@
 <link rel="manifest" href="./manifest.json">
 <link rel="stylesheet" href="./buku.css">
 <link rel="stylesheet" href="./fav.css">
+<link rel="stylesheet" href="./ikon.css">
+<link rel="stylesheet" href="./gaya.css">
 <meta name="theme-color" content="#0b0e0d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1550,7 +1552,7 @@ function renderFav(){
       });
       body.appendChild(nl);
     }
-    hd.onclick=()=>{ OPEN_FOLD = (OPEN_FOLD===day) ? null : day; renderFav(); };
+    hd.onclick=()=>{ OPEN_FOLD = (OPEN_FOLD===day) ? null : day; kgLaci(l,fd,OPEN_FOLD===day); };
     fd.appendChild(hd); fd.appendChild(body); l.appendChild(fd);
   });
 }
@@ -4389,5 +4391,6 @@ addBtn();
 </script>
 <script src="./buku.js"></script>
 <script src="./fav.js"></script>
+<script src="./gaya.js"></script>
 </body>
 </html>

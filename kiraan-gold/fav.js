@@ -17,10 +17,7 @@ window.alert=function(t){ kgNote(esc(t).replace(/\n/g,'<br>')); };
 
 // ---------- pilih kad / buka baris beza: ubah kelas sahaja ----------
 window.kgPilih=function(d){ var G=d.closest('#mgr,#mgrM1'); if(!G) return; G.querySelectorAll('.mc.on').forEach(function(x){ if(x!==d) x.classList.remove('on'); }); d.classList.add('on'); };
-window.kgBuka=function(G,det,on){
-  var y=det.getBoundingClientRect().top; G.querySelectorAll('.bkgrp').forEach(function(x){ var v=x===det&&on; if(x.open!==v) x.open=v; });
-  var dy=det.getBoundingClientRect().top-y; if(Math.abs(dy)>1) window.scrollBy({top:dy,behavior:'instant'});
-  if(on&&anim()){ var g=det.querySelector('.mg'); g&&g.animate([{opacity:0,transform:'translate3d(0,-10px,0)'},{opacity:1,transform:'none'}],{duration:300,easing:EZ}); } };
+// kgBuka (buka/tutup folder beza): gaya.js
 
 // ---------- tab Jurnal dilukis bila dibuka sahaja (dulu setiap simpan muat semua gambar favorit) ----------
 (function(){ var pj=$id('pane-jurnal'), rf=window.renderFav, kotor=false; if(!pj||!rf) return;
