@@ -52,8 +52,8 @@
 html body.kgVS #kgPin#kgPin{padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;border-radius:0!important;background:#05070d!important;overflow:hidden!important;z-index:12600!important}
 body.kgVS #kgPin>*:not(#kgPinBox){display:none!important}
 body.kgVS #kgPin #kgPinBox{display:block!important;height:100%!important;margin:0!important;border-radius:0!important}
-body.kgVS #kgPin #kgPinTv iframe{pointer-events:auto}
-body.kgVS.vsDr #kgPin #kgPinTv iframe{pointer-events:none}
+body.kgVS #kgPin #kgPinTv iframe,body.kgVS #kgPin #kgPinKg{pointer-events:auto}
+body.kgVS.vsDr #kgPin #kgPinTv iframe,body.kgVS.vsDr #kgPin #kgPinKg{pointer-events:none}
 @media (orientation:landscape){
   #vs .mid{flex-direction:row} #vs .sp{flex-basis:22px;cursor:col-resize} #vs .sp::before{width:5px;height:46px} #vs .sp::after{inset:0 -8px}
   #vs .vs{display:none} #vs .vt{padding-top:2px;padding-bottom:2px}
