@@ -1,6 +1,6 @@
 /* KIRAAN VOL 75 (GitHub Pages): HTML ikut rangkaian dahulu supaya update terus sampai, lepas tu salinan luar talian. */
-const CACHE = 'kiraan-vol75-gh-v1';
-const SHELL = ['./', './index.html', './manifest.json', './v75-m15.csv', './v75.js', './v75-ui.js', './v75.css', './motion.min.js', './buku.css', './buku.js', './fav.css', './fav.js', './ikon.css', './gaya.css', './gaya.js', './vs.js', './vs.css', './logo-mark.png', './logo-mark-dark.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'kiraan-vol75-gh-v2';
+const SHELL = ['./', './index.html', './manifest.json', './v75-m15.csv', './v75.js', './v75-ui.js', './v75-live.js', './v75.css', './motion.min.js', './buku.css', './buku.js', './fav.css', './fav.js', './ikon.css', './gaya.css', './gaya.js', './vs.js', './vs.css', './logo-mark.png', './logo-mark-dark.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 /* Buang simpanan lama KIRAAN VOL 75 sahaja — Jam Market & Backtest kongsi domain yang sama */
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('kiraan-vol75-gh-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

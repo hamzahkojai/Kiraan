@@ -19,3 +19,8 @@
 .tR b{text-align:right}.tR small{color:var(--mut);text-align:right}
 #navKira .bi{display:inline-flex;align-items:center;justify-content:center;margin-bottom:3.5px}#navKira .bi svg{width:25px;height:25px}
 #kgPinBox canvas,#kgPinBox img{margin:0;border:0}
+.vD{display:inline-block;width:9px;height:9px;border-radius:50%;background:#5b6672;margin-right:6px;vertical-align:1px}
+.vD.nyala{background:#2ee08a;box-shadow:0 0 0 0 rgba(46,224,138,.6);animation:vDn 1.8s infinite}.vD.cuba{background:#e8a93a}
+@keyframes vDn{70%{box-shadow:0 0 0 7px rgba(46,224,138,0)}100%{box-shadow:0 0 0 0 rgba(46,224,138,0)}}
+@media (prefers-reduced-motion:reduce){.vD.nyala{animation:none}}
+#vLiveBox{margin:4px 0 6px}

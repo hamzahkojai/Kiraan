@@ -53,12 +53,12 @@ function siap(){ DAYS=Object.keys(C).sort(); LAST=null; for(var i=DAYS.length-1;
 function csvPenuh(){ return DAYS.map(function(d){ return C[d].map(function(v,s){ return v&&SEPARUH!==d+'|'+s?d.replace(/-/g,'.')+' '+hm(s)+','+v.join(','):''; }).filter(Boolean).join('\n'); }).join('\n'); }
 
 /* ---- KIRAAN ---- */
-function high(d,s){ var v=C[d]&&C[d][s]; return v?v[1]:null; }
+function high(d,s){ if(SEPARUH===d+'|'+s) return null; var v=C[d]&&C[d][s]; return v?v[1]:null; }
 function formula(x){ if(S.mod==='asal') return x<10?x*10:x; if(S.mod==='normal') return x<1?x*10:(x>10?x/10:x); return x; }
 function kira(d){ var p=po(), a=high(d,p.a), b=high(d,p.b); if(a==null||b==null) return null; var x=r2(Math.abs(a-b)); return {d:d,a:a,b:b,raw:x,beza:r2(formula(x)),pa:para(a),pb:para(b)}; }
 function para(h){ var w=h-15.6; return {bawah:r2(w),tengah:r2(w+10.2),atas:r2(w+24.4)}; }
 // NAIK / TURUN: harga buka candle selepas beza siap → harga tutup hari server tu
-function arah(d){ var a=C[d], s=po().b+1; if(!a||!a[95]||!a[s]) return null; var x=a[95][3]-a[s][0]; return x>0?'B':x<0?'S':null; }
+function arah(d){ var a=C[d], s=po().b+1; if(!a||!a[95]||!a[s]||SEPARUH===d+'|95') return null; var x=a[95][3]-a[s][0]; return x>0?'B':x<0?'S':null; }
 function lbl(){ return hm(po().b+1); }
 function beza(){ var o={}; DAYS.forEach(function(d){ var k=kira(d); if(k) o[d]=k.beza; }); return o; }
 function sebelum(d,n){ var i=DAYS.indexOf(d); return i-(n||1)>=0?DAYS[i-(n||1)]:null; }
@@ -67,16 +67,17 @@ function lebih(d,n){ var t=new Date(d+'T00:00:00Z'); t.setUTCDate(t.getUTCDate()
 
 /* ---- bentuk: semalam ≈ tarikh beza sama, hari ni ≈ hari selepasnya (SOP Hamzah) ---- */
 var SIM={};
+function penuh(d){ return bilang(d)-(SEPARUH===d+'|'+(bilang(d)-1)?1:0); }
 function tutup(d,n){ var a=C[d], o=[], p=null; if(!a) return null; for(var s=0;s<n;s++){ if(a[s]) p=a[s][3]; o.push(p); } var f=o.find(function(v){return v!=null;}); return f==null?null:o.map(function(v){return v==null?f:v;}); }
 function corr(a,b){ var n=a.length,x=0,y=0,i; for(i=0;i<n;i++){x+=a[i];y+=b[i];} x/=n;y/=n; var p=0,q=0,r=0; for(i=0;i<n;i++){ var u=a[i]-x,v=b[i]-y; p+=u*v;q+=u*u;r+=v*v; } return q&&r?p/Math.sqrt(q*r):0; }
 function serupa(hari,D1,n){ var sm=sebelum(hari), D2=lebih(D1,1); if(!sm||D2>=hari||!C[D2]) return null; n=n||bilang(hari); var a=tutup(sm,96),b=tutup(hari,n),c=tutup(D1,96),e=tutup(D2,n); if(!a||!b||!c||!e) return null; return corr(a.concat(b),c.concat(e)); }
 
 /* ---- LUKIS: 4 hari — sehari sebelum, tarikh beza, dua hari selepas. Hitam, biru naik, merah turun macam MT5 ---- */
-var UP='#1e90ff', UB='#00bfff', DN='#ff0000', N0=null;         // N0 = berapa candle hari ni dah ada (garis SEKARANG)
+var UP='#1e90ff', UB='#00bfff', DN='#ff0000';
 function lukis(d,W,o){
   o=o||{}; var Hh=Math.round(W*9/16), k=W/1600, kecil=W<700, c=D.createElement('canvas'); c.width=W; c.height=Hh; var x=c.getContext('2d');
   x.fillStyle='#000'; x.fillRect(0,0,W,Hh);
-  var L=[lebih(d,-1),d,lebih(d,1),lebih(d,2)], pR=kecil?2:146*k, pB=kecil?2:58*k, pT=kecil?4:60*k, w=(W-pR)/384, lo=1e18, hi=-1e18;
+  var L=[lebih(d,-1),d,lebih(d,1),lebih(d,2)], pR=kecil?2:146*k, pB=kecil?2:58*k, pT=kecil?4:22*k, w=(W-pR)/384, lo=1e18, hi=-1e18;
   L.forEach(function(q,j){ if(o.had&&q>o.had) return; (C[q]||[]).forEach(function(v){ if(v){ if(v[2]<lo) lo=v[2]; if(v[1]>hi) hi=v[1]; } }); });
   if(hi<lo){ x.fillStyle='#8a99b3'; x.font=(30*k)+'px sans-serif'; x.fillText('Tiada data',20,Hh/2); return c; }
   var Y=function(v){ return pT+(hi-v)/(hi-lo)*(Hh-pT-pB); }, X=function(j,s){ return (j*96+s)*w; };
@@ -85,18 +86,14 @@ function lukis(d,W,o){
   L.forEach(function(q,j){ if(o.had&&q>o.had) return; (C[q]||[]).forEach(function(v,s){ if(!v) return; var u=v[3]>=v[0], cx=X(j,s)+w/2, a=Y(Math.max(v[0],v[3])), b=Y(Math.min(v[0],v[3])); x.strokeStyle=u?UP:DN; x.lineWidth=Math.max(.8,1.15*k); x.beginPath(); x.moveTo(cx,Y(v[1])); x.lineTo(cx,Y(v[2])); x.stroke(); x.fillStyle=u?UB:DN; x.fillRect(cx-w*.39,a,Math.max(1,w*.78),Math.max(1,b-a)); }); });
   if(!kecil){
     x.textBaseline='alphabetic';
-    L.forEach(function(q,j){ x.font=(j===1?'700 ':'500 ')+Math.round(34*k)+'px "Segoe UI",system-ui,sans-serif'; x.fillStyle=j===1?'#ffd24a':'#d5dbe6'; x.fillText(nice(q),X(j,0)+10*k,Hh-16*k); });
-    var p=po(); [p.a,p.b].forEach(function(s,i){ var h=high(d,s); if(h==null) return; var px=X(1,s)+w/2, py=Math.max(pT-4*k,Y(h)-10*k); x.fillStyle='#ffd24a'; x.beginPath(); x.moveTo(px,py); x.lineTo(px-7*k,py-13*k); x.lineTo(px+7*k,py-13*k); x.fill(); });
-    x.font='600 '+Math.round(31*k)+'px "Segoe UI",system-ui,sans-serif';
-    (o.polos?[]:[[1,o.hari?'semalam':'≈ semalam'],[2,o.hari?'hari ni':'≈ hari ni']]).forEach(function(t){ x.fillStyle='#9fb0c8'; x.fillText(t[1],X(t[0],0)+10*k,38*k); });
+    L.forEach(function(q,j){ x.font=(j===1?'700 ':'500 ')+Math.round(34*k)+'px "Segoe UI",system-ui,sans-serif'; x.fillStyle=j===1?'#ffffff':'#9aa4b5'; x.fillText(nice(q),X(j,0)+10*k,Hh-16*k); });
   }
-  if(!o.hari&&!o.polos&&N0){ var nx=X(2,N0); x.fillStyle='rgba(134,228,193,.08)'; x.fillRect(nx,0,W-pR-nx,Hh-pB); x.strokeStyle='#86e4c1'; x.lineWidth=Math.max(1,2.4*k); x.beginPath(); x.moveTo(nx,0); x.lineTo(nx,Hh-pB); x.stroke(); if(!kecil){ x.fillStyle='#86e4c1'; x.fillText('selepas ni',Math.min(nx+10*k,W-pR-160*k),(N0<40||N0>88?76:38)*k); } }
   return c; }
 function b64(u){ var p=u.split(','), s=atob(p[1]), a=new Uint8Array(s.length); for(var i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return new Blob([a],{type:/:(.*?);/.exec(p[0])[1]}); }
 function tarikh(id){ return String(id).replace(/^v75:/,''); }
 // URL gambar (terus dapat, dilukis sekali sahaja untuk setiap saiz)
 function thumb(id,w){ id=String(id||''); if(id.slice(0,4)!=='v75:') return id; var d=tarikh(id); if(S.gb==='ss'&&SS[d]) return SS[d];
-  var W=w<=400?440:(w<=1600?1600:2560), key=d+'|'+W+'|'+(N0||0); if(!URLS[key]) URLS[key]=URL.createObjectURL(b64(lukis(d,W).toDataURL('image/png'))); return URLS[key]; }
+  var W=w<=400?440:(w<=1600?1600:2560), key=d+'|'+W; if(!URLS[key]) URLS[key]=URL.createObjectURL(b64(lukis(d,W).toDataURL('image/png'))); return URLS[key]; }
 function blob(id){ return fetch(thumb(id,2200)).then(function(r){ return r.blob(); }); }
 var IO='IntersectionObserver' in window?new IntersectionObserver(function(es){ es.forEach(function(e){ if(!e.isIntersecting) return; var im=e.target; IO.unobserve(im); im.src=thumb(im._v,1600); }); },{rootMargin:'400px 0px'}):null;
 function img(im,id){ im.style.opacity='1'; im._v=id; if(IO&&im.closest&&im.closest('.mc')){ IO.unobserve(im); IO.observe(im); } else im.src=thumb(id,1600); }
@@ -121,6 +118,16 @@ function uji(){
     if(!top) continue; var A=C[K[i].d], B=C[top]; if(!B[p+31]||!A[p]||!B[p]) continue; var x=A[p+31][3]-A[p][0], y=B[p+31][3]-B[p][0]; if(!x||!y) continue; fn++; fw+=(x>0)===(y>0); }
   return {n:n,w:w,bk:bk,bl:bl,fn:fn,fw:fw}; }
 
+/* ---- live dari MT5 (v75-live.js) ---- */
+// S: baris padat candle yang dah tutup. Pulang true kalau ada candle baru / berubah
+function tambah(t){ var n=0; t.trim().split('\n').forEach(function(L){ var p=L.split(','), d=p[0], c=+p[1]; if(!/^\d{4}-\d\d-\d\d$/.test(d)) return; var a=C[d]=C[d]||new Array(96).fill(null);
+    for(var i=2;i<p.length&&i-2<96;i++){ if(!p[i]) continue; var q=p[i].split(' ').map(Number), o=c+q[0], v=[o/100,(o+q[1])/100,(o-q[2])/100,(o+q[3])/100], b=a[i-2]; c=o+q[3]; if(SEPARUH===d+'|'+(i-2)){ SEPARUH=null; n++; } if(!b||b[0]!==v[0]||b[1]!==v[1]||b[2]!==v[2]||b[3]!==v[3]){ a[i-2]=v; n++; } } });
+  if(n) siap(); return n>0; }
+// T: candle sekarang (belum tutup)
+function semasa(d,s,v){ if(!/^\d{4}-\d\d-\d\d$/.test(d)||!(s>=0&&s<96)||v.some(function(x){return !(x>0);})) return false; if(LAST&&(d<LAST.d||(d===LAST.d&&s<LAST.s))) return false;
+  var hb=!C[d]; if(hb) C[d]=new Array(96).fill(null); var b=C[d][s]; SEPARUH=d+'|'+s; C[d][s]=v; if(hb||!LAST||LAST.s!==s||LAST.d!==d) siap(); else LAST.c=v[3]; return !b||b[1]!==v[1]||b[2]!==v[2]||b[3]!==v[3]; }
+function simpan(){ return put('m15',csvPenuh()).catch(function(){}); }
+
 /* ---- fail dari phone ---- */
 async function masuk(files){
   var out=[], gm=0, ada=false;
@@ -141,8 +148,8 @@ async function mula(kemajuan){
   try{ var a=await get('m15'); if(a) bacaCsv(a); var s=await semua(); for(var d in s) SS[d]=URL.createObjectURL(s[d]); }catch(e){}
   siap(); }
 
-window.V75={S:S,PO:PO,MOD:MOD,C:C,mula:mula,masuk:masuk,kira:kira,beza:beza,arah:arah,lbl:lbl,po:po,hm:hm,my:my,nice:nice,drv:drv,thumb:thumb,img:img,blob:blob,pin:pin,serupa:serupa,bilang:bilang,hariIni:hariIni,polos:polos,uji:uji,nota:nota,
-  set:function(k,v){ S[k]=v; ls('v75_'+k,v); URLS={}; }, setN:function(n){ N0=n; }, days:function(){ return DAYS; }, last:function(){ return LAST; }, nSS:function(){ return Object.keys(SS).length; },
+window.V75={S:S,PO:PO,MOD:MOD,C:C,mula:mula,masuk:masuk,kira:kira,beza:beza,arah:arah,lbl:lbl,po:po,hm:hm,my:my,nice:nice,drv:drv,thumb:thumb,img:img,blob:blob,pin:pin,serupa:serupa,bilang:bilang,hariIni:hariIni,polos:polos,uji:uji,nota:nota,tambah:tambah,semasa:semasa,simpan:simpan,penuh:penuh,
+  set:function(k,v){ S[k]=v; ls('v75_'+k,v); URLS={}; }, days:function(){ return DAYS; }, last:function(){ return LAST; }, nSS:function(){ return Object.keys(SS).length; },
   url:function(u){ return String(u||'').slice(0,4)==='v75:'?thumb(u,1600):(u||''); }};
 
 /* ---- dalam claude.ai: alert & download biasa disekat, jadi ganti dengan yang dibenarkan ---- */
