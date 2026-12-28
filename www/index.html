@@ -543,7 +543,7 @@ html.native #bnav{padding-bottom:var(--sab)!important}
 </div>
 
 <div class="card" id="rc" style="display:none">
-  <style>#kgPinTv iframe{pointer-events:none}#kgPinBox.kgTouch #kgPinTv iframe{pointer-events:auto}</style>
+  <style>#kgPinTv iframe{pointer-events:none}#kgPinBox.kgTouch #kgPinTv iframe{pointer-events:auto}#kgPinKg{pointer-events:none}#kgPinBox.kgTouch #kgPinKg{pointer-events:auto}</style>
   <div id="kgPin" style="position:sticky;top:0;z-index:40;background:var(--c1);margin:-12px -12px 10px;padding:8px 12px 8px;border-bottom:1px solid var(--gold2);box-shadow:0 6px 14px rgba(0,0,0,.45)">
     <div style="display:flex;align-items:center;gap:5px">
       <div style="flex:1;min-width:0;font-weight:800;font-size:.76em;color:var(--gold)">📌 PASARAN SEMASA <span id="kgPinInfo" style="font-weight:500;color:var(--mut)"></span></div>
@@ -555,9 +555,10 @@ html.native #bnav{padding-bottom:var(--sab)!important}
     </div>
     <div id="kgPinNews" style="display:none;margin-top:4px;font-size:.7em;font-weight:600"></div>
     <div id="kgPinCfg" style="display:none;margin-top:6px">
-      <select id="kgPinSrc" style="margin:0 0 6px"><option value="tv">Sumber: TradingView (live, percuma)</option><option value="tx">Sumber: Termux (Twelve Data)</option><option value="img">Sumber: Screenshot MT5 aku</option></select>
+      <select id="kgPinSrc" style="margin:0 0 6px"><option value="kg">Sumber: MT5 aku (ada pemisah hari)</option><option value="tv">Sumber: TradingView (live, percuma)</option><option value="tx">Sumber: Termux (Twelve Data)</option><option value="img">Sumber: Screenshot MT5 aku</option></select>
       <div id="kgPinCfgTv"><div style="display:flex;gap:6px"><input id="kgPinSym" placeholder="OANDA:XAUUSD" style="margin:0"><button type="button" id="kgPinSymOk" class="kgb" style="flex:0 0 auto">Guna</button></div>
         <select id="kgPinCol" style="margin:6px 0 0"><option value="def">Warna candle: asal TradingView</option><option value="bm">Warna candle: biru-merah (cuba)</option></select>
+        <select id="kgPinSep" style="margin:6px 0 0"><option value="0">Garisan hari dalam TradingView: tutup</option><option value="1">Garisan hari dalam TradingView: hidup (cuba)</option></select>
         <div style="margin-top:8px;font-size:.72em;color:var(--mut);line-height:1.45">Semak harga broker: buka TradingView M1, tukar waktu chart ke <b>Athens</b> (jam kanan bawah), tekan ikon <b>Go to</b> (kalendar bawah) untuk lompat ke tarikh/jam, lepas tu baca OHLC.<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><a class="kgb" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD&amp;interval=1">OANDA</a><a class="kgb" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" href="https://www.tradingview.com/chart/?symbol=FOREXCOM%3AXAUUSD&amp;interval=1">FOREXCOM</a><a class="kgb" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" href="https://www.tradingview.com/chart/?symbol=FX%3AXAUUSD&amp;interval=1">FX</a><a class="kgb" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" href="https://www.tradingview.com/chart/?symbol=TVC%3AGOLD&amp;interval=1">TVC GOLD</a><a class="kgb" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" href="https://www.tradingview.com/chart/?symbol=CAPITALCOM%3AGOLD&amp;interval=1">CAPITAL</a><a class="kgb" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" href="https://www.tradingview.com/chart/?symbol=PEPPERSTONE%3AXAUUSD&amp;interval=1">PEPPERSTONE</a></div></div>
         <select id="kgPinRng" style="margin:6px 0 0"><option value="1D">Julat: 1 hari</option><option value="2D">Julat: 2 hari (semalam + hari ni)</option><option value="3D">Julat: 3 hari</option><option value="5D">Julat: 5 hari</option></select></div>
       <div style="margin-top:6px"><button type="button" id="kgPinRef" class="kgb" style="width:100%">⟳ Muat semula chart</button></div>
@@ -566,6 +567,7 @@ html.native #bnav{padding-bottom:var(--sab)!important}
     <div id="kgPinBox" style="position:relative;margin-top:6px;height:170px;border-radius:8px;overflow:hidden;background:#05070d">
       <canvas id="kgPinCv" style="width:100%;height:100%;display:none"></canvas>
       <div id="kgPinTv" style="width:100%;height:100%;display:none"></div>
+      <div id="kgPinKg" style="width:100%;height:100%;display:none"></div>
       <img id="kgPinImg" alt="" style="width:100%;height:100%;object-fit:contain;display:none">
     </div>
   </div>
@@ -2821,28 +2823,30 @@ var G=function(i){return document.getElementById(i)};
 var DEF='http://localhost:8766',UPC='#3aa0ff',DNC='#ff5c6c',HS=[170,260,380],DATA=null,tvKey='';
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function base(){return (ls('kg_termux')||DEF).replace(/\/+$/,'')}
-var SRC=ls('kg_pinsrc'); if(['tv','tx','img'].indexOf(SRC)<0) SRC='tv';
+var SRC=ls('kg_pinsrc'); if(['kg','tv','tx','img'].indexOf(SRC)<0) SRC='kg';
+if(SRC==='tv'&&!ls('kg_kgv1')) SRC='kg'; ls('kg_kgv1','1');   // MT5 sendiri jadi pilihan utama sekali; ⚙ boleh balik ke TradingView
+function eff(){return SRC==='kg'&&!(window.KGC&&KGC.sedia())?'tv':SRC}   // MT5 tak hantar -> TradingView
 var SYM=ls('kg_pinsym')||'OANDA:XAUUSD', RNG=ls('kg_pinrng')||'2D', hi=+(ls('kg_pinh')||1); if(!(hi>=0&&hi<3)) hi=1;
 var open=ls('kg_pinopen')!=='0', touch=ls('kg_pintouch')!=='0', FS=false, COL=ls('kg_pincol')||'def';
 function info(t){G('kgPinInfo').textContent=t?'· '+t:''}
 function layout(){
   var b=G('kgPinBox'); b.style.display=open?'block':'none'; b.style.height=FS?'calc(100vh - 66px)':HS[hi]+'px'; G('kgPinFs').textContent=FS?'✕':'⛶'; G('kgPinSz').style.display=(open&&!FS)?'':'none';
-  G('kgPinCv').style.display=SRC==='tx'?'block':'none'; G('kgPinTv').style.display=SRC==='tv'?'block':'none'; G('kgPinImg').style.display=SRC==='img'?'block':'none';
-  G('kgPinTg').textContent=open?'▾':'▴'; G('kgPinTouch').style.display=(open&&SRC==='tv')?'':'none';
-  G('kgPinCfgTv').style.display=SRC==='tv'?'block':'none'; G('kgPinCfgImg').style.display=SRC==='img'?'block':'none';
-  G('kgPinSrc').value=SRC; G('kgPinSym').value=SYM; G('kgPinRng').value=RNG; G('kgPinCol').value=COL; b.classList.toggle('kgTouch',touch); G('kgPinTouch').style.background=touch?'rgba(38,194,129,.25)':'';
+  G('kgPinCv').style.display=SRC==='tx'?'block':'none'; G('kgPinTv').style.display=eff()==='tv'?'block':'none'; G('kgPinKg').style.display=eff()==='kg'?'block':'none'; G('kgPinImg').style.display=SRC==='img'?'block':'none';
+  G('kgPinTg').textContent=open?'▾':'▴'; G('kgPinTouch').style.display=(open&&(eff()==='tv'||eff()==='kg'))?'':'none';
+  G('kgPinCfgTv').style.display=(SRC==='tv'||SRC==='kg')?'block':'none'; G('kgPinCfgImg').style.display=SRC==='img'?'block':'none';
+  G('kgPinSrc').value=SRC; G('kgPinSym').value=SYM; G('kgPinRng').value=RNG; G('kgPinCol').value=COL; G('kgPinSep').value=ls('kg_pinsep')==='1'?'1':'0'; b.classList.toggle('kgTouch',touch); G('kgPinTouch').style.background=touch?'rgba(38,194,129,.25)':'';
 }
 /* ---- TradingView ---- */
 function buildTv(force){
-  if(SRC!=='tv'||!open) return; var host=G('kgPinTv');
-  var key=SYM+'|'+RNG+'|'+COL; if(!force&&tvKey===key&&host.firstChild) return;
+  if(eff()!=='tv'||!open) return; var host=G('kgPinTv'), SEP=ls('kg_pinsep')==='1';
+  var key=SYM+'|'+RNG+'|'+COL+'|'+SEP; if(!force&&tvKey===key&&host.firstChild) return;
   host.innerHTML=''; var c=document.createElement('div'); c.className='tradingview-widget-container'; c.style.cssText='height:100%;width:100%';
   var w=document.createElement('div'); w.className='tradingview-widget-container__widget'; w.style.cssText='height:100%;width:100%'; c.appendChild(w);
   var s=document.createElement('script'); s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; s.async=true;
   s.innerHTML=JSON.stringify(Object.assign({autosize:true,symbol:SYM,interval:'15',timezone:'Europe/Athens',theme:'dark',style:'1',locale:'en',range:RNG,backgroundColor:'#05070d',gridColor:'rgba(138,153,179,0.30)',
-    hide_top_toolbar:true,hide_side_toolbar:true,hide_legend:true,hide_volume:true,allow_symbol_change:false,save_image:false,calendar:false,withdateranges:false,support_host:'https://www.tradingview.com'}, COL==='bm'?{overrides:{'mainSeriesProperties.candleStyle.upColor':'#3aa0ff','mainSeriesProperties.candleStyle.downColor':'#ff5c6c','mainSeriesProperties.candleStyle.borderUpColor':'#3aa0ff','mainSeriesProperties.candleStyle.borderDownColor':'#ff5c6c','mainSeriesProperties.candleStyle.wickUpColor':'#3aa0ff','mainSeriesProperties.candleStyle.wickDownColor':'#ff5c6c'}}:{}));
+    hide_top_toolbar:true,hide_side_toolbar:true,hide_legend:true,hide_volume:true,allow_symbol_change:false,save_image:false,calendar:false,withdateranges:false,support_host:'https://www.tradingview.com'}, (COL==='bm'||SEP)?{overrides:Object.assign({},COL==='bm'?{'mainSeriesProperties.candleStyle.upColor':'#3aa0ff','mainSeriesProperties.candleStyle.downColor':'#ff5c6c','mainSeriesProperties.candleStyle.borderUpColor':'#3aa0ff','mainSeriesProperties.candleStyle.borderDownColor':'#ff5c6c','mainSeriesProperties.candleStyle.wickUpColor':'#3aa0ff','mainSeriesProperties.candleStyle.wickDownColor':'#ff5c6c'}:{},SEP?{'sessions.vertlines.sessBreaks.visible':true,'sessions.vertlines.sessBreaks.color':'#ffcf4d','sessions.vertlines.sessBreaks.style':2,'sessions.vertlines.sessBreaks.width':1}:{})}:{}));
   c.appendChild(s); host.appendChild(c); tvKey=key; info('TV · M15 · '+RNG);
-  setTimeout(function(){if(SRC==='tv'&&host.isConnected&&!host.querySelector('iframe')) info('TradingView tak muat. Buka ⚙ dan tukar sumber / simbol')},10000);
+  setTimeout(function(){if(eff()==='tv'&&host.isConnected&&!host.querySelector('iframe')) info('TradingView tak muat. Buka ⚙ dan tukar sumber / simbol')},10000);
 }
 /* ---- Termux (Twelve Data) ---- */
 function draw(cvIn,Win,Hin){
@@ -2878,6 +2882,7 @@ window.kgPinSnap=function(){
   return new Promise(function(res){
     var W=1000,H=420;
     function fromData(label){var cv=document.createElement('canvas');cv.width=W;cv.height=H;draw(cv,W,H);res({cv:cv,label:label})}
+    if(eff()==='kg'&&window.KGC&&KGC.gambar()){res({cv:KGC.gambar(),label:'Pasaran semasa (MT5)'});return}
     if(SRC==='img'){var im=G('kgPinImg');if(im&&im.complete&&im.naturalWidth){res({img:im,label:'Screenshot pasaran'})}else res(null);return}
     function load(){var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},15000);
       fetch(base()+'/api/today',{cache:'no-store',signal:ctl.signal}).then(function(r){clearTimeout(t);return r.json()}).then(function(j){
@@ -2894,21 +2899,23 @@ window.kgPinSnap=function(){
     if(SRC==='tx'&&DATA){fromData('Pasaran semasa (Termux) '+(DATA.last_time||''))} else load();
   });
 };
-function refresh(force){ if(SRC==='tv') buildTv(force); else if(SRC==='tx') loadTx(); else showImg() }
+function refresh(force){ if(SRC==='kg'&&window.KGC){ if(force) KGC.muat(true); else KGC.mula(); if(eff()==='kg'){ if(open) KGC.papar(); return } } if(eff()==='tv') buildTv(force); else if(SRC==='tx') loadTx(); else if(SRC==='img') showImg() }
+window.kgPinSemula=function(){ layout(); if(visible()) refresh(false) };
 function setSrc(v){SRC=v;ls('kg_pinsrc',v);layout();refresh(false)}
 G('kgPinSrc').onchange=function(){setSrc(this.value)};
 G('kgPinSet').onclick=function(){var c=G('kgPinCfg');c.style.display=c.style.display==='none'?'block':'none'};
-G('kgPinRng').onchange=function(){RNG=this.value;ls('kg_pinrng',RNG);buildTv(true)};
+G('kgPinRng').onchange=function(){RNG=this.value;ls('kg_pinrng',RNG);buildTv(true);if(window.KGC)KGC.julat()};
 G('kgPinSymOk').onclick=function(){var v=G('kgPinSym').value.trim().toUpperCase();if(v){SYM=v;ls('kg_pinsym',v);buildTv(true)}};
 G('kgPinFile').onchange=function(){
   var f=this.files&&this.files[0]; if(!f) return; var r=new FileReader();
   r.onload=function(){var d=String(r.result); G('kgPinImg').src=d; if(d.length<3500000) ls('kg_pinimg',d); info('screenshot dimuat'); SRC='img'; ls('kg_pinsrc','img'); layout()};
   r.readAsDataURL(f);
 };
-G('kgPinTouch').onclick=function(){touch=!touch;ls('kg_pintouch',touch?'1':'0');layout();info(touch?'chart boleh dizoom / digeser. Tekan 👆 untuk kunci & scroll':'chart dikunci: boleh scroll page. Tekan 👆 untuk zoom');setTimeout(function(){if(SRC==='tv')info('TV · M15 · '+RNG)},3500)};
-G('kgPinCol').onchange=function(){COL=this.value;ls('kg_pincol',COL);buildTv(true)};
+G('kgPinTouch').onclick=function(){touch=!touch;ls('kg_pintouch',touch?'1':'0');layout();info(touch?'chart boleh dizoom / digeser. Tekan 👆 untuk kunci & scroll':'chart dikunci: boleh scroll page. Tekan 👆 untuk zoom');setTimeout(function(){if(eff()==='tv')info('TV · M15 · '+RNG);else if(eff()==='kg')KGC.info()},3500)};
+G('kgPinCol').onchange=function(){COL=this.value;ls('kg_pincol',COL);buildTv(true);if(window.KGC)KGC.gaya()};
+G('kgPinSep').onchange=function(){ls('kg_pinsep',this.value);buildTv(true)};
 G('kgPinFs').onclick=function(){FS=!FS;document.body.style.overflow=FS?'hidden':'';restyle();layout();draw()};
-G('kgPinRef').onclick=function(){refresh(true)};
+G('kgPinRef').onclick=function(){refresh(true);if(window.KGC)KGC.julat()};
 G('kgPinSz').onclick=function(){hi=(hi+1)%3;ls('kg_pinh',String(hi));layout();draw()};
 G('kgPinTg').onclick=function(){open=!open;ls('kg_pinopen',open?'1':'0');layout();if(open)refresh(false)};
 layout();
@@ -2925,7 +2932,7 @@ function restyle(){
 function rehome(want,first){
   if(!want||PIN.parentNode===want) return;
   if(first) want.insertBefore(PIN,want.children[1]||null); else want.insertBefore(PIN,want.firstChild);
-  restyle(); if(SRC==='tv'){G('kgPinTv').innerHTML='';tvKey=''}   /* iframe reload bila dialih: bina semula */
+  restyle(); if(eff()==='tv'){G('kgPinTv').innerHTML='';tvKey=''}   /* iframe reload bila dialih: bina semula */
 }
 function place(){
   if(document.getElementById('lb')) return;
@@ -4380,6 +4387,7 @@ addBtn();
 <script src="./buku.js"></script>
 <script src="./fav.js"></script>
 <script src="./gaya.js"></script>
+<script src="./carta.js"></script>
 <script src="./vs.js"></script>
 </body>
 </html>

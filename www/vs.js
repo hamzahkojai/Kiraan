@@ -107,7 +107,7 @@ function buka(o){   // o: {L,i,from,live,tutup}
   q('.rg').classList.remove('on'); q('[data-v=rg]').classList.remove('on');
   var S=q('.vs'); S.innerHTML=''; if(o.L.length>1) o.L.forEach(function(x,j){ var b=D.createElement('button'); b.type='button'; b.dataset.j=j; b.setAttribute('aria-label',x.tajuk); if(x.id){ b.dataset.bg=x.id; } b.innerHTML='<span>'+esc(x.pendek)+'</span>'; S.appendChild(b); x._ul=0; }); S.style.display=o.L.length>1?'':'none';
   // chart semasa ikut sekali kalau panel tu ada dalam tab ini
-  var pr=null; if(o.live!==false&&P&&P.offsetParent!==null&&box){ X.live=true; if(box.offsetParent===null){ X.tg=1; $id('kgPinTg').click(); } pr=box.getBoundingClientRect(); X.gaya=P.getAttribute('style'); var c=getComputedStyle(P), sp=D.createElement('div'); sp.style.cssText='height:'+P.offsetHeight+'px;margin:'+c.marginTop+' '+c.marginRight+' '+c.marginBottom+' '+c.marginLeft; P.parentNode.insertBefore(sp,P); X.sp=sp; D.body.classList.add('kgVS'); }
+  var pr=null; if(o.live!==false&&P&&P.offsetParent!==null&&box){ X.live=true; if(box.offsetParent===null){ X.tg=1; $id('kgPinTg').click(); } pr=box.getBoundingClientRect(); X.gaya=P.getAttribute('style'); var c=getComputedStyle(P), sp=D.createElement('div'); sp.style.cssText='height:'+P.offsetHeight+'px;margin:'+c.marginTop+' '+c.marginRight+' '+c.marginBottom+' '+c.marginLeft; P.parentNode.insertBefore(sp,P); X.sp=sp; D.body.classList.add('kgVS'); window.KGC&&KGC.vs(true); }
   el.classList.toggle('sorang',!X.live); el.classList.add('on'); D.body.style.overflow='hidden'; isi(); ukur(false); tunjuk(X.i,0); GBR.hias(S);
   try{ navigator.vibrate&&navigator.vibrate(9); }catch(_){}
   if(anim()){ var ly=LY, bg=q('.bg'); bg.animate([{opacity:0},{opacity:1}],{duration:240,easing:'ease-out'}); ['.vt','.vb','.vs','.sp'].forEach(function(s,n){ var e=q(s); if(e) e.animate([{opacity:0,transform:'translate3d(0,'+(s==='.vt'?-18:22)+'px,0)'},{opacity:1,transform:'none'}],{duration:440,delay:90+n*25,easing:SPR,fill:'backwards'}); });
@@ -115,7 +115,7 @@ function buka(o){   // o: {L,i,from,live,tutup}
     if(a&&t.src){ ly.style.visibility='hidden'; terbang(t.src,a,rDst(),520,SPR,function(){ if(el) ly.style.visibility=''; }); } else ly.animate([{opacity:0,transform:'scale(.9)'},{opacity:1,transform:'none'}],{duration:420,easing:SPR}); }
   X.masa=setTimeout(function(){ if(!X) return; tajam(); jiran(); var n=+(ls('kg_vs_tip')||0); if(n<3){ ls('kg_vs_tip',String(n+1)); tip(true); setTimeout(function(){ el&&tip(false); },3200); } },700); }
 function tutup(){ if(!X) return; var x=X, P=pin(), box=$id('kgPinBox'), t=x.L[x.i], src=t.src, p0=x.live?P.getBoundingClientRect():null, d0=rDst(), asal=Math.abs(V.sx-1)<.05&&Math.abs(V.sy-1)<.05&&Math.hypot(V.x,V.y)<30; clearTimeout(x.masa); X=null; tip(false);
-  if(asal){ d0.left+=V.x; d0.top+=V.y; } if(x.live){ D.body.classList.remove('kgVS'); if(anim()) D.body.classList.add('vsZ'); P.setAttribute('style',x.gaya); x.sp&&x.sp.remove(); if(x.tg) $id('kgPinTg').click(); }
+  if(asal){ d0.left+=V.x; d0.top+=V.y; } if(x.live){ window.KGC&&KGC.vs(false); D.body.classList.remove('kgVS'); if(anim()) D.body.classList.add('vsZ'); P.setAttribute('style',x.gaya); x.sp&&x.sp.remove(); if(x.tg) $id('kgPinTg').click(); }
   D.body.style.overflow=''; var im=x.o.balik?x.o.balik(x.i):null, a=rImg(im);
   if(!anim()){ el.classList.remove('on'); x.o.tutup&&x.o.tutup(x.i); return; }
   if(x.live&&box.offsetParent!==null){ var p1=box.getBoundingClientRect(); P.animate([{transform:'translate3d('+(p0.left-p1.left)+'px,'+(p0.top-p1.top)+'px,0)'},{transform:'none'}],{duration:380,easing:SPR}); }
@@ -142,7 +142,7 @@ function lukisBanding(g,cap,bmp){   // g = kedudukan masa butang ditekan. Setiap
   function label(X,Y,w,tajuk,info,dir,nota){ x.textAlign='left'; x.font='800 18px '+F; x.fillStyle='#eef2f8'; x.fillText(tajuk,X+14,Y+30); var e=X+w-14, l=w-28-x.measureText(tajuk).width-14; x.textAlign='right';
     if(dir){ var d=dir==='B'?'▲ Naik':'▼ Turun'; x.font='700 13px '+F; x.fillStyle=dir==='B'?'#4fd39b':'#ff6f80'; x.fillText(d,e,Y+29.5); var dw=x.measureText(d).width+10; e-=dw; l-=dw; }
     var fz=13; x.font='500 13px '+F; while(fz>10.5&&x.measureText(info).width>l){ fz-=.5; x.font='500 '+fz+'px '+F; } x.fillStyle='#a3afc2'; x.fillText(potong(info,l),e,Y+29.5); x.textAlign='left'; if(nota){ x.font='500 13px '+F; x.fillStyle='#dbe2ec'; x.fillText(potong(nota,w-28),X+14,Y+52); } }
-  if(L){ label(a.x,0,L.width,'Market',g.hari+', '+g.jam); capai(L,a); }
+  if(L){ label(a.x,0,L.width,'Market',g.hari+', '+g.jam); if(cap) capai(L,a); else x.drawImage(g.kv,a.x,a.y,L.width,L.height); }
   label(z.x,z.y-n,P.width,g.t.tajuk,String(g.t.info),g.t.dir,g.t.nota);
   x.save(); x.beginPath(); x.rect(z.x,z.y,P.width,P.height); x.clip(); x.fillStyle='#000'; x.fillRect(z.x,z.y,P.width,P.height);
   if(bmp){ x.translate(z.x+g.x,z.y+g.y); x.scale(g.sx,g.sy); x.drawImage(bmp,0,0,g.w,g.h); } else capai(P,z); x.restore();
@@ -152,11 +152,11 @@ async function simpanDua(b){
   var g={t:t,mid:R0(q('.mid')),pb:R0(q('.pb')),live:X.live?R0(q('.pa')):null,x:B.x+V.x,y:B.y+V.y,w:B.w,h:B.h,sx:V.sx,sy:V.sy,hari:nice(hari),jam:two(d.getHours())+':'+two(d.getMinutes())};
   var ubah=Math.abs(V.sx-1)>.02||Math.abs(V.sy-1)>.02||Math.hypot(V.x,V.y)>3, live=!!g.live, cap=null, asal=null, uris=[], bila='', url=null, err='', L=0;
   try{
-    if(live){ cap=await tangkap(g.mid); if(!cap) g.live=null; } kilat(g.mid); try{ navigator.vibrate&&navigator.vibrate(12); }catch(_){}
+    if(live){ cap=await tangkap(g.mid); g.kv=cap?null:window.KGC&&KGC.gambar(); if(!cap&&!g.kv) g.live=null; }   // chart MT5 sendiri boleh disalin terus, termasuk dalam versi web kilat(g.mid); try{ navigator.vibrate&&navigator.vibrate(12); }catch(_){}
     kgNote('⏳ Menyimpan '+nice(t.kunci)+'…');
     try{ asal=t._b||(t._b=await t.fail()); }catch(e){ err=e.message; }
     if(asal){ var r1=await BUKU.tulis(asal,t.nama); if(r1){ uris.push(r1.uri); bila=r1.where; } L++; }
-    if((g.live&&cap)||(ubah&&asal)){ var bmp=asal?await createImageBitmap(asal):null, bb=await lukisBanding(g,cap,bmp); bmp&&bmp.close(); if(!bb) throw new Error('gambar banding tak jadi');
+    if((g.live&&(cap||asal))||(ubah&&asal)){ var bmp=asal?await createImageBitmap(asal):null, bb=await lukisBanding(g,cap,bmp); bmp&&bmp.close(); if(!bb) throw new Error('gambar banding tak jadi');
       if(!kgIsNative()&&L) await new Promise(function(z){ setTimeout(z,500); });
       var r2=await BUKU.tulis(bb,t.nama.replace(/^Favorit_.*_vs_/,'Favorit_')+(g.live?'_vs_'+hari:'_zoom')+'_'+g.jam.replace(':','')+two(d.getSeconds())); if(r2){ uris.push(r2.uri); bila=r2.where; } L+=2; url=URL.createObjectURL(bb); }
     if(!L){ BUKU.tiada(); return; }
