@@ -5,18 +5,8 @@
 'use strict';
 var D=document, R=D.documentElement, $id=function(i){return D.getElementById(i);};
 var BULAN=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'], HARI=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
-var IC={
-  x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
-  book:'<svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.6 3.5 5v13.5c3.5-.4 6.500 0 8.500 1.500 2-1.500 5-1.900 8.500-1.500V5C17 4.600 14 5 12 6.500zM12 6.500V20"/></svg>',
-  deck:'<svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="2.500"/><path d="M6.500 6h11M8.500 3.200h7"/></svg>',
-  star:'<svg viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.800z"/></svg>',
-  save:'<svg viewBox="0 0 24 24"><path d="M12 4v11M7.500 11 12 15.500 16.500 11M4.500 19.500h15"/></svg>',
-  over:'<svg viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="12" height="12" rx="2.500"/><rect x="8.500" y="8.500" width="12" height="12" rx="2.500"/></svg>',
-  one:'<svg viewBox="0 0 24 24"><rect x="3.500" y="5" width="17" height="14" rx="2.500"/><path d="M4 16l4.500-4.500L12 15l3-3 5 5"/></svg>',
-  many:'<svg viewBox="0 0 24 24"><rect x="3.500" y="8.500" width="14" height="11.500" rx="2.500"/><path d="M7 5.500h11a2.500 2.500 0 0 1 2.500 2.500v8.500"/></svg>',
-  all:'<svg viewBox="0 0 24 24"><path d="M3.500 7a2 2 0 0 1 2-2h4l2 2.500h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg>',
-  post:'<svg viewBox="0 0 24 24"><rect x="5.500" y="2.800" width="13" height="18.400" rx="2"/><path d="M8.500 6.500h3v3h-3zM13 6.500h2.500v3H13zM8.500 12h3v3h-3zM13 12h2.500v3H13zM8.500 17.800h7"/></svg>',
-  rot:'<svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.600-5.900M20 3.500v4h-4"/></svg>'};
+function kI(n){ return '<i class="ki ki-'+n+'" aria-hidden="true"></i>'; }
+var IC={x:kI('x'),book:kI('book'),deck:kI('deck'),star:kI('star')+kI('starf'),save:kI('save'),over:kI('stack'),one:kI('image'),many:kI('images'),all:kI('folderO'),post:kI('poster'),rot:kI('rot')};
 var S={src:'M15',k:null,i:0,mode:'buku',L:[],G:{},from:null,open:false,busy:false}, el=null, stage=null, cards={}, DIM=1, anim=!!R.classList.contains('anim');
 try{ S.mode=localStorage.getItem('kg_bukumod')==='susun'?'susun':'buku'; }catch(e){}
 
@@ -289,12 +279,15 @@ async function poster(L,sub){
 
 // ================= PINTU MASUK (tab Utama & M1) =================
 function fan(L){ var a=L.filter(function(m){return m.img;}).slice(0,3), h='<span class="bkFan" role="button" aria-label="Buka buku">'; for(var i=0;i<3;i++) h+='<i'+(a[i]?' style="background-image:url(\''+thumb(a[i].img,220)+'\')"':'')+'></i>'; return h+'</span>'; }
+function folder3(L){ var a=L.filter(function(m){return m.img;}).slice(0,3), h='<span class="fd" aria-hidden="true">'; for(var i=2;i>=0;i--) h+='<i'+(a[i]?' style="background-image:url(\''+thumb(a[i].img,220)+'\')"':'')+'></i>'; return h+'<b></b></span>'; }
 function dress(src){
   var G=$id(src==='M1'?'mgrM1':'mgr'), g=groups(src), ks=Object.keys(g).sort(), cta=$id('bkCta'+src), N=(src==='M1'?M_M1:M).length;
   if(!cta){ cta=D.createElement('div'); cta.id='bkCta'+src; cta.className='bkCta'; cta.setAttribute('role','button'); cta.tabIndex=0; G.parentNode.insertBefore(cta,G); cta.style.marginTop='12px'; cta.addEventListener('click',function(){ open(src,cta.dataset.k,cta.querySelector('.bkFan')); }); }
   cta.style.display=N?'flex':'none'; if(!N) return; deck(src,G); cta.dataset.k=ks[0]; var all=ks.reduce(function(a,k){return a.concat(g[k]);},[]); cta.innerHTML=fan(all)+'<div class="t"><b>Buka buku beza</b><span>'+N+' gambar. Selak, zoom dan simpan.</span></div><span class="g">›</span>';
-  Array.prototype.forEach.call(G.querySelectorAll('.bkgrp'),function(d){ var sp=d.querySelector('summary>span'), k=(sp.textContent.match(/\d\.\d/)||[])[0]; if(!g[k]||d.querySelector('.bkFan')) return; sp.className='bkL'; sp.innerHTML=fan(g[k])+'<span>BEZA '+k+'</span>';
-    sp.querySelector('.bkFan').addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); open(src,k,e.currentTarget); }); }); }
+  Array.prototype.forEach.call(G.querySelectorAll('.bkgrp'),function(d){ var sp=d.querySelector('summary>span'), k=(sp.textContent.match(/\d\.\d/)||[])[0]; if(!g[k]||d.querySelector('.fd')) return; sp.className='bkL'; sp.innerHTML=folder3(g[k])+'<span>BEZA '+k+'</span>';
+    var bb=D.createElement('button'), ar=d.querySelector('.bkA'); var tk=ar.parentNode.firstChild; if(tk&&tk.nodeType===3&&/ tarikh/.test(tk.nodeValue)){ var w=D.createElement('span'); w.innerHTML=tk.nodeValue.replace(' tarikh','<span class="bkW"> tarikh</span>'); tk.replaceWith(w); } bb.type='button'; bb.className='bkB'; bb.setAttribute('aria-label','Buka buku beza '+k); bb.innerHTML=IC.book; ar.parentNode.insertBefore(bb,ar);
+    bb.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); open(src,k,sp.querySelector('.fd')); }); });
+  window.kgKecil&&kgKecil(G); }
 
 // ================= KAD BEZA: butang simpan, tekan lama, zoom dua jari =================
 var ZK={}, zkTag={M15:'',M1:''}, SVGD=IC.save;   // zoom diingat ikut tarikh supaya tak hilang bila grid dilukis semula
