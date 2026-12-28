@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="./fav.css">
 <link rel="stylesheet" href="./ikon.css">
 <link rel="stylesheet" href="./gaya.css">
+<link rel="stylesheet" href="./vs.css">
 <meta name="theme-color" content="#0b0e0d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -944,6 +945,7 @@ document.querySelectorAll('.bnavBtn').forEach(btn=>{
       var o;
       if((o=vis('kgExit'))){ hideExit(); }
       else if(window.FAVUI&&window.FAVUI.back()){ return; }
+      else if(window.VS&&window.VS.back()){ return; }
       else if(window.BUKU&&window.BUKU.back()){ return; }
       else if((o=vis('ksLb'))){ o.style.display='none'; }
       else if((o=vis('imglb'))||(o=vis('lb'))){ o.remove(); }
@@ -2157,7 +2159,7 @@ function renderMatches(){
           <canvas id="${cid}" width="${CARDSIZE==='lg'?480:240}" height="${CARDSIZE==='lg'?150:78}"></canvas>
           <div class="mi"><span class="tag tk">BEZA ${m.bk.toFixed(1)}</span><span class="dd">${m.date}</span><span class="dd" style="color:var(--gold)">${m.beza} (Δ${m.sel})</span>${dtag}</div>`;
       }
-      d.onclick=()=>{ kgPilih(d); setTimeout(()=>draw(m),60); };
+      d.onclick=()=>{ VS.grid(d); }; // skrin penuh lawan market sekarang (vs.js)
       grid.appendChild(d);
       if(!m.img && H[m.date]) mini(cid, dec(H[m.date]));
     });
@@ -2278,7 +2280,7 @@ function renderMatchesM1(){
         <img data-fid="${m.img}" style="width:100%;height:170px;object-fit:contain;display:block;background:#05070d" loading="lazy">
         <div class="mi"><span class="tag tk">BEZA ${m.bk.toFixed(1)}</span><span class="dd">${m.date}</span><span class="dd" style="color:var(--gold)">${m.beza} (Δ${m.sel})</span>${dtag}</div>`;
       const imgEl=d.querySelector('img');
-      imgEl.onclick=()=>{ ensureBlob(m.img).then(u=>openImgLB(u||('https://drive.google.com/thumbnail?id='+m.img+'&sz=w2200'))); };
+      imgEl.onclick=()=>{ VS.grid(imgEl.closest('.mc')); };
       grid.appendChild(d);
     });
     det.appendChild(grid);
@@ -4392,5 +4394,6 @@ addBtn();
 <script src="./buku.js"></script>
 <script src="./fav.js"></script>
 <script src="./gaya.js"></script>
+<script src="./vs.js"></script>
 </body>
 </html>
