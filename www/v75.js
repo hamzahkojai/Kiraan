@@ -142,7 +142,7 @@ async function masuk(files){
   if(ada||gm) siap(); return out; }
 
 async function mula(kemajuan){
-  var r=await fetch('./v75-m15.csv'); if(!r.ok) throw new Error('data tak dapat dimuat ('+r.status+')');
+  var r=await fetch('./v75-m15.csv?v=3'); if(!r.ok) throw new Error('data tak dapat dimuat ('+r.status+')');
   var t=''; if(r.body&&r.body.getReader){ var rd=r.body.getReader(), dc=new TextDecoder(), n=0; for(;;){ var q=await rd.read(); if(q.done) break; n+=q.value.length; t+=dc.decode(q.value,{stream:true}); kemajuan&&kemajuan(n); } } else t=await r.text();
   bacaPadat(t);
   try{ var a=await get('m15'); if(a) bacaCsv(a); var s=await semua(); for(var d in s) SS[d]=URL.createObjectURL(s[d]); }catch(e){}
