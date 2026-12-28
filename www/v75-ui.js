@@ -74,7 +74,12 @@ $('vFail').onchange=async function(){
 /* Android selalu kelabukan fail .csv kalau jenis fail dihadkan */
 if(/Android/i.test(navigator.userAgent)) $('vFail').removeAttribute('accept');
 
+/* ---- candle baru masuk live: beza hari baru terus keluar, tak kacau apa yang kau tengah buka ---- */
+window.v75Baru=function(){ var b=V.beza(), lama=Object.keys(SB).sort().pop(), baru=Object.keys(b).sort().pop(), sibuk=D.querySelector('#vs.on')||(window.BUKU&&BUKU.buka&&BUKU.buka());
+  DRV=V.drv(); V.days().forEach(function(d){ H[d]={d:V.arah(d)}; }); if(baru!==lama&&!sibuk&&(!$('dt').value||$('dt').value===lama)){ v75Guna(baru); return; } SB=b; sumber(); if($('pane-kira').style.display!=='none') kiraan();
+  if(!sibuk&&CURDATE===V.last().d&&IMGURL) { var u=V.hariIni(CURDATE); if(u){ IMGURL=u; $('ss').src=u; } } };
+
 /* ---- mula ---- */
 $('dtTriggerLabel').textContent='Memuat data V75…';
-V.mula(function(n){ $('dtTriggerLabel').textContent='Memuat data V75… '+(n/1048576).toFixed(1)+' MB'; }).then(function(){ v75Guna(); }).catch(function(e){ $('dtTriggerLabel').textContent='Data tak dapat dimuat'; $('dvs').innerHTML='<span class="st er">❌ '+String(e.message).replace(/[<&]/g,'')+'</span>'; });
+V.mula(function(n){ $('dtTriggerLabel').textContent='Memuat data V75… '+(n/1048576).toFixed(1)+' MB'; }).then(function(){ v75Guna(); V.live&&V.live.mula(); }).catch(function(e){ $('dtTriggerLabel').textContent='Data tak dapat dimuat'; $('dvs').innerHTML='<span class="st er">❌ '+String(e.message).replace(/[<&]/g,'')+'</span>'; });
 })();
