@@ -143,7 +143,7 @@ function build(){
     if(b.dataset.j){ jump(+b.dataset.j); return; }
     if(b.dataset.z==='x'){ zoomClose(); return; } if(b.dataset.z==='rot'){ Z.rot=!Z.rot; zoomFit(true); return; }
     switch(b.dataset.a){ case 'close': close(); break; case 'save': sheetShow(); break; case 'fav': fav(b); break;
-      case 'use': var m=S.L[S.i]; close(); if(S.src==='M15'){ OPENBK=S.k; draw(m); renderMatches(); setTimeout(function(){ var c=$id('cmp'); c&&c.scrollIntoView({behavior:'smooth',block:'start'}); },320); } break; } });
+      case 'use': var m=S.L[S.i]; close(); if(S.src==='M15'){ OPENBK=S.k; var kd=D.querySelector('#mgr .mc[data-d="'+m.date+'"]'); if(kd){ kgBuka($id('mgr'),kd.closest('.bkgrp'),true); kgPilih(kd); } setTimeout(function(){ draw(m); },60); setTimeout(function(){ var c=$id('cmp'); c&&c.scrollIntoView({behavior:'smooth',block:'start'}); },320); } break; } });
   D.addEventListener('keydown',function(e){ if(!S.open||Z.on) return; if(e.key==='ArrowRight') step(1); else if(e.key==='ArrowLeft') step(-1); });
   addEventListener('resize',function(){ if(S.open&&!S.busy) lay(); if(Z.on){ Z.rot=false; zoomFit(false); } }); }
 function ui(){
@@ -152,7 +152,7 @@ function ui(){
   el.querySelectorAll('.seg button').forEach(function(b){ b.classList.toggle('on',b.dataset.m===S.mode); });
   el.querySelectorAll('.tabsB button').forEach(function(b){ b.classList.toggle('on',b.dataset.k===S.k); });
   el.querySelector('[data-a=use]').style.display=S.src==='M15'?'':'none';
-  var fv=el.querySelector('.fav'), is=false; try{ is=FAV.some(function(f){return f.match===m.date&&f.today===curDate();}); }catch(e){} fv.classList.toggle('on',is);
+  var fv=el.querySelector('.fav'), is=false; try{ is=FAVUI.has(S.src,m); }catch(e){} fv.classList.toggle('on',is);
   var st=el.querySelector('.strip'), on=st.children[S.i]; Array.prototype.forEach.call(st.children,function(b,j){ b.classList.toggle('on',j===S.i); });
   if(on) st.scrollTo({left:on.offsetLeft-st.offsetLeft-st.clientWidth/2+33,top:on.offsetTop-st.offsetTop-st.clientHeight/2+on.offsetHeight/2,behavior:anim?'smooth':'auto'}); }
 function pick(k,i,pop){
@@ -180,8 +180,7 @@ function close(){ if(!S.open) return; S.open=false; sheetHide(); zoomClose(); D.
   var end=function(){ el.classList.remove('on'); stage.innerHTML=''; cards={}; };
   if(!anim){ end(); return; } var r=S.from, s=stage.getBoundingClientRect(); var b=r&&r.width&&r.top>-50&&r.top<innerHeight?'translate3d('+((r.left+r.width/2)-(s.left+s.width/2))+'px,'+((r.top+r.height/2)-(s.top+s.height/2))+'px,0) scale(.14)':'translate3d(0,70px,0) scale(.88)';
   stage.animate([{transform:'none'},{transform:b}],{duration:230,easing:'cubic-bezier(.5,0,.8,.4)'}); el.animate([{opacity:1},{opacity:0}],{duration:230,fill:'forwards'}).onfinish=function(){ this.cancel(); if(!S.open) end(); }; }
-async function fav(b){ var m=S.L[S.i]; if(b.classList.contains('on')) { kgNote('Dah ada dalam Favorit.'); return; }
-  if(S.src==='M1'){ await saveM1Favorite(m,null); } else { draw(m); await saveCurrentAsFavorite(null); } ui(); if(b.classList.contains('on')) kgNote('★ Masuk Favorit (tab Jurnal).'); }
+function fav(b){ var m=S.L[S.i], c=cards[S.i], ph=c&&c.querySelector('.ph:not(.now) img'); FAVUI.tap({src:S.src,m:m,star:b,from:ph,done:ui}); b.classList.add('on'); }
 
 // ---------- zoom cubit ----------
 var Z={on:false,x:0,y:0,s:1,rot:false,w:0,h:0};
@@ -348,6 +347,6 @@ function kadBind(G){
     if(Date.now()<mute||(zof(c).s>1&&e.target===media(c))) stop(); },true); }
 ['renderMatches','renderMatchesM1'].forEach(function(n){ var f=window[n], src=n==='renderMatches'?'M15':'M1'; if(typeof f!=='function') return; window[n]=function(){ var r=f.apply(this,arguments); try{ dress(src); }catch(e){ console.warn('buku',e); } return r; }; });
 
-window.BUKU={open:open,close:close,step:step,state:S,
+window.BUKU={blob:getBlob,open:open,close:close,step:step,state:S,
   back:function(){ var s=$id('bkS'); if(s&&s.classList.contains('on')){ if(JOB) JOB.stop=true; else sheetHide(); return true; } if(!S.open) return false; if(Z.on) zoomClose(); else close(); return true; }};
 })();

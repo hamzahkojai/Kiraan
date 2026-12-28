@@ -7,6 +7,7 @@
 <title>KIRAAN GOLD</title>
 <link rel="manifest" href="./manifest.json">
 <link rel="stylesheet" href="./buku.css">
+<link rel="stylesheet" href="./fav.css">
 <meta name="theme-color" content="#0b0e0d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -892,7 +893,7 @@ document.querySelectorAll('.bnavBtn').forEach(btn=>{
         if(M){ t.classList.add('in'); M.animate(t,{opacity:[0,1],y:[18,0],scale:[.975,1]},{type:'spring',stiffness:260,damping:24,delay:dl}); }
         else { t.style.transitionDelay=dl*1000+'ms'; t.classList.add('in'); setTimeout(function(){ t.style.transitionDelay=''; },900); } });
     },{rootMargin:'0px 0px -4% 0px',threshold:.04});
-    var SEL='.card,.ksRow,.mc,.bkgrp,.kgan,.jr';
+    var SEL='.card,.ksRow,.bkgrp,.kgan,.jr'; // .mc tak ikut: kad gambar terus nampak, tiada kelip
     function tag(root){ (root.matches&&root.matches(SEL)?[root]:[]).concat([].slice.call(root.querySelectorAll?root.querySelectorAll(SEL):[]))
       .forEach(function(el){ if(el.classList.contains('rv')) return; if(el.closest('#kgWel,#kgPin')||el.id==='kgPin') return;
         el.classList.add('rv'); io.observe(el); }); }
@@ -940,6 +941,7 @@ document.querySelectorAll('.bnavBtn').forEach(btn=>{
     function handleBack(){
       var o;
       if((o=vis('kgExit'))){ hideExit(); }
+      else if(window.FAVUI&&window.FAVUI.back()){ return; }
       else if(window.BUKU&&window.BUKU.back()){ return; }
       else if((o=vis('ksLb'))){ o.style.display='none'; }
       else if((o=vis('imglb'))||(o=vis('lb'))){ o.remove(); }
@@ -1362,9 +1364,9 @@ document.addEventListener('click',e=>{
 window.addEventListener('load',()=>{ setTimeout(syncBeza,300); });
 
 // ===== BINA GAMBAR GABUNGAN =====
-function buildPNG(scale){
-  scale = scale || 1;
-  const di=$('dimg');
+function buildPNG(scale,o){
+  scale = scale || 1; o=o||{};
+  const di=o.img||$('dimg'), mm=o.m||CUR, hariIni=o.today||CURDATE;
   const useDrive = di.style.display!=='none' && di.naturalWidth;
   // sumber chart: gambar Drive ATAU canvas
   let src;
@@ -1391,10 +1393,10 @@ function buildPNG(scale){
   g.fillText('KIRAAN BEZA', 12, 26);
   g.font='bold 17px sans-serif';
   g.fillStyle='#00c8ff';
-  g.fillText('HARI INI: '+CURDATE, 12, 54);
-  if(CUR){
+  g.fillText('HARI INI: '+hariIni, 12, 54);
+  if(mm){
     g.fillStyle='#26c281';
-    g.fillText('MATCH: '+CUR.date+'  (beza '+CUR.beza+' \u00b7 selisih '+CUR.sel+' \u00b7 S'+CUR.bk.toFixed(1)+' \u00b7 '+(CUR.dir==='B'?'NAIK':'TURUN')+')', 235, 54);
+    g.fillText('MATCH: '+mm.date+'  (beza '+mm.beza+' \u00b7 selisih '+mm.sel+' \u00b7 S'+mm.bk.toFixed(1)+' \u00b7 '+(mm.dir==='B'?'NAIK':'TURUN')+')', 235, 54);
   }
   g.strokeStyle='#27344d'; g.beginPath(); g.moveTo(0,HDR-3); g.lineTo(W,HDR-3); g.stroke();
 
@@ -1414,7 +1416,7 @@ function buildPNG(scale){
     }else{
       const y = HDR + src.height;
       g.fillStyle='#00c8ff'; g.font='bold 15px sans-serif';
-      g.fillText('\u25bc HARI INI ('+CURDATE+') \u25bc', 12, y+22);
+      g.fillText('\u25bc HARI INI ('+hariIni+') \u25bc', 12, y+22);
       const ih=Math.round(j.naturalHeight*(W/j.naturalWidth));
       g.drawImage(j, 0, y+30, W, ih);
     }
@@ -1561,46 +1563,7 @@ document.addEventListener('click',e=>{
   }
 });
 let _favBusy=false;
-async function saveCurrentAsFavorite(feedbackEl){
-  if(!CUR) return;
-  if(_favBusy) return;
-  _favBusy=true;
-  if(feedbackEl) feedbackEl.textContent='⏳ …';
-  let thumb=null, snapFail=false;
-  const di=$('dimg');
-  // Cuba blob CORS-safe (timeout pantas) supaya snapshot penuh boleh jadi.
-  if(CUR.img && di.style.display!=='none'){
-    const url=await ensureBlob(CUR.img);
-    if(url){ await new Promise(res=>{ di.onload=()=>res(); di.onerror=()=>res(); di.src=url; }); }
-  }
-  try{
-    const full=buildPNG(1);
-    thumb=full.toDataURL('image/png'); // lossless, tanpa compress
-  }catch(err){
-    // Snapshot gagal (CORS) → simpan link thumbnail chart je. Favorit tetap jadi.
-    snapFail=true;
-    thumb = CUR.img ? ('https://drive.google.com/thumbnail?id='+CUR.img+'&sz=w2200') : null;
-  }
-  if(!thumb){ _favBusy=false; if(feedbackEl) feedbackEl.textContent='☆ Favorit'; alert('Tak boleh simpan — takde gambar utk match ni.'); return; }
-  const note=prompt('Nota (optional) — apa kau perasan?','')||'';
-  let entry={today:CURDATE, match:CUR.date, bk:CUR.bk.toFixed(1), dir:CUR.dir, beza:CUR.beza, sel:CUR.sel, note};
-  if(thumb.startsWith('data:')){
-    const id=newImgId();
-    await idbPut(id,thumb);
-    entry.imgId=id;
-  }else{
-    entry.thumbUrl=thumb; // link Drive biasa, kecil, selamat dlm localStorage terus
-  }
-  FAV.unshift(entry);
-  FAV=FAV.slice(0,300); // storan gambar dah pindah ke IndexedDB, had ni cuma keselamatan
-  saveFav();
-  if(feedbackEl){
-    feedbackEl.textContent = snapFail ? '★ Disimpan (chart je)' : '★ Disimpan';
-    setTimeout(()=>{ feedbackEl.textContent='☆ Favorit'; },1400);
-  }
-  _favBusy=false;
-  return true;
-}
+function saveCurrentAsFavorite(){ if(!CUR) return; const di=$('dimg'); FAVUI.tap({src:'M15',m:CUR,star:null,from:CUR.img?di:null}); } // panel & simpan: fav.js
 document.addEventListener('click',e=>{
   const btn = e.target.closest && e.target.closest('#fav');
   if(btn){
@@ -1615,21 +1578,7 @@ document.addEventListener('click',e=>{
     FAV.splice(idx,1); saveFav();
   }
 });
-// star ☆ pada setiap kad grid — pilih match tu terus & simpan favorit, tak payah scroll cari butang bawah
-document.addEventListener('click',async(e)=>{
-  const star=e.target.closest && e.target.closest('.qfav');
-  if(!star) return;
-  e.stopPropagation();
-  if(_favBusy) return;
-  const date=star.dataset.mdate;
-  const m=M.find(x=>x.date===date);
-  if(!m) return;
-  draw(m); // pilih match ni sbg "chart hari ini" (sama macam tekan kad)
-  star.textContent='⏳';
-  const ok=await saveCurrentAsFavorite(null);
-  star.textContent = ok ? '★' : '☆';
-  setTimeout(()=>{ renderMatches(); },900); // refresh grid + highlight kad terpilih
-});
+// bintang pada kad grid: dikendali fav.js
 
 // ================= LIGHTBOX (gambar penuh, tajam) =================
 // ================= BACK BUTTON SAFE MODAL (elak terus keluar app bila tekan back) =================
@@ -2185,11 +2134,11 @@ function renderMatches(){
     const sum=document.createElement('summary');
     sum.style.cssText='cursor:pointer;padding:10px 12px;background:var(--c2,#131a29);border-radius:9px;'+
       'font-weight:800;font-size:.85em;color:var(--gold);list-style:none;display:flex;justify-content:space-between;align-items:center;user-select:none';
-    sum.innerHTML=`<span>🎯 BEZA ${k}</span><span style="color:var(--mut);font-weight:600;font-size:.9em">${items.length} tarikh · <span style="color:var(--grn)">${naik}▲</span> <span style="color:var(--red)">${turun}▼</span> ${OPENBK===k?'▾':'▸'}</span>`;
+    sum.innerHTML=`<span>🎯 BEZA ${k}</span><span style="color:var(--mut);font-weight:600;font-size:.9em">${items.length} tarikh · <span style="color:var(--grn)">${naik}▲</span> <span style="color:var(--red)">${turun}▼</span> <i class="bkA">▸</i></span>`;
     sum.addEventListener('click',(e)=>{
       e.preventDefault(); // elak browser toggle sendiri, kita kawal penuh supaya bucket lain auto tutup
       OPENBK = (OPENBK===k) ? null : k;
-      renderMatches();
+      kgBuka(G,det,OPENBK===k); // buka/tutup sahaja, tak lukis semula
     });
     det.appendChild(sum);
     const grid=document.createElement('div'); grid.className='mg'+(CARDSIZE==='lg'?' lg':''); grid.style.marginTop='8px';
@@ -2206,7 +2155,7 @@ function renderMatches(){
           <canvas id="${cid}" width="${CARDSIZE==='lg'?480:240}" height="${CARDSIZE==='lg'?150:78}"></canvas>
           <div class="mi"><span class="tag tk">BEZA ${m.bk.toFixed(1)}</span><span class="dd">${m.date}</span><span class="dd" style="color:var(--gold)">${m.beza} (Δ${m.sel})</span>${dtag}</div>`;
       }
-      d.onclick=()=>{ draw(m); renderMatches(); };
+      d.onclick=()=>{ kgPilih(d); setTimeout(()=>draw(m),60); };
       grid.appendChild(d);
       if(!m.img && H[m.date]) mini(cid, dec(H[m.date]));
     });
@@ -2316,8 +2265,8 @@ function renderMatchesM1(){
     det.open=(OPENBK_M1===k);
     const sum=document.createElement('summary');
     sum.style.cssText='cursor:pointer;padding:10px 12px;background:var(--c2,#131a29);border-radius:9px;font-weight:800;font-size:.85em;color:var(--gold);list-style:none;display:flex;justify-content:space-between;align-items:center;user-select:none';
-    sum.innerHTML=`<span>🎯 BEZA ${k}</span><span style="color:var(--mut);font-weight:600;font-size:.9em">${items.length} tarikh · <span style="color:var(--grn)">${naik}▲</span> <span style="color:var(--red)">${turun}▼</span> ${OPENBK_M1===k?'▾':'▸'}</span>`;
-    sum.addEventListener('click',(e)=>{ e.preventDefault(); OPENBK_M1=(OPENBK_M1===k)?null:k; renderMatchesM1(); });
+    sum.innerHTML=`<span>🎯 BEZA ${k}</span><span style="color:var(--mut);font-weight:600;font-size:.9em">${items.length} tarikh · <span style="color:var(--grn)">${naik}▲</span> <span style="color:var(--red)">${turun}▼</span> <i class="bkA">▸</i></span>`;
+    sum.addEventListener('click',(e)=>{ e.preventDefault(); OPENBK_M1=(OPENBK_M1===k)?null:k; kgBuka(G,det,OPENBK_M1===k); });
     det.appendChild(sum);
     const grid=document.createElement('div'); grid.className='mg lg'; grid.style.marginTop='8px';
     items.forEach(m=>{
@@ -2335,36 +2284,6 @@ function renderMatchesM1(){
   });
   G.querySelectorAll('img[data-fid]').forEach(img=>loadDriveImg(img,img.dataset.fid,1600));
 }
-async function saveM1Favorite(m,starEl){
-  if(_favBusy) return;
-  _favBusy=true;
-  if(starEl) starEl.textContent='⏳';
-  const note=prompt('Nota (optional) — apa kau perasan?','')||'';
-  const entry={today:CURDATE_M1, match:m.date, bk:m.bk.toFixed(1), dir:m.dir, beza:m.beza, sel:m.sel, note};
-  try{
-    const bu=await ensureBlob(m.img);
-    if(bu){
-      const blob=await (await fetch(bu)).blob();
-      const du=await new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(r.result); r.onerror=rej; r.readAsDataURL(blob); });
-      const id=newImgId(); await idbPut(id,du); entry.imgId=id; // fail asal, tak diubah
-    }
-  }catch(_){}
-  if(!entry.imgId) entry.thumbUrl='https://drive.google.com/thumbnail?id='+m.img+'&sz=w2200';
-  FAV.unshift(entry);
-  FAV=FAV.slice(0,300);
-  saveFav();
-  if(starEl){ starEl.textContent='★ Disimpan'; setTimeout(()=>{ starEl.textContent='☆'; },1400); }
-  _favBusy=false;
-}
-document.addEventListener('click',e=>{
-  const star=e.target.closest && e.target.closest('.qfavM1');
-  if(!star) return;
-  e.stopPropagation();
-  const date=star.dataset.mdate;
-  const m=M_M1.find(x=>x.date===date);
-  if(!m) return;
-  saveM1Favorite(m,star);
-});
 document.addEventListener('click',e=>{
   const nav=e.target.closest && e.target.closest('.calNavM1');
   if(nav){ CAL_MONTH_M1.setMonth(CAL_MONTH_M1.getMonth()+(+nav.dataset.dir)); renderCalendarM1(); return; }
@@ -3462,7 +3381,7 @@ document.head.appendChild(css);
 function mark(){
   var fav; try{fav=(typeof FAV!=='undefined'&&FAV)||[]}catch(e){fav=[]}
   var cur; try{cur=typeof CURDATE!=='undefined'?CURDATE:null}catch(e){cur=null}
-  var set={}; fav.forEach(function(f){ if(f&&f.match&&(!cur||f.today===cur)) set[f.match]=1 });
+  var set={}; fav.forEach(function(f){ if(f&&f.match&&f.src!=='M1'&&(!cur||f.today===cur)) set[f.match]=1 });
   document.querySelectorAll('.qfav:not(.qfavM1)').forEach(function(s){
     var on=!!set[s.dataset.mdate], t=on?'★':'☆';
     if(s.textContent==='⏳') return;
@@ -4469,5 +4388,6 @@ addBtn();
 
 </script>
 <script src="./buku.js"></script>
+<script src="./fav.js"></script>
 </body>
 </html>
