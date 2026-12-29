@@ -65,11 +65,13 @@ async function naik(files){ var f=sasaran&&asli(sasaran), n=0, gagal=0, akhir=nu
   for(var i=0;i<files.length;i++){ try{ var m=files[i].lastModified, k=Date.now(); akhir=await tambah(f,await baca(files[i]),m&&m<=k&&k-m<3*864e5?m:k); n++; }catch(e){ gagal++; } }   // jam ikut screenshot kalau baru
   if(n) masuk(f,n); if(!n) kgNote('Gambar tak dapat dibaca. Cuba screenshot atau gambar JPG/PNG.'); else kgNote((n===1?'Gambar':n+' gambar')+' dah simpan'+(gagal?', '+gagal+' tak dapat dibaca':''),akhir?[['Banding',function(){ banding(akhir.id); }]]:[]); }
 function banding(id){ var f=FAV.find(function(x){ return (x.kini||[]).some(function(s){ return s.id===id; }); }); if(!f) return; var S=f.kini.slice(), g=$id('pinl').querySelector('.flG'); VS.banding(f,S,S.findIndex(function(s){ return s.id===id; }),g&&g.dataset.simpan==='g'+kunci(f)?g.querySelector('img'):null,function(s){ padam(f,s); }); }
-function padam(f,s){ VS.back(); f=asli(f); if(!f) return; var batal=false; f.kini=(f.kini||[]).filter(function(x){ return x.id!==s.id; }); segar(f);
+async function padam(f,s){ if(!(await TANYA({t:'Betul ke nak padam gambar ni?',s:'Market '+hari(s.t)+', '+jam(s.t)+' lawan '+nice(f.match),ya:'Ya, padam',im:await idbGet(s.id)||''}))) return; VS.back(); f=asli(f); if(!f) return; var batal=false; f.kini=(f.kini||[]).filter(function(x){ return x.id!==s.id; }); segar(f);
   kgNote('Gambar market '+jam(s.t)+' dipadam',[['Batal',function(){ if(batal) return; batal=true; var g=asli(f); if(g){ g.kini=[s].concat(g.kini||[]).sort(function(a,b){ return b.t-a.t; }); segar(g); } kgNote('Gambar dikembalikan'); }]]); setTimeout(function(){ if(!batal) idbDel(s.id); },9000); }
 
 // buang satu favorit, dengan peluang batal
-function buang(i){ var v=FAV[i], batal=false; if(!v) return; FAV.splice(i,1); saveFav(); kgNote('Favorit '+nice(v.match)+' dibuang',[['Batal',function(){ if(batal) return; batal=true; FAV.splice(Math.min(i,FAV.length),0,v); saveFav(); kgNote('Favorit dikembalikan'); }]]);
+function soal(f){ var n=(f.kini||[]).length, h=[]; if(f.note) h.push('nota'); if(n) h.push(n+' gambar market'); var g=D.querySelector('#fl .fit[data-fk="'+kunci(f)+'"] img');
+  return {t:'Betul ke nak buang '+nice(f.match)+'?',s:'Beza '+esc(f.bk)+' · favorit '+nice(f.today)+(h.length?'<br>'+h.join(' dan ').replace(/^n/,'N')+' dia pun hilang sekali.':''),im:g&&(g.currentSrc||g.src)||f.thumbUrl||''}; }
+async function buang(i,terus){ var v=FAV[i], batal=false; if(!v) return; if(!terus){ if(!(await TANYA(soal(v)))) return; v=asli(v); i=FAV.indexOf(v); if(i<0) return; } FAV.splice(i,1); saveFav(); kgNote('Favorit '+nice(v.match)+' dibuang',[['Batal',function(){ if(batal) return; batal=true; FAV.splice(Math.min(i,FAV.length),0,v); saveFav(); kgNote('Favorit dikembalikan'); }]]);
   setTimeout(function(){ if(!batal) [v.imgId].concat((v.kini||[]).map(function(x){ return x.id; })).forEach(function(id){ if(id) idbDel(id); }); },9000); }
 
 // ---------- sentuhan ----------
@@ -78,6 +80,6 @@ $id('fc').addEventListener('click',function(e){ var b=e.target.closest('[data-f]
     case 'pilih': pilih=b.dataset.k; lukis(); break; case 'henti': tukar(f); kgNote('Dah berhenti follow '+nice(f.match),[['Batal',function(){ var t=f.ikutPada; tukar(f); var g=asli(f); if(g){ g.ikutPada=t; segar(g); } }]]); break;
     case 'besar': var L=senarai(); showBig(f,L,L.indexOf(f),b); break; case 'ambil': ambil(b); break; case 'banding': banding(b.dataset.simpan.slice(1)); break;
     case 'naik': sasaran=f; if(!FAIL){ FAIL=D.createElement('input'); FAIL.type='file'; FAIL.accept='image/*'; FAIL.multiple=true; FAIL.id='flFail'; FAIL.hidden=true; D.body.appendChild(FAIL); FAIL.addEventListener('change',function(){ var a=[].slice.call(FAIL.files); FAIL.value=''; naik(a); }); } FAIL.click(); break; } });
-window.FOLLOW={lukis:lukis,kad:kad,tanda:tanda,segar:segar,buang:buang,pergi:pergi,dariVS:function(f,t){ f=asli(f); return !!f&&(t?tukar(f):!!f.pinned); }};
+window.FOLLOW={lukis:lukis,soal:soal,kad:kad,tanda:tanda,segar:segar,buang:buang,pergi:pergi,dariVS:function(f,t){ f=asli(f); return !!f&&(t?tukar(f):!!f.pinned); }};
 window.renderFav();
 })();

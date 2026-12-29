@@ -55,6 +55,19 @@ jobs:
       - name: Namakan APK
         run: cp android/app/build/outputs/apk/release/app-release.apk KIRAAN-GOLD.apk
 
+      # Baris "- ..." dalam mesej commit jadi senarai "apa yang baru" dalam popup update app
+      - name: Catatan versi
+        run: |
+          {
+            echo "APK KIRAAN GOLD (build ${GITHUB_RUN_NUMBER})."
+            echo "Download **KIRAAN-GOLD.apk** di bawah, buka dari phone dan Install."
+            echo "Versi baru boleh terus install atas versi lama, data kekal."
+            echo
+            echo "## Yang baru"
+            git log -1 --pretty=%b | grep '^- ' || git log -1 --pretty='- %s'
+          } > nota-versi.md
+          cat nota-versi.md
+
       - name: Simpan APK (artifact)
         uses: actions/upload-artifact@v4
         with:
@@ -66,9 +79,6 @@ jobs:
         with:
           tag_name: app-v1.0.${{ github.run_number }}
           name: KIRAAN GOLD 1.0.${{ github.run_number }}
-          body: |
-            APK KIRAAN GOLD (build ${{ github.run_number }}).
-            Download **KIRAAN-GOLD.apk** di bawah, buka dari phone dan Install.
-            Versi baru boleh terus install atas versi lama — data kekal.
+          body_path: nota-versi.md
           files: KIRAAN-GOLD.apk
           make_latest: true
