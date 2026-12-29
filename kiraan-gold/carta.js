@@ -37,21 +37,26 @@ function kiraHari(){ var L=[], k='', n=[]; data.c.forEach(function(c,i){ var d=n
 // ---------- lukisan: jalur hari, garisan pemisah, nama hari di atas, tarikh emas di paksi ----------
 var GOLD='#ffcf4d', FT="Inter,'Segoe UI',system-ui,sans-serif";
 function X(i){ var t=chart.timeScale(), a=t.logicalToCoordinate(i), b=t.logicalToCoordinate(i-1); return a===null||b===null?null:(a+b)/2; }   // tepi kiri candle pertama hari tu
+function tanda(){ var akhir=-99, W=chart.timeScale().width(); return hari.map(function(h){ var x=X(h.i), ok=x!==null&&x>=-2&&x<=W+2&&x-akhir>50; if(ok) akhir=x; return {h:h,x:x,ok:ok}; }); }   // tag tarikh yang nampak
 function Pemisah(){ var self=this; this.axis=[];
   this.view={zOrder:function(){return 'bottom';},renderer:function(){return {draw:function(t){ t.useMediaCoordinateSpace(function(s){ var c=s.context, W=s.mediaSize.width, H=s.mediaSize.height; hari.forEach(function(h,k){ var a=X(h.i), b=hari[k+1]?X(hari[k+1].i):W+999; if(a===null||b<0||a>W) return;
       if(h.kini||k%2){ c.fillStyle=h.kini?'rgba(255,207,77,.055)':'rgba(255,255,255,.028)'; c.fillRect(Math.max(0,a),0,Math.min(W,b)-Math.max(0,a),H); }
       if(a>=0){ c.strokeStyle=h.depan?'rgba(201,210,223,.28)':'rgba(232,238,247,.8)'; c.lineWidth=1; c.setLineDash([3,3]); c.beginPath(); c.moveTo(Math.round(a)+.5,0); c.lineTo(Math.round(a)+.5,H); c.stroke(); c.setLineDash([]); } }); }); }};}};
+  this.jam={zOrder:function(){return 'bottom';},renderer:function(){return {draw:function(t){ t.useMediaCoordinateSpace(function(s){ if(!data) return; var c=s.context, ts=chart.timeScale(), W=s.mediaSize.width, r=ts.getVisibleLogicalRange(), bs=ts.options().barSpacing, L=tanda(), a, b;
+      var q=[1,2,4,8,12,16,24,32,48].find(function(n){ return n*bs>=60; }); if(!r||!q) return; c.font='500 11px '+FT; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#8291a8';
+      for(a=Math.max(0,Math.ceil(r.from)),b=Math.min(data.c.length-1,Math.floor(r.to));a<=b;a++){ var m=data.c[a][0]; if(m%(q*900)) continue; var x=ts.logicalToCoordinate(a); if(x===null||x<16||x>W-16||L.some(function(h){ return h.ok&&Math.abs(h.x-x)<48; })) continue; c.fillText(new Date(m*1000).toISOString().slice(11,16),x,s.mediaSize.height/2); } }); }};}};
   this.nama={zOrder:function(){return 'top';},renderer:function(){return {draw:function(t){ t.useMediaCoordinateSpace(function(s){ var c=s.context, W=s.mediaSize.width; c.textBaseline='middle'; hari.forEach(function(h,k){ var a=X(h.i), b=hari[k+1]?X(hari[k+1].i):W; if(a===null||b<8||a>W-8) return;
       c.font='700 12px '+FT; var x=Math.max(a,0)+6, room=Math.min(b,W)-x-4, tx=[h.n,h.p,h.s].find(function(q){ return c.measureText(q).width<=room; }); if(!tx) return; var w=c.measureText(tx).width; c.fillStyle='rgba(5,7,13,.72)'; c.fillRect(x-4,4,w+8,18); c.fillStyle=h.depan?'rgba(201,210,223,.6)':h.kini?GOLD:'#eef2f8'; c.fillText(tx,x,13.5); }); }); }};}};
 }
 Pemisah.prototype={paneViews:function(){ return [this.view,this.nama]; },updateAllViews:function(){},
-  timeAxisViews:function(){ var akhir=-99; return hari.map(function(h){ var x=X(h.i), W=chart.timeScale().width(), ok=x!==null&&x>=-2&&x<=W+2&&x-akhir>50; if(ok) akhir=x;
+  timeAxisPaneViews:function(){ return [this.jam]; },
+  timeAxisViews:function(){ return tanda().map(function(q){ var h=q.h, x=q.x, ok=q.ok;
     return {coordinate:function(){return x||0;},text:function(){return h.p;},textColor:function(){return h.kini?'#1a1303':h.depan?'#93a0b5':GOLD;},backColor:function(){return h.kini?GOLD:h.depan?'#141a24':'#2b230c';},visible:function(){return ok;},tickVisible:function(){return true;}}; }); }};
 // ---------- chart ----------
 function warna(){ var bm=ls('kg_pincol')==='bm', u=bm?'#3aa0ff':'#26c281', d=bm?'#ff5c6c':'#ff5964'; return {upColor:u,downColor:d,wickUpColor:u,wickDownColor:d,borderVisible:false}; }
 function pilihan(o){ return Object.assign({layout:{background:{type:'solid',color:'#05070d'},textColor:'#8291a8',fontSize:11,fontFamily:FT,attributionLogo:true},
     grid:{vertLines:{visible:false},horzLines:{color:'rgba(138,153,179,.13)'}},rightPriceScale:{borderVisible:false,scaleMargins:{top:.13,bottom:.05}},crosshair:{mode:0},
-    timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:6,minBarSpacing:.4,tickMarkFormatter:function(t,j){ return j<3?'':new Date(t*1000).toISOString().slice(11,16); }},
+    timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:6,minBarSpacing:.4,tickMarkFormatter:function(){ return ''; }},
     localization:{timeFormatter:function(t){ var x=new Date(t*1000); return HR[x.getUTCDay()]+' '+x.getUTCDate()+' '+BL[x.getUTCMonth()]+' '+x.toISOString().slice(11,16); }},handleScroll:{vertTouchDrag:vsOn}},o); }
 function tambah(){ siri=chart.addSeries(LightweightCharts.CandlestickSeries,Object.assign({priceLineWidth:1,priceLineStyle:1},warna())); siri.attachPrimitive(new Pemisah()); }
 function bina(){ el=$id('kgPinKg'); el.innerHTML=''; chart=LightweightCharts.createChart(el,pilihan({autoSize:true})); tambah(); lama=''; dahJulat=false; }
