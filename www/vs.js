@@ -163,7 +163,7 @@ function lukisBanding(g,cap,bmp){   // g = kedudukan masa butang ditekan. Setiap
     if(dir){ var d=dir==='B'?'▲ Naik':'▼ Turun'; x.font='700 13px '+F; x.fillStyle=dir==='B'?'#4fd39b':'#ff6f80'; x.fillText(d,e,Y+29.5); var dw=x.measureText(d).width+10; e-=dw; l-=dw; }
     var fz=13; x.font='500 13px '+F; while(fz>10.5&&x.measureText(info).width>l){ fz-=.5; x.font='500 '+fz+'px '+F; } x.fillStyle='#a3afc2'; x.fillText(potong(info,l),e,Y+29.5); x.textAlign='left'; if(nota){ x.font='500 13px '+F; x.fillStyle='#dbe2ec'; x.fillText(potong(nota,w-28),X+14,Y+52); } }
   if(L){ label(a.x,0,L.width,'Market',g.hari+', '+g.jam); if(cap) capai(L,a); else x.drawImage(g.kv,a.x,a.y,L.width,L.height); }
-  label(z.x,z.y-n,P.width,g.t.tajuk,String(g.t.info),g.t.dir,g.t.nota);
+  label(z.x,z.y-n,P.width,g.t.atas?nice(g.t.kunci):g.t.tajuk,String(g.t.info),g.t.dir,g.t.nota);
   x.save(); x.beginPath(); x.rect(z.x,z.y,P.width,P.height); x.clip(); x.fillStyle='#000'; x.fillRect(z.x,z.y,P.width,P.height);
   if(bmp){ x.translate(z.x+g.x,z.y+g.y); x.scale(g.sx,g.sy); x.drawImage(bmp,0,0,g.w,g.h); } else capai(P,z); x.restore();
   return new Promise(function(r){ c.toBlob(r,'image/png'); }); }
