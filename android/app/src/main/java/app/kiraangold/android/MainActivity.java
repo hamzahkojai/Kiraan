@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
         // Splash Android 12+: latar gelap, ikon lutsinar (lihat res/values*/styles.xml)
         SplashScreen.installSplashScreen(this);
         registerPlugin(SkrinPlugin.class); // tangkap chart semasa untuk gambar banding (mesti sebelum super.onCreate)
+        registerPlugin(KemasPlugin.class); // update app dari dalam app
         super.onCreate(savedInstanceState);
         // Bar status & navigasi gelap/lutsinar dengan ikon cerah (sesuai tema Soft Gelap)
         EdgeToEdge.enable(this,

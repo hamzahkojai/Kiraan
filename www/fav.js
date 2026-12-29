@@ -86,7 +86,8 @@ function tekan(o){
 function tutup(d,senyap){ if(!cur) return; var c=cur, sh=S.querySelector('.sh'), n=S.querySelector('textarea').value.trim(); cur=null; S.querySelector('textarea').blur();
   if(!senyap){ var i=idx(c.e); if(i>=0){ var f=FAV[i], a=(f.note||'')!==n, b=!!f.pinned!==c.fw; if(a) f.note=n; if(b) FOLLOW.tanda(f,c.fw); if(a||b) setTimeout(function(){ c.jur?FOLLOW.segar(f):saveFav(); },c.baru?700:260); if(b&&c.fw&&!c.jur) kgNote('Dah naik paling atas dalam Jurnal',[['Tengok',FOLLOW.pergi]]); } }
   fade(d?+S.querySelector('.bg').style.opacity:1,0,240); slide(sh,'translate3d(0,'+(d||0)+'px,0)','translate3d(0,105%,0)',240,function(){ if(!cur) S.classList.remove('on'); }); c.cb&&c.cb(); }
-function buang(){ if(!cur) return; var c=cur, i=idx(c.e); if(i>=0&&c.jur) setTimeout(function(){ FOLLOW.buang(idx(c.e)); },260); else if(i>=0){ var v=FAV[i]; FAV.splice(i,1); bintang(c.src,c.m.date,false); setTimeout(function(){ if(v.imgId) idbDel(v.imgId); saveFav(); },300); } tutup(0,true); }
+async function buang(){ if(!cur) return; var c=cur; if(!c.baru&&(!(await TANYA(FOLLOW.soal(c.e)))||cur!==c)) return;   // yang baru sangat ditekan bintang: terus buang
+  var i=idx(c.e); if(i>=0&&c.jur) setTimeout(function(){ FOLLOW.buang(idx(c.e),true); },260); else if(i>=0){ var v=FAV[i]; FAV.splice(i,1); bintang(c.src,c.m.date,false); setTimeout(function(){ if(v.imgId) idbDel(v.imgId); saveFav(); },300); } tutup(0,true); }
 
 // ---------- pintu masuk ----------
 D.addEventListener('click',function(ev){ var s=ev.target.closest&&ev.target.closest('.qfav'); if(!s) return; ev.stopImmediatePropagation(); ev.preventDefault(); var src=s.classList.contains('qfavM1')?'M1':'M15', m=(src==='M1'?M_M1:M).find(function(x){return x.date===s.dataset.mdate;}); if(!m) return;

@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="./fav.css">
 <link rel="stylesheet" href="./ikon.css">
 <link rel="stylesheet" href="./gaya.css">
-<link rel="stylesheet" href="./vs.css"><link rel="stylesheet" href="./follow.css">
+<link rel="stylesheet" href="./vs.css"><link rel="stylesheet" href="./follow.css"><link rel="stylesheet" href="./popup.css">
 <meta name="theme-color" content="#0b0e0d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -662,6 +662,8 @@ html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:v
 </div><!-- /pane-jurnal -->
 
 <div id="pane-lain" class="tabPane" style="display:none">
+<div class="card" id="kgVerCard" style="display:none"><div><div id="kgVerN">KIRAAN GOLD</div><div id="kgVerS" aria-live="polite"></div></div><button type="button" id="kgVerB">Semak update</button></div>
+
 <div class="card" id="kgSyncCard">
   <div style="font-weight:700;font-size:.9em;color:var(--gold);margin-bottom:6px">☁️ Simpan online (favorit &amp; jurnal)</div>
   <div style="font-size:.72em;color:var(--mut);line-height:1.45;margin-bottom:8px">Favorit, nota dan gambar jurnal disimpan dalam Google Drive kau (folder KIRAAN_SYNC), supaya keluar di mana-mana phone atau pelayar. Setup sekali: tampal <b>sync.gs</b> dalam script.google.com, Deploy sebagai Web app (Anyone), kemudian tampal URL + kod rahsia di bawah.</div>
@@ -943,7 +945,8 @@ document.querySelectorAll('.bnavBtn').forEach(btn=>{
     }
     function handleBack(){
       var o;
-      if((o=vis('kgExit'))){ hideExit(); }
+      if(window.POPUP&&window.POPUP.back()){ return; }
+      else if((o=vis('kgExit'))){ hideExit(); }
       else if(window.FAVUI&&window.FAVUI.back()){ return; }
       else if(window.VS&&window.VS.back()){ return; }
       else if(window.BUKU&&window.BUKU.back()){ return; }
@@ -1730,9 +1733,12 @@ document.addEventListener('click',e=>{
   }
   if(e.target.dataset && e.target.dataset.fb!==undefined){
     const idx=+e.target.dataset.fb;
-    const victim=FB[idx];
-    if(victim && victim.imgId) idbDel(victim.imgId);
-    FB.splice(idx,1); saveFB();
+    const victim=FB[idx]; if(!victim) return;
+    TANYA({t:'Betul nak buang nota ni?',s:String(victim.note||'Gambar dalam jurnal').slice(0,140).replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';')+(victim.imgId&&victim.note?'<br>Gambar dia pun hilang sekali.':'')}).then(ok=>{
+      if(!ok) return; const i=FB.findIndex(x=>x===victim||(x.t===victim.t&&x.note===victim.note)); if(i<0) return;
+      if(victim.imgId) idbDel(victim.imgId);
+      FB.splice(i,1); saveFB();
+    });
   }
 });
 renderFav();
@@ -2581,8 +2587,8 @@ document.addEventListener('click', e=>{
     return;
   }
   if(e.target.dataset && e.target.dataset.al!==undefined){
-    ALERTS=ALERTS.filter(a=>a.id!==e.target.dataset.al);
-    saveAlerts();
+    const id=e.target.dataset.al;
+    TANYA({t:'Betul nak buang alert ni?'}).then(ok=>{ if(!ok) return; ALERTS=ALERTS.filter(a=>a.id!==id); saveAlerts(); });
   }
 });
 checkAlerts();
@@ -4346,6 +4352,7 @@ addBtn();
 
 </script>
 <script src="./gbr.js"></script>
+<script src="./popup.js"></script>
 <script src="./buku.js"></script>
 <script src="./fav.js"></script>
 <script src="./gaya.js"></script>

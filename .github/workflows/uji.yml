@@ -1,0 +1,43 @@
+name: Uji update dalam app (sementara)
+on:
+  push:
+    branches: [uji-kemas]
+permissions:
+  contents: write
+concurrency:
+  group: uji-kemas
+  cancel-in-progress: true
+jobs:
+  uji:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24, cache: npm }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 21, cache: gradle }
+      - run: |
+          SDKM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | sort | tail -1)/sdkmanager
+          yes | "$SDKM" --licenses > /dev/null || true
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+          npm ci && npx cap sync android
+          cd android && chmod +x gradlew && GITHUB_RUN_NUMBER=1 ./gradlew assembleRelease --no-daemon -q
+          cp app/build/outputs/apk/release/app-release.apk ../lama.apk
+          pip install websocket-client
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        continue-on-error: true
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: python3 uji-emu.py
+      - if: always()
+        run: |
+          mkdir -p hasil && cd hasil && ls -la
+          git init -q -b uji-kemas-hasil && git add -A && git -c user.name=uji -c user.email=uji@example.invalid commit -qm hasil --allow-empty
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" uji-kemas-hasil

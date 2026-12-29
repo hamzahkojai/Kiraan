@@ -7,6 +7,6 @@
     "backgroundColor": "#0b0e0d",
     "allowMixedContent": false,
     "captureInput": true,
-    "webContentsDebuggingEnabled": false
+    "webContentsDebuggingEnabled": true
   }
 }
