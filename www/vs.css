@@ -71,3 +71,14 @@ body.vsSnap #vs .zz,body.vsSnap #vs .tip{visibility:hidden}
 #vs .gl button{margin:14px auto 0;height:46px;padding:0 22px;border-radius:14px;background:#1b2330;color:#eef2f8;font-size:1em;font-weight:700;pointer-events:auto}
 #vs .gl .pu{width:30px;height:30px;border-radius:50%;border:3px solid rgba(255,255,255,.16);border-top-color:var(--gold);animation:vsPu .8s linear infinite}
 @keyframes vsPu{to{transform:rotate(1turn)}}
+
+/* mod banding dengan gambar market yang disimpan */
+#vs .pa{overflow:hidden;touch-action:none}
+#vs .pa img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none}
+#vs:not(.stat) .pa img{display:none}
+#vs .pa[data-kosong]::after{content:"Gambar ni tak ada dalam phone ni";position:absolute;inset:0;display:grid;place-items:center;color:#93a0b5;font-size:.9em}
+#vs .vb .fo .ki-pinf,#vs .vb .fo.on .ki-pin{display:none}
+#vs .vb .fo.on .ki-pinf{display:inline-block}
+#vs .vb .fo.on{color:var(--gold);background:transparent}
+#vs .vb .pd{color:#ff7d8b}
+#vs.stat .vs button{width:92px}
