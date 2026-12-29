@@ -1,0 +1,23 @@
+Performing Streamed Install
+Success
+pasang versionName=1.0.1
+webview Chrome/113 splash False
+auto popup: Update baru: v1.0.15 / Kau guna v1.0.1 · 5.4 MB / Nanti / Update
+info {"versi":"1.0.1","kod":2} izin {"ok":false}
+feed [7729,"tag/app-v1.0.15"]
+alamat lain TOLAK: Alamat tak dibenarkan
+cap jari salah TOLAK: Fail update rosak. Cuba lagi.
+fail tiada TOLAK: Server jawab 404
+pasang tanpa fail TOLAK: Fail update dah tiada. Cuba lagi.
+tangkap skrin [787,525,68880]
+chart live [1994,1123]
+lepas Update: Satu izin, sekali je / Android perlu kau benarkan KIRAAN GOLD pasang update. / Tekan Buka tetapan / Hidupkan suis Allow from this source / Tekan back, update terus jalan / Nanti / Buka tetapan
+skrin: com.android.settings/.spa.SpaActivity
+suis True
+izin REQUEST_INSTALL_PACKAGES: allow pid 3360 3360
+pemasang: com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult | com.google.android.packageinstaller/com.android.packageinstaller.DeleteStagedFileOnResult
+tekan Update True
+versi: versionName=1.0.15 | versionName=1.0.15
+tekan Open True
+akhir: app.kiraangold.android/.MainActivity versionName=1.0.15
+
