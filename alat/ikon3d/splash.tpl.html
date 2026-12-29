@@ -1,0 +1,71 @@
+<!-- ===== SPLASH 3D: jongkong jatuh, candle naik, syiling berpusing mendarat. Semua transform/opacity sahaja, jadi licin walaupun app tengah load ===== -->
+<style id="kgSplashCss">
+#kgSplash{position:fixed;inset:0;z-index:30000;overflow:hidden;background:radial-gradient(90% 60% at 50% 44%,#17241f 0%,#0d1312 58%,#080b0a 100%);contain:strict;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:spAuto .4s ease 6.5s forwards}
+@keyframes spAuto{to{opacity:0;visibility:hidden;pointer-events:none}}
+#kgSplash *{box-sizing:border-box}
+.sp-cah{position:absolute;left:50%;top:44%;width:560px;height:560px;margin:-280px 0 0 -280px;border-radius:50%;background:radial-gradient(circle,rgba(255,196,60,.30),rgba(255,196,60,.07) 46%,rgba(255,196,60,0) 68%);opacity:0;will-change:transform,opacity}
+.sp-pen{position:absolute;left:50%;top:44%;width:min(80vw,46vh,380px);aspect-ratio:1;transform:translate(-50%,-56%);will-change:transform}
+.sp-g{position:absolute;inset:0;will-change:transform}
+.sp-g>*{position:absolute;opacity:0;will-change:transform,opacity}
+.sp-g img{display:block;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;background:none}
+.sp-bay{border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.62),rgba(0,0,0,0))}
+.sp-sy{width:100%;height:100%;will-change:transform}
+.sp-st{width:100%;height:100%;overflow:hidden}
+.sp-st i{display:block;height:100%;width:1600%;background:url(./i3/sp-pusing.webp) 0 0/100% 100% no-repeat;will-change:transform}
+.sp-kil{overflow:hidden;inset:0;-webkit-mask:url(./i3/sp-penuh.webp) center/100% 100% no-repeat;mask:url(./i3/sp-penuh.webp) center/100% 100% no-repeat}
+.sp-kil i{position:absolute;top:-20%;bottom:-20%;left:-60%;width:38%;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.75),rgba(255,255,255,0));transform:rotate(18deg);will-change:transform}
+.sp-bin{width:13%;aspect-ratio:1;background:url(./i3/ikon.webp) @spark@ no-repeat;/*@SAIZ*/}
+.sp-taj{position:absolute;left:0;right:0;top:calc(44% + min(38vw,22vh,182px));display:flex;justify-content:center;align-items:center;gap:min(2.4vw,13px)}
+.sp-taj img{display:block;height:min(8.4vw,46px);width:auto;border:0;border-radius:0;box-shadow:none;background:none;opacity:0;will-change:transform,opacity}
+</style>
+<div id="kgSplash" aria-hidden="true">
+  <div class="sp-cah"></div>
+  <div class="sp-pen"><div class="sp-g">
+@LAPIS@
+    <div class="sp-kil"><i></i></div>
+    <div class="sp-bin" style="left:2%;top:20%"></div><div class="sp-bin" style="left:84%;top:26%;width:9%"></div><div class="sp-bin" style="left:88%;top:88%;width:7%"></div>
+  </div></div>
+  <div class="sp-taj"><img src="./i3/sp-t1.webp" alt="" width="@T1@" height="60"><img src="./i3/sp-t2.webp" alt="" width="@T2@" height="60"></div>
+</div>
+<script>
+(function(){
+  var first=document.getElementById('kgSplash'); if(!first) return; var TPL=first.cloneNode(true);
+  var SP='cubic-bezier(.22,1,.36,1)', JT='cubic-bezier(.55,0,.9,.5)', NK='cubic-bezier(.2,.7,.4,1)';
+  function init(sp){
+    var q=function(s){ return sp.querySelector(s); }, G=q('.sp-g'), gone=false, sedia=false, t0=0, tenang=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches)||!sp.animate;
+    function an(e,k,ms,d,ea){ return e.animate(k,{duration:ms,delay:d||0,easing:ea||SP,fill:'both'}); }
+    function main(){ if(sedia||gone) return; sedia=true; t0=performance.now();
+      if(tenang){ sp.querySelectorAll('.sp-g>*:not(.sp-kil):not(.sp-bin),.sp-taj img,.sp-cah').forEach(function(e){ e.style.opacity=1; }); setTimeout(out,1100); return; }
+      an(q('.sp-cah'),[{opacity:0,transform:'scale(.55)'},{opacity:1,transform:'scale(1)'}],1100,120);
+      // jongkong jatuh, penyek sikit, naik balik
+      an(q('.sp-jongkong'),[{opacity:1,transform:'translateY(-330%) rotate(-9deg)',easing:JT},{opacity:1,transform:'translateY(0) scale(1.09,.8)',offset:.52,easing:NK},{transform:'translateY(-7%) scale(.97,1.07)',offset:.72,easing:'ease-in-out'},{opacity:1,transform:'none'}],760,40,'linear');
+      an(q('.sp-bay'),[{opacity:0,transform:'scale(.3)'},{opacity:1,transform:'scale(1.1)',offset:.55},{opacity:1,transform:'scale(1)'}],760,40,'ease-in');
+      // candle tumbuh dari belakang jongkong
+      [['.sp-merah',430,560],['.sp-hijau',520,680]].forEach(function(c){ an(q(c[0]),[{opacity:1,transform:'scale(.7,0)',easing:NK},{opacity:1,transform:'scale(.92,1.13)',offset:.46,easing:'ease-in-out'},{transform:'scale(1.04,.95)',offset:.7,easing:'ease-in-out'},{opacity:1,transform:'none'}],c[2],c[1],'linear'); });
+      // syiling: melengkung masuk dari kanan sambil berpusing, melantun sekali, berhenti betul-betul menghadap
+      an(q('.sp-syiling'),[{opacity:1,transform:'translateX(190%)'},{opacity:1,transform:'none'}],1000,560,'cubic-bezier(.25,.6,.4,1)');
+      an(q('.sp-sy'),[{transform:'translateY(-210%)',easing:JT},{transform:'none',offset:.5,easing:NK},{transform:'translateY(-34%)',offset:.72,easing:JT},{transform:'none',offset:.92},{transform:'none'}],1000,560,'linear');
+      var K=[], n=48; for(var i=0;i<=n;i++){ var u=1-Math.pow(1-i/n,2.1), f=Math.round(u*48)%16; K.push({transform:'translateX('+(-f*6.25)+'%)',offset:i/n,easing:'step-end'}); } an(q('.sp-st i'),K,1250,560,'linear');
+      an(G,[{transform:'none'},{transform:'translateY(1.6%)',offset:.3},{transform:'none'}],260,430,'ease-out'); an(G,[{transform:'none'},{transform:'translateY(1%)',offset:.3},{transform:'none'}],240,1055,'ease-out');
+      sp.querySelectorAll('.sp-taj img').forEach(function(e,i){ an(e,[{opacity:0,transform:'translateY(70%) scale(.72)',easing:SP},{opacity:1,transform:'translateY(-7%) scale(1.05)',offset:.55,easing:'ease-in-out'},{opacity:1,transform:'none'}],640,1000+i*110,'linear'); });
+      sp.querySelectorAll('.sp-bin').forEach(function(e,i){ an(e,[{opacity:0,transform:'scale(0) rotate(-60deg)',easing:SP},{opacity:1,transform:'scale(1) rotate(0)',offset:.45,easing:'ease-in'},{opacity:0,transform:'scale(.2) rotate(50deg)'}],760,1330+i*150,'linear'); });
+      an(q('.sp-kil'),[{opacity:1},{opacity:1}],700,1560,'linear'); an(q('.sp-kil i'),[{transform:'translateX(0) rotate(18deg)'},{transform:'translateX(560%) rotate(18deg)'}],700,1560,'cubic-bezier(.4,0,.3,1)');
+      if(!window.__spHold) setTimeout(out,2480); }
+    // keluar: susunan mengecil terbang ke logo di atas, app nampak di belakang
+    function out(){ if(gone) return; gone=true; sp.style.pointerEvents='none'; if(tenang||!sedia||!sp.isConnected||!q('.sp-pen').offsetWidth){ sp.remove(); return; } var L=[].slice.call(document.querySelectorAll('#kgHdr .lg')).filter(function(e){ return e.offsetWidth; })[0], P=q('.sp-pen'), a=P.getBoundingClientRect(), b=L&&L.getBoundingClientRect(), dekat=b&&b.width&&b.bottom>0&&b.top<innerHeight*.5&&!document.getElementById('kgWel');
+      if(dekat) L.animate([{opacity:0},{opacity:0,offset:.74},{opacity:1}],{duration:540,easing:'ease-out'});   // logo sebenar muncul bila susunan sampai
+      sp.style.background='none'; var bg=document.createElement('div'); bg.style.cssText='position:absolute;inset:0;background:radial-gradient(90% 60% at 50% 44%,#17241f 0%,#0d1312 58%,#080b0a 100%)'; sp.insertBefore(bg,sp.firstChild); an(bg,[{opacity:1},{opacity:0}],360,40,'ease-out'); an(q('.sp-cah'),[{opacity:1},{opacity:0}],240,0,'ease-out');
+      an(q('.sp-taj'),[{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-14px) scale(.94)'}],240,0,'ease-in');
+      var s=dekat?b.width*.94/a.width:.8, x=dekat?b.left+b.width/2-(a.left+a.width/2):0, y=dekat?b.top+b.height/2-(a.top+a.height/2):-20;
+      an(P,[{transform:'translate(-50%,-56%) translate3d(0,0,0) scale(1)',opacity:1},{opacity:dekat?1:0,offset:.8},{transform:'translate(-50%,-56%) translate3d('+x+'px,'+y+'px,0) scale('+s+')',opacity:0}],520,0,'cubic-bezier(.5,0,.15,1)').onfinish=function(){ sp.remove(); }; setTimeout(function(){ sp.remove(); },900); }
+    sp.addEventListener('click',function(){ if(sedia&&performance.now()-t0>350) out(); });
+    // tunggu gambar siap supaya tiada bahagian yang muncul lambat
+    var A=[].slice.call(sp.querySelectorAll('img')).map(function(i){ return i.decode?i.decode().catch(function(){}):0; }); ['sp-pusing','sp-penuh','ikon'].forEach(function(n){ var i=new Image(); i.src='./i3/'+n+'.webp'; A.push(i.decode().catch(function(){})); });
+    Promise.all(A).then(main); setTimeout(main,900);
+  }
+  var seen=false; try{ seen=sessionStorage.getItem('kg_splash')==='1'; }catch(e){}
+  if(seen) first.remove(); else { try{ sessionStorage.setItem('kg_splash','1'); }catch(e){} init(first); }
+  window.kgPlaySplash=function(){ var old=document.getElementById('kgSplash'); if(old) old.remove(); var n=TPL.cloneNode(true); document.body.appendChild(n); init(n); };
+  document.addEventListener('click',function(e){ var t=e.target.closest&&e.target.closest('#kgWelAgain'); if(t){ e.preventDefault(); e.stopImmediatePropagation(); window.kgPlaySplash(); } },true);
+})();
+</script>
