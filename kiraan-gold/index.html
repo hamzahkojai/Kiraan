@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="./fav.css">
 <link rel="stylesheet" href="./ikon.css">
 <link rel="stylesheet" href="./gaya.css">
-<link rel="stylesheet" href="./vs.css">
+<link rel="stylesheet" href="./vs.css"><link rel="stylesheet" href="./follow.css">
 <meta name="theme-color" content="#0b0e0d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -552,7 +552,7 @@ html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:v
   <style>#kgPinTv iframe{pointer-events:none}#kgPinBox.kgTouch #kgPinTv iframe{pointer-events:auto}#kgPinKg{pointer-events:none}#kgPinBox.kgTouch #kgPinKg{pointer-events:auto}</style>
   <div id="kgPin" style="position:sticky;top:0;z-index:40;background:var(--c1);margin:-12px -12px 10px;padding:8px 12px 8px;border-bottom:1px solid var(--gold2);box-shadow:0 6px 14px rgba(0,0,0,.45)">
     <div style="display:flex;align-items:center;gap:5px">
-      <div style="flex:1;min-width:0;font-weight:800;font-size:.76em;color:var(--gold)">📌 PASARAN SEMASA <span id="kgPinInfo" style="font-weight:500;color:var(--mut)"></span></div>
+      <div style="flex:1;min-width:0;font-weight:800;font-size:.76em;color:var(--gold)" class="kgPT">Market <span id="kgPinInfo" style="font-weight:500;color:var(--mut)"></span></div>
       <button type="button" id="kgPinSet" class="kgb" style="padding:5px 8px">⚙</button>
       <button type="button" id="kgPinTouch" class="kgb" style="padding:5px 8px">👆</button>
       <button type="button" id="kgPinSz" class="kgb" style="padding:5px 8px">⇕</button>
@@ -647,8 +647,9 @@ html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:v
 
 
 <div id="pane-jurnal" class="tabPane" style="display:none">
-<div class="card" id="fbc">
-  <div style="font-weight:700;font-size:.9em;color:var(--gold);margin-bottom:8px">📝 Tambah Nota / Gambar</div>
+<div class="card" id="fc">
+  <div id="pinl"></div>
+  <details id="fbc"><summary>📝 Tambah nota atau gambar lain</summary><div>
   <textarea id="fbnote" placeholder="Tulis apa-apa je... insight, refleksi, apa jadi hari ni, dsb." style="width:100%;min-height:70px;background:var(--bg);color:var(--txt);border:1px solid var(--ln);border-radius:8px;padding:8px;font-family:inherit;font-size:.85em;resize:vertical;box-sizing:border-box"></textarea>
   <label style="display:block;margin-top:8px;font-size:.75em;color:var(--mut)">📅 Tarikh rujukan (auto ikut tarikh backtest/match semasa — boleh tukar)</label>
   <input type="date" id="fbdate" style="margin-top:4px">
@@ -656,12 +657,9 @@ html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:v
   <div id="fbimgStat" style="font-size:.72em;color:var(--mut);margin-top:4px"></div>
   <img id="fbimgPrev" style="display:none;width:100%;border-radius:8px;margin-top:6px;max-height:200px;object-fit:contain;background:#05070d">
   <button id="fbSave" style="margin-top:10px;width:100%;background:linear-gradient(135deg,#26c281,#1a9c66);color:#04231a;border:0;padding:11px;border-radius:9px;font-weight:800">💾 Simpan Jurnal</button>
-</div>
-
-<div class="card" id="fc" style="display:none">
-  <div style="font-weight:700;font-size:.9em;color:var(--gold);margin-bottom:8px">📂 Folder Ikut Tarikh <span style="color:var(--mut);font-weight:400;font-size:.85em">(favorit + nota — tekan folder utk buka/tutup)</span></div>
+  </div></details>
+  <div style="font-weight:700;font-size:.9em;color:var(--gold);margin-bottom:8px">📂 Folder Ikut Tarikh <span style="color:var(--mut);font-weight:400;font-size:.85em">(tekan folder untuk buka)</span></div>
   <input id="favSearch" type="text" placeholder="🔍 Cari nota atau tarikh…" style="width:100%;background:var(--bg);border:1px solid var(--ln);border-radius:9px;padding:9px 12px;color:var(--txt);font-size:.85em;margin-bottom:10px">
-  <div id="pinl" style="margin-bottom:10px"></div>
   <div id="fl"></div>
 </div>
 </div><!-- /pane-jurnal -->
@@ -1394,7 +1392,7 @@ function buildPNG(scale,o){
   g.fillText('HARI INI: '+hariIni, 12, 54);
   if(mm){
     g.fillStyle='#26c281';
-    g.fillText('MATCH: '+mm.date+'  (beza '+mm.beza+' \u00b7 selisih '+mm.sel+' \u00b7 S'+mm.bk.toFixed(1)+' \u00b7 '+(mm.dir==='B'?'NAIK':'TURUN')+')', 235, 54);
+    g.fillText('MATCH: '+mm.date+'  (beza '+mm.beza+' \u00b7 selisih '+mm.sel+' \u00b7 S'+mm.bk.toFixed(1)+' \u00b7 '+(mm.dir==='B'?'NAIK':mm.dir==='S'?'TURUN':'ARAH ?')+')', 235, 54);
   }
   g.strokeStyle='#27344d'; g.beginPath(); g.moveTo(0,HDR-3); g.lineTo(W,HDR-3); g.stroke();
 
@@ -1457,34 +1455,11 @@ async function migrateOldImages(){
 }
 
 function renderFav(){
-  const c=$('fc'), l=$('fl'), pl=$('pinl');
-  if(!FAV.length && !FB.length){ c.style.display='none'; return; }
-  c.style.display='block'; l.innerHTML=''; pl.innerHTML='';
+  if(!window.FOLLOW) return; // follow.js panggil semula bila dah sedia
+  const l=$('fl'); l.innerHTML=''; FOLLOW.lukis(); // yang di-follow duduk paling atas
+  if(!FAV.length && !FB.length){ l.innerHTML='<p style="color:var(--mut);font-size:.88em;line-height:1.5;margin:4px 2px">Belum ada favorit. Dalam tab Utama, tekan bintang pada gambar yang kau nak simpan.</p>'; return; }
   const q=($('favSearch').value||'').trim().toLowerCase();
   const matchQ=(text)=> !q || (text||'').toLowerCase().includes(q);
-
-  // ===== PINNED — match terbaik, senang rujuk tanpa gali folder tarikh =====
-  const pinned = FAV.map((f,i)=>({...f,i})).filter(f=>f.pinned);
-  if(pinned.length){
-    const hdr=document.createElement('div');
-    hdr.style.cssText='font-weight:700;font-size:.85em;color:var(--gold);margin-bottom:6px';
-    hdr.textContent='📌 Pinned — match terbaik';
-    pl.appendChild(hdr);
-    const gr=document.createElement('div'); gr.className='fgr';
-    pinned.forEach((f,pi)=>{
-      const it=document.createElement('div'); it.className='fit'; it.style.position='relative';
-      it.innerHTML=`<span class="del" data-i="${f.i}">✕</span>
-        <span class="pin on" data-pin="${f.i}" title="Unpin" style="position:absolute;top:3px;left:3px;background:rgba(0,0,0,.65);color:var(--gold);border-radius:5px;padding:1px 6px;font-weight:800;cursor:pointer;font-size:.85em;z-index:2">📌</span>
-        <img src="${f.thumbUrl||''}" onerror="GBR.tampung(this)">
-        <div class="cap">${f.today} · ${f.match} · BEZA ${f.bk} · ${f.dir==='B'?'▲ NAIK':'▼ TURUN'}</div>
-        ${f.note?`<div class="nt">✎ ${f.note}</div>`:''}`;
-      const imgEl=it.querySelector('img');
-      if(f.imgId) setImgFromStore(imgEl, f.imgId);
-      imgEl.onclick=()=>{ showBig(f, pinned, pi); };
-      gr.appendChild(it);
-    });
-    pl.appendChild(gr);
-  }
 
   // kumpul FAV (ikut f.today) + FB (ikut r.date) dlm SATU set folder ikut tarikh
   const g={};
@@ -1506,15 +1481,7 @@ function renderFav(){
     if(grp.favs.length){
       const gr=document.createElement('div'); gr.className='fgr';
       grp.favs.forEach((f,fi)=>{
-        const it=document.createElement('div'); it.className='fit'; it.style.position='relative';
-        it.innerHTML=`<span class="del" data-i="${f.i}">✕</span>
-          <span class="pin${f.pinned?' on':''}" data-pin="${f.i}" title="${f.pinned?'Unpin':'Pin sbg match terbaik'}" style="position:absolute;top:3px;left:3px;background:rgba(0,0,0,.65);color:${f.pinned?'var(--gold)':'var(--mut)'};border-radius:5px;padding:1px 6px;font-weight:800;cursor:pointer;font-size:.85em;z-index:2">📌</span>
-          <img src="${f.thumbUrl||''}" onerror="GBR.tampung(this)">
-          <div class="cap">${f.match} · BEZA ${f.bk} · ${f.dir==='B'?'▲ NAIK':'▼ TURUN'}</div>
-          ${f.note?`<div class="nt">✎ ${f.note}</div>`:''}`;
-        const imgEl=it.querySelector('img');
-        if(f.imgId) setImgFromStore(imgEl, f.imgId);
-        imgEl.onclick=()=>{ showBig(f, grp.favs, fi); };
+        const it=FOLLOW.kad(f,()=>showBig(f,grp.favs,fi));
         gr.appendChild(it);
       });
       body.appendChild(gr);
@@ -1553,13 +1520,6 @@ function renderFav(){
   });
 }
 document.getElementById('favSearch').addEventListener('input',()=>renderFav());
-document.addEventListener('click',e=>{
-  const pinBtn = e.target.closest && e.target.closest('.pin');
-  if(pinBtn){
-    const idx=+pinBtn.dataset.pin;
-    if(FAV[idx]){ FAV[idx].pinned = !FAV[idx].pinned; saveFav(); }
-  }
-});
 let _favBusy=false;
 function saveCurrentAsFavorite(){ if(!CUR) return; const di=$('dimg'); FAVUI.tap({src:'M15',m:CUR,star:null,from:CUR.img?di:null}); } // panel & simpan: fav.js
 document.addEventListener('click',e=>{
@@ -1570,10 +1530,7 @@ document.addEventListener('click',e=>{
     return;
   }
   if(e.target.classList.contains('del')){
-    const idx=+e.target.dataset.i;
-    const victim=FAV[idx];
-    if(victim && victim.imgId) idbDel(victim.imgId);
-    FAV.splice(idx,1); saveFav();
+    FOLLOW.buang(+e.target.dataset.i);
   }
 });
 // bintang pada kad grid: dikendali fav.js
@@ -1637,7 +1594,7 @@ async function downloadImgUrl(url, name){
 let LBLIST=[], LBIDX=0;
 function lbRender(){
   const f=LBLIST[LBIDX]; if(!f) return;
-  document.getElementById('lbt').textContent=`${f.today}  vs  ${f.match}  · BEZA ${f.bk} · ${f.dir==='B'?'▲ NAIK':'▼ TURUN'}`;
+  document.getElementById('lbt').textContent=`${f.today}  vs  ${f.match}  · BEZA ${f.bk}${f.dir==='B'?' · ▲ NAIK':f.dir==='S'?' · ▼ TURUN':''}`;
   const lbi=document.getElementById('lbi');
   lbi.removeAttribute('src');
   if(f.imgId) setImgFromStore(lbi, f.imgId); else lbi.src=f.thumbUrl||'';
@@ -1795,6 +1752,7 @@ async function exportAllData(){
     for(const f of FAV){
       const o={...f};
       if(o.imgId){ o.img=await idbGet(o.imgId); delete o.imgId; }
+      if(o.kini){ const K=[]; for(const k of o.kini) K.push({t:k.t, img:await idbGet(k.id)}); o.kini=K; }
       favOut.push(o);
     }
     const fbOut=[];
@@ -1832,6 +1790,7 @@ async function importAllData(file){
         o.imgId=id;
       }
       delete o.img;
+      if(Array.isArray(o.kini)){ const K=[]; for(const k of o.kini){ if(!k||!String(k.img||'').startsWith('data:')) continue; const id=newImgId(); await idbPut(id,k.img); K.push({id,t:k.t}); } o.kini=K; }
       FAV.push(o); addedFav++;
     }
     for(const r of (data.fb||[])){
@@ -2835,7 +2794,7 @@ if(SRC==='tv'&&!ls('kg_kgv1')) SRC='kg'; ls('kg_kgv1','1');   // MT5 sendiri jad
 function eff(){return SRC==='kg'&&!(window.KGC&&KGC.sedia())?'tv':SRC}   // MT5 tak hantar -> TradingView
 var SYM=ls('kg_pinsym')||'OANDA:XAUUSD', RNG=ls('kg_pinrng')||'2D', hi=+(ls('kg_pinh')||1); if(!(hi>=0&&hi<3)) hi=1;
 var open=ls('kg_pinopen')!=='0', touch=ls('kg_pintouch')!=='0', FS=false, COL=ls('kg_pincol')||'def';
-function info(t){G('kgPinInfo').textContent=t?'· '+t:''}
+function info(t){G('kgPinInfo').textContent=t||''}
 function layout(){
   var b=G('kgPinBox'); b.style.display=open?'block':'none'; b.style.height=FS?'calc(100vh - 66px)':HS[hi]+'px'; G('kgPinFs').textContent=FS?'✕':'⛶'; G('kgPinSz').style.display=(open&&!FS)?'':'none';
   G('kgPinCv').style.display=SRC==='tx'?'block':'none'; G('kgPinTv').style.display=eff()==='tv'?'block':'none'; G('kgPinKg').style.display=eff()==='kg'?'block':'none'; G('kgPinImg').style.display=SRC==='img'?'block':'none';
@@ -3086,7 +3045,7 @@ var DAY=864e5, MAXIMG=6, busy=false, muted=false, timer=null, again=false, lastR
 var _sf=window.saveFav,_sb=window.saveFB,_ig=window.idbGet,_ip=window.idbPut;
 function st(m,err){var e=G('kgSySt');if(e){e.textContent=m;e.style.color=err?'var(--red)':'var(--mut)'}}
 function rid(){return Math.random().toString(36).slice(2,8)}
-function hash(e){return JSON.stringify([e.note||'',e.today||'',e.match||'',e.bk||'',e.dir||'',e.date||'',e.beza||'',e.sel||'',e.imgId||'',e.thumbUrl||''])}
+function hash(e){return JSON.stringify([e.note||'',e.today||'',e.match||'',e.bk||'',e.dir||'',e.date||'',e.beza||'',e.sel||'',e.imgId||'',e.thumbUrl||''])+(e.pinned||e.kini&&e.kini.length?'|'+JSON.stringify([!!e.pinned,e.ikutPada||0,(e.kini||[]).map(function(k){return k.id})]):'')}
 function ensure(list,pre){var ch=false;list.forEach(function(e){if(!e.sid){e.sid=pre+(e.t||Date.now())+'_'+rid();ch=true}if(!e.ts){e.ts=e.t||Date.now();ch=true}});return ch}
 function call(method,params,body,ms){
   var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},ms||60000),o={signal:ctl.signal},u=url();
@@ -3115,7 +3074,7 @@ async function sync(){
     var changed=JSON.stringify(nf)!==JSON.stringify(FAV)||JSON.stringify(nb)!==JSON.stringify(FB);
     muted=true; try{FAV=nf;FB=nb;if(changed||c1||c2){_sf();_sb()}}finally{muted=false}
     var have={},ids=[],up=0,left=0;(rs.imgs||[]).forEach(function(i){have[i]=1});
-    FAV.concat(FB).forEach(function(e){if(e.imgId&&!have[e.imgId])ids.push(e.imgId)});
+    FAV.concat(FB).forEach(function(e){[e.imgId].concat((e.kini||[]).map(function(k){return k.id})).forEach(function(i){if(i&&!have[i])ids.push(i)})});
     for(var k=0;k<ids.length;k++){
       if(up>=MAXIMG){left=ids.length-k;break}
       var d=await _ig(ids[k]); if(!d)continue;
@@ -3359,7 +3318,7 @@ async function run(){
   var cv=document.createElement('canvas');cv.width=W;cv.height=HD+(mk?LB+mh:0)+LB+fh+FT;
   var x=cv.getContext('2d');x.fillStyle='#05070d';x.fillRect(0,0,cv.width,cv.height);
   x.fillStyle='#ffd24a';x.font='bold 26px sans-serif';x.fillText(f.today+'  vs  '+f.match,16,32);
-  x.fillStyle='#c4ccdc';x.font='20px sans-serif';x.fillText('BEZA '+f.bk+'  ·  '+(f.dir==='B'?'NAIK':'TURUN'),16,58);
+  x.fillStyle='#c4ccdc';x.font='20px sans-serif';x.fillText('BEZA '+f.bk+(f.dir==='B'?'  ·  NAIK':f.dir==='S'?'  ·  TURUN':''),16,58);
   var y=HD;
   if(mk){x.fillStyle='#8a99b3';x.font='bold 18px sans-serif';x.fillText(snap.label,16,y+22);y+=LB;x.drawImage(mk,0,y,W,mh);y+=mh}
   x.fillStyle='#8a99b3';x.font='bold 18px sans-serif';x.fillText('Favorit',16,y+22);y+=LB;x.drawImage(fav,0,y,W,fh);y+=fh;
@@ -4396,5 +4355,6 @@ addBtn();
 <script src="./gaya.js"></script>
 <script src="./carta.js"></script>
 <script src="./vs.js"></script>
+<script src="./follow.js"></script>
 </body>
 </html>

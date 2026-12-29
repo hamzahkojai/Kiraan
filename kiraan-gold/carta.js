@@ -22,8 +22,8 @@ function muat(paksa){ if(paksa) cariPada=0; if(ambil) return ambil; if(!nilai('f
   return ambil=(async function(){ try{ var id=await cari(); if(id){ var j=await json('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media&key='+nilai('akey')); if(sah(j)){ data=j; await skrip(); lukis(); } } }
     catch(e){ if(e.kod===404) ls('kg_live_id',null); }
     finally{ ambil=null; } if(dulu!==sedia()||paksa) beritahu(); else info(); })(); }
-function beritahu(){ window.kgPinSemula&&kgPinSemula(); if(!sedia()&&data&&ls('kg_pinsrc')!=='tv'){ var i=$id('kgPinInfo'); if(i) i.textContent='· TV (MT5 terhenti)'; } else info(); }
-function info(){ var i=$id('kgPinInfo'); if(!i||!aktif()) return; var d=new Date(data.t*1000), t=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); i.textContent='· MT5 '+t; }
+function beritahu(){ window.kgPinSemula&&kgPinSemula(); if(!sedia()&&data&&ls('kg_pinsrc')!=='tv'){ var i=$id('kgPinInfo'); if(i) i.textContent='TV (MT5 terhenti)'; } else info(); }
+function info(){ var i=$id('kgPinInfo'); if(!i||!aktif()) return; var d=new Date(data.t*1000), t=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); i.textContent='MT5 '+t; }
 function aktif(){ return sedia()&&el&&el.style.display!=='none'; }
 var sk=null; function skrip(){ if(window.LightweightCharts) return Promise.resolve(); return sk||(sk=new Promise(function(z,x){ var s=D.createElement('script'); s.src='./lwc.js'; s.onload=z; s.onerror=function(){ sk=null; x(new Error('lwc')); }; D.head.appendChild(s); })); }
 function mula(){ el=$id('kgPinKg'); if(!jam) jam=setInterval(function(){ if(!D.hidden) muat(); },30000); if(Date.now()-sejak>4000){ sejak=Date.now(); muat(); } }
@@ -49,11 +49,18 @@ Pemisah.prototype={paneViews:function(){ return [this.view,this.nama]; },updateA
     return {coordinate:function(){return x||0;},text:function(){return h.p;},textColor:function(){return h.kini?'#1a1303':h.depan?'#93a0b5':GOLD;},backColor:function(){return h.kini?GOLD:h.depan?'#141a24':'#2b230c';},visible:function(){return ok;},tickVisible:function(){return true;}}; }); }};
 // ---------- chart ----------
 function warna(){ var bm=ls('kg_pincol')==='bm', u=bm?'#3aa0ff':'#26c281', d=bm?'#ff5c6c':'#ff5964'; return {upColor:u,downColor:d,wickUpColor:u,wickDownColor:d,borderVisible:false}; }
-function bina(){ var L=LightweightCharts; el=$id('kgPinKg'); el.innerHTML=''; chart=L.createChart(el,{autoSize:true,layout:{background:{type:'solid',color:'#05070d'},textColor:'#8291a8',fontSize:11,fontFamily:FT,attributionLogo:true},
+function pilihan(o){ return Object.assign({layout:{background:{type:'solid',color:'#05070d'},textColor:'#8291a8',fontSize:11,fontFamily:FT,attributionLogo:true},
     grid:{vertLines:{visible:false},horzLines:{color:'rgba(138,153,179,.13)'}},rightPriceScale:{borderVisible:false,scaleMargins:{top:.13,bottom:.05}},crosshair:{mode:0},
     timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:6,minBarSpacing:.4,tickMarkFormatter:function(t,j){ return j<3?'':new Date(t*1000).toISOString().slice(11,16); }},
-    localization:{timeFormatter:function(t){ var x=new Date(t*1000); return HR[x.getUTCDay()]+' '+x.getUTCDate()+' '+BL[x.getUTCMonth()]+' '+x.toISOString().slice(11,16); }},handleScroll:{vertTouchDrag:vsOn}});
-  siri=chart.addSeries(L.CandlestickSeries,Object.assign({priceLineWidth:1,priceLineStyle:1},warna())); siri.attachPrimitive(new Pemisah()); lama=''; dahJulat=false; }
+    localization:{timeFormatter:function(t){ var x=new Date(t*1000); return HR[x.getUTCDay()]+' '+x.getUTCDate()+' '+BL[x.getUTCMonth()]+' '+x.toISOString().slice(11,16); }},handleScroll:{vertTouchDrag:vsOn}},o); }
+function tambah(){ siri=chart.addSeries(LightweightCharts.CandlestickSeries,Object.assign({priceLineWidth:1,priceLineStyle:1},warna())); siri.attachPrimitive(new Pemisah()); }
+function bina(){ el=$id('kgPinKg'); el.innerHTML=''; chart=LightweightCharts.createChart(el,pilihan({autoSize:true})); tambah(); lama=''; dahJulat=false; }
+// gambar chart sekarang, saiz tetap 16:9 macam gambar MT5, hari yang sama dengan yang tengah nampak
+function foto(W,H){ if(!sedia()||!hari.length) return null; var c0=chart, s0=siri, r=c0&&c0.timeScale().width()>50?c0.timeScale().getVisibleLogicalRange():null, d=D.createElement('div'), k=hari.findIndex(function(h){return h.kini;}), a=hari[Math.max(0,k-1)].i;
+  d.style.cssText='position:fixed;left:-9999px;top:0;width:'+W+'px;height:'+H+'px'; D.body.appendChild(d);
+  try{ chart=LightweightCharts.createChart(d,pilihan({width:W,height:H})); tambah(); siri.setData(data.c.map(function(q){ return {time:q[0],open:q[1],high:q[2],low:q[3],close:q[4]}; })); chart.timeScale().setVisibleLogicalRange(r||{from:a-1.5,to:a+2*W92}); return chart.takeScreenshot(true,false); }
+  catch(e){ console.warn('foto',e); return null; }
+  finally{ try{ chart!==c0&&chart.remove(); }catch(_){} chart=c0; siri=s0; d.remove(); } }
 function lukis(){ if(!data||!window.LightweightCharts) return; if(!chart) bina(); var c=data.c, k=c.length+'|'+c[0][0]; kiraHari();
   var f=function(q){ return {time:q[0],open:q[1],high:q[2],low:q[3],close:q[4]}; };
   if(k===lama) siri.update(f(c[c.length-1]));   // candle hidup sahaja: zoom kau tak terusik
@@ -67,6 +74,7 @@ window.KGC={mula:mula,muat:muat,sedia:sedia,aktif:aktif,info:info,
   papar:function(){ if(!data||!window.LightweightCharts) return; lukis(); if(!dahJulat) julat(); info(); },
   gaya:function(){ if(siri) siri.applyOptions(warna()); },julat:function(){ dahJulat=false; julat(); },
   vs:function(v){ vsOn=v; if(!chart) return; var t=chart.timeScale(), w=t.width(), r=t.getVisibleLogicalRange(); chart.applyOptions({handleScroll:{vertTouchDrag:v}}); if(r) setTimeout(function(){ if(Math.abs(t.width()-w)>40) t.setVisibleLogicalRange(r); },90); },   // lebar panel berubah: hari yang sama kekal nampak
+  foto:foto,
   gambar:function(){ return aktif()?chart.takeScreenshot(true,false):null; },
   _uji:function(){ return {hari:hari.map(function(h){return [h.d,h.i,h.kini?1:h.depan?2:0,chart&&Math.round(X(h.i))];}),n:data&&data.c.length,r:chart&&chart.timeScale().getVisibleLogicalRange(),segar:segar()}; }};
 })();

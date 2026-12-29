@@ -1,0 +1,64 @@
+/* ===== FOLLOW: yang market betul-betul ikut, paling atas dalam Jurnal ===== */
+#pinl button,#fl .fit button{margin:0;padding:0;border:0;background:none;box-shadow:none;color:inherit;font-family:inherit;font-weight:500;letter-spacing:0;width:auto;border-radius:0;text-align:left;-webkit-tap-highlight-color:transparent}
+#pinl .up,#fl .fit .up{color:var(--grn)} #pinl .dn,#fl .fit .dn{color:var(--red)}
+.flK{margin:2px 0 18px}
+.flK.kosong{display:flex;gap:14px;align-items:flex-start;padding:16px;border-radius:14px;background:var(--c2);color:var(--mut);font-size:.88em;line-height:1.5}
+.flK.kosong .ki{width:24px;height:24px;color:var(--gold);margin-top:1px}
+.flK.kosong p{margin:0}.flK.kosong b{display:block;color:var(--txt);font-size:1.06em}
+.flC{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0 12px;position:relative}
+.flC::-webkit-scrollbar{display:none}
+#pinl .flC button{flex:0 0 auto;height:42px;padding:0 15px;border-radius:99px;background:var(--c2);color:var(--mut);font-size:.88em;font-weight:700;font-variant-numeric:tabular-nums}
+#pinl .flC button[aria-selected=true]{background:var(--gold);color:var(--btx,#1a1206)}
+#pinl .flG{display:block;width:100%;border-radius:14px;overflow:hidden;background:#05070d;box-shadow:0 0 0 2px var(--gold)}
+.flG img{display:block;width:100%;min-height:120px}
+.flT{display:flex;align-items:flex-start;gap:10px;margin:14px 0 4px}
+.flT>div{flex:1;min-width:0}
+.flT b{display:block;font-size:1.32em;font-weight:800;letter-spacing:-.015em;line-height:1.2;color:var(--txt)}
+.flT div>span{display:block;font-size:.86em;color:var(--mut);margin-top:4px;font-variant-numeric:tabular-nums}
+#pinl .ub{flex:0 0 46px;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--c2);color:var(--gold)}
+#pinl .ub .ki{width:23px;height:23px}
+#pinl .flN{display:flex;gap:11px;align-items:flex-start;width:100%;margin-top:12px;padding:13px 14px;border-radius:14px;background:var(--c2);color:var(--txt);font-size:.94em;line-height:1.5;min-height:48px}
+#pinl .flN span{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+#pinl .flN .ki{width:21px;height:21px;margin-top:1px;color:var(--gold)}
+#pinl .flN.tiada{color:var(--mut)}
+.flB{display:flex;gap:9px;margin-top:10px}
+#pinl .flB button{display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 16px;border-radius:14px;background:var(--c2);color:var(--txt);font-size:.92em;font-weight:700}
+#pinl .flB button{white-space:nowrap}
+#pinl .flB .u{flex:1;padding:0 12px;background:var(--mint,var(--gold));color:var(--btx,#1a1206)}
+.flB .ki{width:21px;height:21px}
+#pinl .flB .sb{opacity:.55;pointer-events:none}
+.flP{margin:12px 2px 0;color:var(--mut);font-size:.84em;line-height:1.5}
+.flS{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:14px -12px 0;padding:2px 12px 4px}
+.flS::-webkit-scrollbar{display:none}
+#pinl .flS button{flex:0 0 132px;width:132px}
+.flS img{display:block;width:132px;height:74px;object-fit:cover;border-radius:10px;background:#05070d}
+.flS span{display:block;margin-top:6px;font-size:.8em;color:var(--mut);font-variant-numeric:tabular-nums}
+.flS span b{color:var(--txt);font-weight:700}
+/* kad favorit dalam folder tarikh */
+#fl .fit{display:flex;flex-direction:column;background:var(--c1)}
+#fl .fit>img{background:#05070d}
+#fl .fit .del{top:4px;right:4px;width:38px;height:36px;padding:0;display:grid;place-items:center;border-radius:10px;font-size:1em}
+#fl .fit .fb{flex:1;display:flex;flex-direction:column;background:var(--c1);padding:9px 10px 10px;position:relative;z-index:2}
+#fl .fit .cap{padding:0;background:none!important;font-size:.8em;line-height:1.45;color:var(--mut)}
+#fl .fit .cap b{display:block;color:var(--txt);font-size:1.12em;font-weight:700}
+#fl .fit .cap span{white-space:nowrap}
+#fl .fit button.nt{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;width:100%;margin-top:7px;font-size:.8em;line-height:1.45;color:var(--txt);font-style:normal;overflow-wrap:anywhere}
+#fl .fit .fa{display:flex;gap:7px;margin-top:auto;padding-top:9px}
+#fl .fit .fa button{height:42px;border-radius:12px;background:var(--c2);display:flex;align-items:center;justify-content:center;gap:7px;font-size:.84em;font-weight:700;color:var(--txt)}
+#fl .fit .fa .fo{flex:1;min-width:0}
+#fl .fit .fa .fn{flex:0 0 44px}
+#fl .fit .fa .ki{width:19px;height:19px}
+#fl .fit .fa .fo[aria-pressed=true]{background:var(--gold);color:var(--btx,#1a1206)}
+#fl .fit.ikut{box-shadow:0 0 0 2px var(--gold)!important}
+/* tambah nota / gambar bebas: dilipat supaya yang di-follow kekal paling atas */
+#fbc{margin:0 0 18px;border-radius:14px;background:var(--c2);padding:0 14px}
+#fbc>summary{list-style:none;display:flex;align-items:center;gap:11px;min-height:50px;cursor:pointer;font-weight:700;font-size:.92em;color:var(--txt)}
+#fbc>summary::-webkit-details-marker{display:none}
+#fbc>summary .ki{width:21px;height:21px;color:var(--gold)}
+#fbc>summary::after{content:"";margin-left:auto;width:9px;height:9px;border:solid var(--mut);border-width:0 2px 2px 0;transform:rotate(45deg) translate(-3px,-3px);transition:transform .2s}
+#fbc[open]>summary::after{transform:rotate(-135deg) translate(-3px,-3px)}
+#fbc>div{padding:2px 0 14px}
+/* tajuk chart semasa: dua baris pendek di phone, bukan tiga */
+#kgPinInfo:not(:empty)::before{content:"· "}
+@media (max-width:520px){ #kgPin .kgPT{line-height:1.3} #kgPinInfo::before{content:none!important} #fl .fit .fo[aria-pressed=true] .ki{display:none} #kgPinInfo{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden} }
+@media (min-width:700px){ .flK:not(.kosong){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:20px} .flC{grid-column:1/-1} .flT{margin-top:2px} .flS{margin-right:0;padding-right:0;margin-left:0;padding-left:2px} .fgr{grid-template-columns:repeat(3,1fr)!important;gap:12px!important} }
