@@ -6,13 +6,14 @@
 <script>/* app Android (Capacitor)? */try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.documentElement.classList.add('native')}catch(e){}</script>
 <title>KIRAAN VOL 75</title>
 <link rel="manifest" href="./manifest.json">
-<link rel="stylesheet" href="./buku.css?v=4">
-<link rel="stylesheet" href="./fav.css?v=4">
-<link rel="stylesheet" href="./ikon.css?v=4">
-<link rel="stylesheet" href="./gaya.css?v=4">
-<link rel="stylesheet" href="./vs.css?v=4">
-<link rel="stylesheet" href="./v75.css?v=4">
-<script src="./v75.js?v=4"></script>
+<link rel="stylesheet" href="./buku.css?v=5">
+<link rel="stylesheet" href="./fav.css?v=5">
+<link rel="stylesheet" href="./ikon.css?v=5">
+<link rel="stylesheet" href="./gaya.css?v=5">
+<link rel="stylesheet" href="./vs.css?v=5">
+<link rel="stylesheet" href="./v75.css?v=5">
+<script src="./v75.js?v=5"></script>
+<script src="./v75-carta.js?v=5"></script>
 <meta name="theme-color" content="#0b0e0d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -554,16 +555,13 @@ html.native #bnav{padding-bottom:var(--sab)!important}
     </div>
     <div id="kgPinNews" style="display:none;margin-top:4px;font-size:.7em;font-weight:600"></div>
     <div id="kgPinCfg" style="display:none;margin-top:6px">
-      <select id="kgPinSrc" style="margin:0 0 6px"><option value="tx">Sumber: MT5 aku (live)</option><option value="tv">Sumber: TradingView (V75 Deriv, harga lain)</option><option value="img">Sumber: Screenshot MT5 aku</option></select><div id="vLiveBox"><label for="vKod">Kod live (keluar dalam tetingkap V75_LIVE kat laptop)</label><div style="display:flex;gap:6px"><input id="vKod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD EFGH" style="margin:0;letter-spacing:.12em;font-weight:700"><button type="button" id="vKodOk" class="kgb" style="flex:0 0 auto">Sambung</button></div><div class="h" id="vLiveS"></div></div>
-      <div id="kgPinCfgTv" hidden><div style="display:flex;gap:6px"><input id="kgPinSym" placeholder="OANDA:XAUUSD" style="margin:0"><button type="button" id="kgPinSymOk" class="kgb" style="flex:0 0 auto">Guna</button></div>
-        <select id="kgPinCol" style="margin:6px 0 0"><option value="def">Warna candle: asal TradingView</option><option value="bm">Warna candle: biru-merah (cuba)</option></select>
-        <div style="margin-top:8px;font-size:.72em;color:var(--mut);line-height:1.45">Semak harga broker: buka TradingView M1, tukar waktu chart ke <b>Athens</b> (jam kanan bawah), tekan ikon <b>Go to</b> (kalendar bawah) untuk lompat ke tarikh/jam, lepas tu baca OHLC.<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px"><a class="kgb" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD&amp;interval=1">OANDA</a><a class="kgb" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" href="https://www.tradingview.com/chart/?symbol=FOREXCOM%3AXAUUSD&amp;interval=1">FOREXCOM</a><a class="kgb" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" href="https://www.tradingview.com/chart/?symbol=FX%3AXAUUSD&amp;interval=1">FX</a><a class="kgb" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" href="https://www.tradingview.com/chart/?symbol=TVC%3AGOLD&amp;interval=1">TVC GOLD</a><a class="kgb" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" href="https://www.tradingview.com/chart/?symbol=CAPITALCOM%3AGOLD&amp;interval=1">CAPITAL</a><a class="kgb" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block" href="https://www.tradingview.com/chart/?symbol=PEPPERSTONE%3AXAUUSD&amp;interval=1">PEPPERSTONE</a></div></div>
-        <select id="kgPinRng" style="margin:6px 0 0"><option value="1D">Julat: 1 hari</option><option value="2D">Julat: 2 hari (semalam + hari ni)</option><option value="3D">Julat: 3 hari</option><option value="5D">Julat: 5 hari</option></select></div>
+      <select id="kgPinSrc" style="margin:0 0 6px"><option value="dv">Sumber: V75 live (Deriv)</option><option value="tx">Sumber: MT5 aku (perlu laptop)</option><option value="tv">Sumber: TradingView (Deriv)</option><option value="img">Sumber: Screenshot MT5 aku</option></select><div id="vLiveBox"><label for="vKod">Kod live (keluar dalam tetingkap V75_LIVE kat laptop)</label><div style="display:flex;gap:6px"><input id="vKod" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD EFGH" style="margin:0;letter-spacing:.12em;font-weight:700"><button type="button" id="vKodOk" class="kgb" style="flex:0 0 auto">Sambung</button></div><div class="h" id="vLiveS"></div></div>
+      <div id="kgPinCfgTv"><span hidden><input id="kgPinSym"><button type="button" id="kgPinSymOk"></button></span><div style="display:flex;gap:6px"><select id="kgPinRng" aria-label="Julat" style="margin:0"><option value="1D">Julat 1 hari</option><option value="2D">Julat 2 hari</option><option value="3D">Julat 3 hari</option><option value="5D">Julat 5 hari</option></select><select id="kgPinCol" aria-label="Warna candle" style="margin:0"><option value="def">Biru merah</option><option value="hm">Hijau merah</option></select></div></div>
       <div style="margin-top:6px"><button type="button" id="kgPinRef" class="kgb" style="width:100%">⟳ Muat semula chart</button></div>
       <div id="kgPinCfgImg" style="display:none"><input type="file" id="kgPinFile" accept="image/*" style="margin:0"></div>
     </div>
     <div id="kgPinBox" style="position:relative;margin-top:6px;height:170px;border-radius:8px;overflow:hidden;background:#05070d">
-      <canvas id="kgPinCv" style="width:100%;height:100%;display:none"></canvas>
+      <div id="kgPinKg" style="width:100%;height:100%;display:none"></div>
       <div id="kgPinTv" style="width:100%;height:100%;display:none"></div>
       <img id="kgPinImg" alt="" style="width:100%;height:100%;object-fit:contain;display:none">
     </div>
@@ -751,7 +749,7 @@ document.querySelectorAll('.bnavBtn').forEach(btn=>{
   });
 });
 </script>
-<script src="./motion.min.js?v=4"></script>
+<script src="./motion.min.js?v=5"></script>
 <script id="kgUi">
 (function(){
   var D=document, R=D.documentElement;
@@ -2504,38 +2502,39 @@ var G=function(i){return document.getElementById(i)};
 var DEF='http://localhost:8766',UPC='#3aa0ff',DNC='#ff5c6c',HS=[170,260,380],DATA=null,tvKey='';
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function base(){return (ls('v75k_termux')||DEF).replace(/\/+$/,'')}
-var SRC=ls('v75k_pinsrc'); if(['tv','tx','img'].indexOf(SRC)<0) SRC='tx';
+var SRC=ls('v75k_pinsrc'), ART=!!(window.claude&&window.claude.use); if(!ls('v75k_dv1')&&!ART){SRC='dv';ls('v75k_pinsrc','dv');ls('v75k_dv1','1')}   // V75 live jadi pilihan utama sekali; ⚙ boleh tukar
+if(['dv','tx','tv','img'].indexOf(SRC)<0) SRC='dv'; if(ART&&SRC!=='img') SRC='tx';   // dalam claude.ai sambungan luar disekat
+function eff(){return SRC==='tx'?'kg':SRC==='dv'?(KGC.gagal()?'tv':'kg'):SRC}
 var SYM='DERIV:VOLATILITY_75_INDEX', RNG=ls('v75k_pinrng')||'2D', hi=+(ls('v75k_pinh')||1); if(!(hi>=0&&hi<3)) hi=1;
 var open=ls('v75k_pinopen')!=='0', touch=ls('v75k_pintouch')!=='0', FS=false, COL=ls('v75k_pincol')||'def';
 function info(t){G('kgPinInfo').textContent=t?'· '+t:''}
 function layout(){
   var b=G('kgPinBox'); b.style.display=open?'block':'none'; b.style.height=FS?'calc(100vh - 66px)':HS[hi]+'px'; G('kgPinFs').textContent=FS?'✕':'⛶'; G('kgPinSz').style.display=(open&&!FS)?'':'none';
-  G('kgPinCv').style.display=SRC==='tx'?'block':'none'; G('kgPinTv').style.display=SRC==='tv'?'block':'none'; G('kgPinImg').style.display=SRC==='img'?'block':'none';
-  G('kgPinTg').textContent=open?'▾':'▴'; G('kgPinTouch').style.display=(open&&SRC==='tv')?'':'none';
-  G('kgPinCfgImg').style.display=SRC==='img'?'block':'none';
+  var ef=eff(); G('kgPinKg').style.display=ef==='kg'?'block':'none'; G('kgPinTv').style.display=ef==='tv'?'block':'none'; G('kgPinImg').style.display=SRC==='img'?'block':'none';
+  G('kgPinTg').textContent=open?'▾':'▴'; G('kgPinTouch').style.display=(open&&ef!=='img')?'':'none';
+  G('kgPinCfgTv').style.display=SRC==='img'?'none':'block'; G('vLiveBox').style.display=SRC==='tx'?'block':'none'; G('kgPinCfgImg').style.display=SRC==='img'?'block':'none';
   G('kgPinSrc').value=SRC; G('kgPinSym').value=SYM; G('kgPinRng').value=RNG; G('kgPinCol').value=COL; b.classList.toggle('kgTouch',touch); G('kgPinTouch').style.background=touch?'rgba(38,194,129,.25)':'';
 }
 /* ---- TradingView ---- */
 function buildTv(force){
-  if(SRC!=='tv'||!open) return; var host=G('kgPinTv');
+  if(eff()!=='tv'||!open) return; var host=G('kgPinTv');
   var key=SYM+'|'+RNG+'|'+COL; if(!force&&tvKey===key&&host.firstChild) return;
   host.innerHTML=''; var c=document.createElement('div'); c.className='tradingview-widget-container'; c.style.cssText='height:100%;width:100%';
   var w=document.createElement('div'); w.className='tradingview-widget-container__widget'; w.style.cssText='height:100%;width:100%'; c.appendChild(w);
   var s=document.createElement('script'); s.src='https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; s.async=true;
   s.innerHTML=JSON.stringify(Object.assign({autosize:true,symbol:SYM,interval:'15',timezone:'Europe/Athens',theme:'dark',style:'1',locale:'en',range:RNG,backgroundColor:'#05070d',gridColor:'rgba(138,153,179,0.30)',
     hide_top_toolbar:true,hide_side_toolbar:true,hide_legend:true,hide_volume:true,allow_symbol_change:false,save_image:false,calendar:false,withdateranges:false,support_host:'https://www.tradingview.com'}, COL==='bm'?{overrides:{'mainSeriesProperties.candleStyle.upColor':'#3aa0ff','mainSeriesProperties.candleStyle.downColor':'#ff5c6c','mainSeriesProperties.candleStyle.borderUpColor':'#3aa0ff','mainSeriesProperties.candleStyle.borderDownColor':'#ff5c6c','mainSeriesProperties.candleStyle.wickUpColor':'#3aa0ff','mainSeriesProperties.candleStyle.wickDownColor':'#ff5c6c'}}:{}));
-  c.appendChild(s); host.appendChild(c); tvKey=key; info('Deriv, bukan broker kau');
-  setTimeout(function(){if(SRC==='tv'&&host.isConnected&&!host.querySelector('iframe')) info('TradingView tak muat. Buka ⚙ dan tukar sumber / simbol')},10000);
+  c.appendChild(s); host.appendChild(c); tvKey=key; teks();
+  setTimeout(function(){if(eff()==='tv'&&host.isConnected&&!host.querySelector('iframe')) info('Tak dapat sambung. Semak internet')},10000);
 }
 /* ---- Termux (Twelve Data) ---- */
-function draw(cvIn,Win,Hin,Sk){
-  var cv=cvIn||G('kgPinCv'); if(!cvIn&&(SRC!=='tx'||!open)) return;
-  var W=Win||cv.clientWidth,H=Hin||cv.clientHeight; if(!W||!H) return; V75.lukisLive(cv,W,H,cvIn?(Sk||1):Math.min(3,window.devicePixelRatio||1));
+function titik(t){var d=G('vLiveD'); if(d) d.className='vD '+t}
+function teks(){
+  var ef=eff(); if(ef==='img'){titik('mati');return} if(ef==='tv'){titik('nyala');info('TradingView');return}
+  if(SRC==='dv'){var q=KGC.status()||{t:'cuba',m:'Menyambung…'}; titik(q.t); info(q.t==='nyala'?'Deriv':q.m); return}
+  var L=V75.last(), st=V75.live?V75.live.status():{t:'mati',m:''}, ok=st.t==='ok'; titik(ok?'nyala':st.t); if(!L){info('memuat…');return}
+  info(ok?'MT5':'MT5 setakat '+V75.hm(L.s));
 }
-function loadTx(){
-  if(SRC!=='tx') return; var L=V75.last(); if(!L){info('memuat…');return} DATA=L; teks(); draw();
-}
-function teks(){ if(SRC!=='tx') return; var L=V75.last(); if(!L) return; var ok=V75.live&&V75.live.hidup(), s=V75.live?V75.live.status().m:''; info(L.c.toFixed(2)+(ok?'':' · '+(s||'')+' · sampai '+V75.hm(L.s)+' server')); }
 window.kgPinInfo2=teks;
 /* ---- Screenshot ---- */
 function showImg(){
@@ -2545,27 +2544,27 @@ function showImg(){
 /* ---- snapshot chart semasa (untuk muat turun gambar gabungan). TradingView iframe tak boleh ditangkap -> lukis candle Termux ---- */
 window.kgPinSnap=function(){
   if(SRC==='img'){var im=G('kgPinImg');return Promise.resolve(im&&im.complete&&im.naturalWidth?{img:im,label:'Screenshot MT5'}:null)}
-  DATA=V75.last(); if(!DATA) return Promise.resolve(null);
-  var cv=document.createElement('canvas');cv.width=1000;cv.height=420;draw(cv,1000,420);return Promise.resolve({cv:cv,label:'V75 '+V75.nice(DATA.d)+' '+V75.hm(DATA.s)});
+  var cv=eff()==='kg'?KGC.gambar():null; return Promise.resolve(cv?{cv:cv,label:SRC==='dv'?'V75 live (Deriv)':'V75 MT5'}:null);
 };
-window.kgPinLukis=function(cv,W,H,Sk){ if(SRC!=='tx'||!DATA) return false; draw(cv,W,H,Sk); return true; };
-window.kgPinSegar=function(){ if(SRC==='tx') loadTx(); };
-function refresh(force){ if(SRC==='tv') buildTv(force); else if(SRC==='tx') loadTx(); else showImg() }
+window.kgPinSegar=function(){ if(SRC==='tx'){ KGC.segar(); teks(); } };
+window.kgPinSemula=function(){ layout(); if(visible()) refresh(false) };
+window.kgPinTukar=function(v){ setSrc(v) };
+function refresh(force){ if(SRC==='dv'||SRC==='tx'){ KGC.papar(SRC); if(force) KGC.paksa() } if(eff()==='tv') buildTv(force); else if(SRC==='img') showImg(); teks() }
 function setSrc(v){SRC=v;ls('v75k_pinsrc',v);layout();refresh(false)}
 G('kgPinSrc').onchange=function(){setSrc(this.value)};
 G('kgPinSet').onclick=function(){var c=G('kgPinCfg');c.style.display=c.style.display==='none'?'block':'none'};
-G('kgPinRng').onchange=function(){RNG=this.value;ls('v75k_pinrng',RNG);buildTv(true)};
+G('kgPinRng').onchange=function(){RNG=this.value;ls('v75k_pinrng',RNG);buildTv(true);KGC.julat()};
 G('kgPinSymOk').onclick=function(){var v=G('kgPinSym').value.trim().toUpperCase();if(v){SYM=v;ls('v75k_pinsym',v);buildTv(true)}};
 G('kgPinFile').onchange=function(){
   var f=this.files&&this.files[0]; if(!f) return; var r=new FileReader();
   r.onload=function(){var d=String(r.result); G('kgPinImg').src=d; if(d.length<3500000) ls('v75k_pinimg',d); info('screenshot dimuat'); SRC='img'; ls('v75k_pinsrc','img'); layout()};
   r.readAsDataURL(f);
 };
-G('kgPinTouch').onclick=function(){touch=!touch;ls('v75k_pintouch',touch?'1':'0');layout();info(touch?'chart boleh dizoom / digeser. Tekan 👆 untuk kunci & scroll':'chart dikunci: boleh scroll page. Tekan 👆 untuk zoom');setTimeout(function(){if(SRC==='tv')info('TV · M15 · '+RNG)},3500)};
-G('kgPinCol').onchange=function(){COL=this.value;ls('v75k_pincol',COL);buildTv(true)};
-G('kgPinFs').onclick=function(){FS=!FS;document.body.style.overflow=FS?'hidden':'';restyle();layout();draw()};
+G('kgPinTouch').onclick=function(){touch=!touch;ls('v75k_pintouch',touch?'1':'0');layout();info(touch?'chart boleh dizoom / digeser. Tekan 👆 untuk kunci & scroll':'chart dikunci: boleh scroll page. Tekan 👆 untuk zoom');setTimeout(teks,3500)};
+G('kgPinCol').onchange=function(){COL=this.value;ls('v75k_pincol',COL);KGC.gaya()};
+G('kgPinFs').onclick=function(){FS=!FS;document.body.style.overflow=FS?'hidden':'';restyle();layout()};
 G('kgPinRef').onclick=function(){refresh(true)};
-G('kgPinSz').onclick=function(){hi=(hi+1)%3;ls('v75k_pinh',String(hi));layout();draw()};
+G('kgPinSz').onclick=function(){hi=(hi+1)%3;ls('v75k_pinh',String(hi));layout()};
 G('kgPinTg').onclick=function(){open=!open;ls('v75k_pinopen',open?'1':'0');layout();if(open)refresh(false)};
 layout();
 /* ---- panel sama dipaparkan di Utama (#rc), Jurnal (#fc) DAN dalam gambar besar favorit (#lb): satu elemen sahaja, dialih ikut keadaan ---- */
@@ -2581,7 +2580,7 @@ function restyle(){
 function rehome(want,first){
   if(!want||PIN.parentNode===want) return;
   if(first) want.insertBefore(PIN,want.children[1]||null); else want.insertBefore(PIN,want.firstChild);
-  restyle(); if(SRC==='tv'){G('kgPinTv').innerHTML='';tvKey=''}   /* iframe reload bila dialih: bina semula */
+  restyle(); if(eff()==='tv'){G('kgPinTv').innerHTML='';tvKey=''}   /* iframe reload bila dialih: bina semula */
 }
 function place(){
   if(document.getElementById('lb')) return;
@@ -2597,8 +2596,8 @@ new MutationObserver(function(){
 }).observe(document.body,{childList:true});
 var mo=new MutationObserver(function(){if(visible())refresh(false)});
 ['rc','fc'].forEach(function(i){var e=G(i);if(e)mo.observe(e,{attributes:true,attributeFilter:['style']})});
-setInterval(function(){if(SRC==='tx'&&visible()&&!document.hidden)loadTx()},60000);
-var rz;window.addEventListener('resize',function(){clearTimeout(rz);rz=setTimeout(draw,200)});
+
+
 })();
 </script>
 
@@ -2830,12 +2829,12 @@ setInterval(mark,2000); mark();
 })();
 </script>
 
-<script src="./buku.js?v=4"></script>
-<script src="./fav.js?v=4"></script>
-<script src="./gaya.js?v=4"></script>
-<script src="./vs.js?v=4"></script>
-<script src="./v75-live.js?v=4"></script>
-<script src="./v75-ui.js?v=4"></script>
+<script src="./buku.js?v=5"></script>
+<script src="./fav.js?v=5"></script>
+<script src="./gaya.js?v=5"></script>
+<script src="./vs.js?v=5"></script>
+<script src="./v75-live.js?v=5"></script>
+<script src="./v75-ui.js?v=5"></script>
 <script>if('serviceWorker' in navigator && !document.documentElement.classList.contains('native')) addEventListener('load',function(){ navigator.serviceWorker.register('./sw.js').catch(function(e){ console.warn('SW',e); }); });</script>
 </body>
 </html>

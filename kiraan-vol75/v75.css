@@ -24,3 +24,9 @@
 @keyframes vDn{70%{box-shadow:0 0 0 7px rgba(46,224,138,0)}100%{box-shadow:0 0 0 0 rgba(46,224,138,0)}}
 @media (prefers-reduced-motion:reduce){.vD.nyala{animation:none}}
 #vLiveBox{margin:4px 0 6px}
+#kgPinKg{pointer-events:none}#kgPinBox.kgTouch #kgPinKg,body.kgVS #kgPin #kgPinKg{pointer-events:auto}body.kgVS.vsDr #kgPin #kgPinKg{pointer-events:none}
+#kgPinKg canvas{background:transparent!important;border:0!important;border-radius:0!important;margin:0!important;padding:0!important;box-shadow:none!important;max-width:none!important;touch-action:auto}
+#kgPinKg table,#kgPinKg tr,#kgPinKg td{border:0!important;margin:0!important;padding:0!important;background:transparent!important;border-spacing:0}
+/* chart melekat DI BAWAH bar status (jam/wifi/bateri) */
+html.native #kgPin[style*="position:sticky"]{top:var(--sat)!important}
+html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--sbg,var(--bg));z-index:41;pointer-events:none}
