@@ -42,11 +42,11 @@ def main():
     log(sh('!adb install -r lama.apk')[-60:]); log('pasang',ver()); sh(f'am start -n {PK}/.MainActivity'); time.sleep(8); w=W()
     log('webview',w.e("navigator.userAgent.match(/Chrome.[0-9]+/)[0]"),'splash',w.e("!!document.getElementById('kgSplash')")); shot('0_mula'); w.e("document.getElementById('kgSplash')&&document.getElementById('kgSplash').click()")
     log('auto popup:',tunggu(lambda:w.e(PO),45)); shot('1_popup')
-    K="Capacitor.registerPlugin('Kemas')"; J=lambda x:w.e("(async()=>{try{return JSON.stringify(await "+x+")}catch(e){return 'TOLAK: '+(e.message||e)}})()")
+    K="Capacitor.Plugins.Kemas"; J=lambda x:w.e("(async()=>{try{return JSON.stringify(await "+x+")}catch(e){return 'TOLAK: '+(e.message||e)}})()")
     log('info',J(K+'.info()'),'izin',J(K+'.izin()')); log('feed',J("("+K+".teks({url:'https://github.com/hamzahkojai/Kiraan/releases.atom'})).then(r=>[r.teks.length,(r.teks.match(/tag\\/app-v[\\d.]+/)||[])[0]])"))
     U='https://github.com/hamzahkojai/Kiraan/releases/download/app-v1.0.15/KIRAAN-GOLD.apk'
     log('alamat lain',J(K+".muat({url:'https://example.com/a.apk',versi:'9',sha:''})")); log('cap jari salah',J(K+".muat({url:'"+U+"',versi:'1.0.15',sha:'00ff'})")); log('fail tiada',J(K+".muat({url:'https://github.com/hamzahkojai/Kiraan/releases/download/app-v9.9.9/KIRAAN-GOLD.apk',versi:'9.9.9',sha:''})")); log('pasang tanpa fail',J(K+'.pasang()'))
-    log('tangkap skrin',J("Capacitor.registerPlugin('Skrin').tangkap({x:20,y:200,w:300,h:200,vw:innerWidth}).then(r=>[r.w,r.h,r.data.length])"))
+    log('tangkap skrin',J("Capacitor.Plugins.Skrin.tangkap({x:20,y:200,w:300,h:200,vw:innerWidth}).then(r=>[r.w,r.h,r.data.length])"))
     log('chart live',J("KGC.muat().then(()=>{const c=KGC.foto(760,428);return c?[c.width,c.height]:null})"))
     w.e("document.querySelector('#kgPop .ya').click()"); time.sleep(2); log('lepas Update:',w.e(PO)); shot('2_izin')
     w.e("document.querySelector('#kgPop .ya').click()"); time.sleep(3); log('skrin:',top()); shot('3_tetapan'); p0=sh(f'pidof {PK}')
