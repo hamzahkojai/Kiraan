@@ -3733,7 +3733,7 @@ addBtn();
     const paintF=(b,on)=>{ b.textContent=on?'★ Dalam jurnal':'☆ Favorit'; b.style.color=on?'#f2c55c':''; b.style.boxShadow=on?'0 0 0 1.5px rgba(242,197,92,.55)':''; };
     el.querySelectorAll('.ks2Fav').forEach(b=>{ const m=top[+b.dataset.i]; paintF(b,has2(m));
       b.onclick=async()=>{ const k=key2(m), ix=FB.findIndex(e=>e&&e.scanKey===k);
-        if(ix>=0){ const v=FB[ix]; if(v.imgId) try{ idbDel(v.imgId); }catch(e){} FB.splice(ix,1); saveFB(); paintF(b,false); return; }
+        if(ix>=0){ if(await buangScan(k)) paintF(b,false); return; }
         const a=m.after, dr=!a?'':(a.chg>1.5?'▲ NAIK':a.chg<-1.5?'▼ TURUN':'↔ SIDEWAY');
         const note='🎯 CANDLE SAMA · '+m.sim+'%\n'+m.from+' → '+m.endHm+' (server)\nDari pasangan Step 1 #'+(m.ri+1)+': semalam ≈ '+m.r.D1+' → hari ni ≈ '+m.r.D2+'\n'+
           (a?'Lepas sekarang (8 jam): '+dr+' '+usd(a.chg)+' · high '+usd(a.hi)+' ~'+a.hiH.toFixed(1)+'j · low '+usd(a.lo)+' ~'+a.loH.toFixed(1)+'j\n':'')+qc.length+' candle terakhir dipadankan';
@@ -3934,10 +3934,19 @@ addBtn();
   // ===== Favorit pasangan scan -> terus masuk Jurnal (gambar + nota) =====
   const favKey=r=>'scan|'+CURDATE+'|'+r.D1+'|'+r.D2;
   function favHas(r){ try{ return Array.isArray(FB)&&FB.some(e=>e&&e.scanKey===favKey(r)); }catch(e){ return false; } }
+  // tanya dulu sebelum buang rekod scan dari Jurnal. true = dah tiada. Sync boleh ganti FB masa popup terbuka, jadi cari semula ikut scanKey.
+  async function buangScan(k){
+    const v=FB.find(e=>e&&e.scanKey===k); if(!v) return true;
+    const s=String(v.note||'').split('\n').slice(0,2).join('\n').replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';').replace(/\n/g,'<br>');
+    if(!await TANYA({t:'Betul nak buang dari Jurnal?',s:s+(s?'<br>':'')+(v.imgId?'Nota dan gambar dia hilang sekali.':'Nota dia hilang sekali.')})) return false;
+    const i=FB.findIndex(e=>e&&e.scanKey===k); if(i<0) return true;
+    const x=FB[i]; if(x.imgId) try{ idbDel(x.imgId); }catch(e){}
+    FB.splice(i,1); saveFB(); return true;
+  }
   async function favToggle(r,cv){
     const k=favKey(r);
     const i=FB.findIndex(e=>e&&e.scanKey===k);
-    if(i>=0){ const v=FB[i]; if(v.imgId) try{ idbDel(v.imgId); }catch(e){} FB.splice(i,1); saveFB(); return false; }
+    if(i>=0) return !(await buangScan(k));
     const a=r.after, u=v=>(v>=0?'+':'-')+'$'+Math.abs(v).toFixed(1);
     const dr=!a?'':(a.chg>1.5?'▲ NAIK':a.chg<-1.5?'▼ TURUN':'↔ SIDEWAY');
     const bz=CURBZ??SB[CURDATE];
