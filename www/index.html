@@ -1004,8 +1004,9 @@ async function _fetchBlob(fid,tries){
   tries = tries||3;
   let lastErr;
   for(let i=0;i<tries;i++){
+    const henti=new AbortController(), had=setTimeout(()=>henti.abort(),15000); // permintaan tergantung: batal, jangan pegang giliran
     try{
-      const r=await fetch(drvUrl(fid));
+      const r=await fetch(drvUrl(fid),{signal:henti.signal});
       if(!r.ok){
         let msg='HTTP '+r.status;
         try{ const j=await r.json(); if(j.error&&j.error.message) msg=j.error.message; }catch(_){}
@@ -1019,7 +1020,7 @@ async function _fetchBlob(fid,tries){
       lastErr=e;
       // kalau error kekal (403/404) jangan buang masa retry
       if(/^(403|404)/.test(e.message)||/permission|not found|forbidden/i.test(e.message)) throw e;
-    }
+    }finally{ clearTimeout(had); }
     // tunggu makin lama tiap cubaan (400ms, 900ms, ...) — bagi network/quota rehat
     await _sleep(400+i*500);
   }
@@ -1049,12 +1050,12 @@ async function loadDriveImg(imgEl,fid,w){
   imgEl.removeAttribute('crossorigin');
   // Thumbnail = cara utama. Bila Drive menolak, GBR (gbr.js) cari laluan lain: salinan dalam phone, API key, sambungan terus.
   const thumb='https://drive.google.com/thumbnail?id='+fid+'&sz=w'+(w||400);
-  imgEl.style.opacity='1';
-  imgEl.onload=()=>{ GBR.tahu(fid,imgEl.currentSrc||imgEl.src); imgEl.style.backgroundImage='none'; imgEl.style.opacity='1'; const t=imgEl.closest('.mc')||imgEl.parentElement; const b=t&&t.querySelector('.err-badge'); if(b)b.remove(); };
+  imgEl.style.opacity='1'; GBR.siapa(fid,imgEl); imgEl._muat=imgEl._ganti=null; imgEl._sejak=0;
+  imgEl.onload=()=>{ imgEl._ganti=null; GBR.tahu(fid,imgEl.currentSrc||imgEl.src); imgEl.style.backgroundImage='none'; imgEl.style.opacity='1'; const t=imgEl.closest('.mc')||imgEl.parentElement; const b=t&&t.querySelector('.err-badge'); if(b)b.remove(); };
   const lain=(langkau)=>GBR.penuh(fid,{langkau}).then(u=>{ if(imgEl.dataset.fid&&imgEl.dataset.fid!==String(fid)) return; if(u){ if(/^blob:/.test(u)) _blobCache[fid]=u; imgEl.onerror=()=>{ imgEl.onerror=null; GBR.lupa(fid); _showRetry(imgEl,fid,w,'Gambar gagal'); }; imgEl.src=u; } else _showRetry(imgEl,fid,w,navigator.onLine===false?'Tiada internet':'Drive tak bagi gambar'); });
-  imgEl.onerror=()=>{ imgEl.onerror=null; GBR.kalah(); lain(true); };
+  imgEl.onerror=imgEl._ganti=()=>{ imgEl.onerror=imgEl._ganti=null; GBR.kalah(); lain(true); };
   const siap=GBR.ada(fid); if(siap){ imgEl.src=siap; return; }
-  if(GBR.off()){ imgEl._muat=()=>{ imgEl._muat=null; lain(true); }; imgEl.removeAttribute('src'); GBR.bilaNampak(imgEl,()=>imgEl._muat&&imgEl._muat()); return; }
+  if(GBR.off()){ imgEl._ganti=null; imgEl._muat=()=>{ imgEl._muat=null; lain(true); }; imgEl.removeAttribute('src'); GBR.bilaNampak(imgEl,()=>imgEl._muat&&imgEl._muat()); return; }
   imgEl.src=thumb;
 }
 // Pastikan ada blob (CORS-safe) utk export PNG — dipanggil sebelum buildPNG.
