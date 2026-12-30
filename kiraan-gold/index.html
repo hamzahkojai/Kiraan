@@ -1007,8 +1007,9 @@ async function _fetchBlob(fid,tries){
   tries = tries||3;
   let lastErr;
   for(let i=0;i<tries;i++){
+    const henti=new AbortController(), had=setTimeout(()=>henti.abort(),15000); // permintaan tergantung: batal, jangan pegang giliran
     try{
-      const r=await fetch(drvUrl(fid));
+      const r=await fetch(drvUrl(fid),{signal:henti.signal});
       if(!r.ok){
         let msg='HTTP '+r.status;
         try{ const j=await r.json(); if(j.error&&j.error.message) msg=j.error.message; }catch(_){}
@@ -1022,7 +1023,7 @@ async function _fetchBlob(fid,tries){
       lastErr=e;
       // kalau error kekal (403/404) jangan buang masa retry
       if(/^(403|404)/.test(e.message)||/permission|not found|forbidden/i.test(e.message)) throw e;
-    }
+    }finally{ clearTimeout(had); }
     // tunggu makin lama tiap cubaan (400ms, 900ms, ...) — bagi network/quota rehat
     await _sleep(400+i*500);
   }
@@ -1052,12 +1053,12 @@ async function loadDriveImg(imgEl,fid,w){
   imgEl.removeAttribute('crossorigin');
   // Thumbnail = cara utama. Bila Drive menolak, GBR (gbr.js) cari laluan lain: salinan dalam phone, API key, sambungan terus.
   const thumb='https://drive.google.com/thumbnail?id='+fid+'&sz=w'+(w||400);
-  imgEl.style.opacity='1';
-  imgEl.onload=()=>{ GBR.tahu(fid,imgEl.currentSrc||imgEl.src); imgEl.style.backgroundImage='none'; imgEl.style.opacity='1'; const t=imgEl.closest('.mc')||imgEl.parentElement; const b=t&&t.querySelector('.err-badge'); if(b)b.remove(); };
+  imgEl.style.opacity='1'; GBR.siapa(fid,imgEl); imgEl._muat=imgEl._ganti=null; imgEl._sejak=0;
+  imgEl.onload=()=>{ imgEl._ganti=null; GBR.tahu(fid,imgEl.currentSrc||imgEl.src); imgEl.style.backgroundImage='none'; imgEl.style.opacity='1'; const t=imgEl.closest('.mc')||imgEl.parentElement; const b=t&&t.querySelector('.err-badge'); if(b)b.remove(); };
   const lain=(langkau)=>GBR.penuh(fid,{langkau}).then(u=>{ if(imgEl.dataset.fid&&imgEl.dataset.fid!==String(fid)) return; if(u){ if(/^blob:/.test(u)) _blobCache[fid]=u; imgEl.onerror=()=>{ imgEl.onerror=null; GBR.lupa(fid); _showRetry(imgEl,fid,w,'Gambar gagal'); }; imgEl.src=u; } else _showRetry(imgEl,fid,w,navigator.onLine===false?'Tiada internet':'Drive tak bagi gambar'); });
-  imgEl.onerror=()=>{ imgEl.onerror=null; GBR.kalah(); lain(true); };
+  imgEl.onerror=imgEl._ganti=()=>{ imgEl.onerror=imgEl._ganti=null; GBR.kalah(); lain(true); };
   const siap=GBR.ada(fid); if(siap){ imgEl.src=siap; return; }
-  if(GBR.off()){ imgEl._muat=()=>{ imgEl._muat=null; lain(true); }; imgEl.removeAttribute('src'); GBR.bilaNampak(imgEl,()=>imgEl._muat&&imgEl._muat()); return; }
+  if(GBR.off()){ imgEl._ganti=null; imgEl._muat=()=>{ imgEl._muat=null; lain(true); }; imgEl.removeAttribute('src'); GBR.bilaNampak(imgEl,()=>imgEl._muat&&imgEl._muat()); return; }
   imgEl.src=thumb;
 }
 // Pastikan ada blob (CORS-safe) utk export PNG — dipanggil sebelum buildPNG.
@@ -3737,7 +3738,7 @@ addBtn();
     const paintF=(b,on)=>{ b.textContent=on?'★ Dalam jurnal':'☆ Favorit'; b.style.color=on?'#f2c55c':''; b.style.boxShadow=on?'0 0 0 1.5px rgba(242,197,92,.55)':''; };
     el.querySelectorAll('.ks2Fav').forEach(b=>{ const m=top[+b.dataset.i]; paintF(b,has2(m));
       b.onclick=async()=>{ const k=key2(m), ix=FB.findIndex(e=>e&&e.scanKey===k);
-        if(ix>=0){ const v=FB[ix]; if(v.imgId) try{ idbDel(v.imgId); }catch(e){} FB.splice(ix,1); saveFB(); paintF(b,false); return; }
+        if(ix>=0){ if(await buangScan(k)) paintF(b,false); return; }
         const a=m.after, dr=!a?'':(a.chg>1.5?'▲ NAIK':a.chg<-1.5?'▼ TURUN':'↔ SIDEWAY');
         const note='🎯 CANDLE SAMA · '+m.sim+'%\n'+m.from+' → '+m.endHm+' (server)\nDari pasangan Step 1 #'+(m.ri+1)+': semalam ≈ '+m.r.D1+' → hari ni ≈ '+m.r.D2+'\n'+
           (a?'Lepas sekarang (8 jam): '+dr+' '+usd(a.chg)+' · high '+usd(a.hi)+' ~'+a.hiH.toFixed(1)+'j · low '+usd(a.lo)+' ~'+a.loH.toFixed(1)+'j\n':'')+qc.length+' candle terakhir dipadankan';
@@ -3938,10 +3939,19 @@ addBtn();
   // ===== Favorit pasangan scan -> terus masuk Jurnal (gambar + nota) =====
   const favKey=r=>'scan|'+CURDATE+'|'+r.D1+'|'+r.D2;
   function favHas(r){ try{ return Array.isArray(FB)&&FB.some(e=>e&&e.scanKey===favKey(r)); }catch(e){ return false; } }
+  // tanya dulu sebelum buang rekod scan dari Jurnal. true = dah tiada. Sync boleh ganti FB masa popup terbuka, jadi cari semula ikut scanKey.
+  async function buangScan(k){
+    const v=FB.find(e=>e&&e.scanKey===k); if(!v) return true;
+    const s=String(v.note||'').split('\n').slice(0,2).join('\n').replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';').replace(/\n/g,'<br>');
+    if(!await TANYA({t:'Betul nak buang dari Jurnal?',s:s+(s?'<br>':'')+(v.imgId?'Nota dan gambar dia hilang sekali.':'Nota dia hilang sekali.')})) return false;
+    const i=FB.findIndex(e=>e&&e.scanKey===k); if(i<0) return true;
+    const x=FB[i]; if(x.imgId) try{ idbDel(x.imgId); }catch(e){}
+    FB.splice(i,1); saveFB(); return true;
+  }
   async function favToggle(r,cv){
     const k=favKey(r);
     const i=FB.findIndex(e=>e&&e.scanKey===k);
-    if(i>=0){ const v=FB[i]; if(v.imgId) try{ idbDel(v.imgId); }catch(e){} FB.splice(i,1); saveFB(); return false; }
+    if(i>=0) return !(await buangScan(k));
     const a=r.after, u=v=>(v>=0?'+':'-')+'$'+Math.abs(v).toFixed(1);
     const dr=!a?'':(a.chg>1.5?'▲ NAIK':a.chg<-1.5?'▼ TURUN':'↔ SIDEWAY');
     const bz=CURBZ??SB[CURDATE];
