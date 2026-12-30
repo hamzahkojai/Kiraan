@@ -202,7 +202,7 @@ function kind(a){ return a[0]===0x89&&a[1]===0x50?'image/png':a[0]===0xFF&&a[1]=
 async function sniff(b){ var t=kind(new Uint8Array(await b.slice(0,12).arrayBuffer())); return t?new Blob([b],{type:t}):null; }
 // app Android: ambil terus ikut sambungan native (tak kena sekat CORS, tak perlu API key)
 async function viaNative(id){ var HT=kgPlug('CapacitorHttp'); if(!HT) return null; var us=['https://drive.google.com/uc?export=download&id='+id,thumb(id,1920)];
-  for(var i=0;i<us.length;i++){ try{ var r=await HT.get({url:us[i],responseType:'blob',connectTimeout:15000,readTimeout:30000}); if(r&&r.status===200&&r.data){ var b=await sniff(b64blob(r.data,'')); if(b) return b; } }catch(e){} } return null; }
+  for(var i=0;i<us.length;i++){ try{ var r=await Promise.race([HT.get({url:us[i],responseType:'blob',connectTimeout:15000,readTimeout:30000}),new Promise(function(z){ setTimeout(z,30000); })]); if(r&&r.status===200&&r.data){ var b=await sniff(b64blob(r.data,'')); if(b) return b; } }catch(e){} } return null; }
 async function getBlob(m,segera){   // m.img = id Drive; tanpa gambar → lukis dari data
   if(!m.img){ if(!H[m.date]) return null; return new Promise(function(res){ hCanvas(m,1920,1080).toBlob(res,'image/png'); }); }
   var b=await GBR.salinan(m.img,864e5); if(b) return b;
