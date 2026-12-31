@@ -532,14 +532,15 @@ html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:v
 
 <div id="pane-alert" class="tabPane" style="display:none">
 <div class="card">
-  <div style="font-weight:700;font-size:.9em;color:var(--gold);margin-bottom:8px">🔎 Chart M1 ikut Beza</div>
-  <div style="font-size:.72em;color:var(--mut);margin-bottom:10px;line-height:1.4">Pilih tarikh — app kumpul semua tarikh lain yg beza hampir sama, ikut bucket BEZA 0.0-0.9, guna gambar M1.</div>
+  <div style="font-weight:700;font-size:.9em;color:var(--gold);margin-bottom:8px">🔎 Cari Chart M15</div>
+  <div style="font-size:.72em;color:var(--mut);margin-bottom:10px;line-height:1.4">Pilih tarikh, terus keluar chart M15 hari tu. Scroll ke bawah untuk chart M15 hari lain yang beza hampir sama.</div>
   <button type="button" id="dtTriggerM1" style="width:100%;text-align:left;background:var(--bg);border:1px solid var(--ln);border-radius:9px;padding:11px 12px;color:var(--mut);font-size:.88em;display:flex;justify-content:space-between;align-items:center">
     <span id="dtTriggerLabelM1">— pilih tarikh —</span><span style="color:var(--gold)">▾</span>
   </button>
   <div id="dtCalM1" style="display:none;margin-top:6px;border:1px solid var(--ln);border-radius:9px;background:var(--c1);overflow:hidden"></div>
 </div>
 <div class="card" id="rcM1" style="display:none">
+  <div id="hariM1"></div>
   <div id="infM1"></div>
   <div id="mgrM1" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
 </div>
@@ -676,7 +677,7 @@ html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:v
     <div class="bi"><svg viewBox="0 0 24 24"><path d="M6 3.5h10.5A2.5 2.5 0 0 1 19 6v14.5H8.5A2.5 2.5 0 0 1 6 18z"/><path d="M6 18a2.5 2.5 0 0 1 2.5-2.5H19M10 8h5M10 11.5h5"/></svg></div><div style="font-size:.62em;font-weight:700;margin-top:2px">Jurnal</div>
   </div>
   <div class="bnavBtn" data-pane="pane-alert" style="flex:1;text-align:center;padding:9px 4px 8px;cursor:pointer">
-    <div class="bi"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></div><div style="font-size:.62em;font-weight:700;margin-top:2px">M1</div>
+    <div class="bi"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></div><div style="font-size:.62em;font-weight:700;margin-top:2px">M15</div>
   </div>
   <div class="bnavBtn" data-pane="pane-lain" style="flex:1;text-align:center;padding:9px 4px 8px;cursor:pointer">
     <div class="bi"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></div><div style="font-size:.62em;font-weight:700;margin-top:2px">Lain-lain</div>
@@ -1104,6 +1105,7 @@ async function loadDrive(){
     }while(token);
     const ds=Object.keys(DRV).sort();
     $('dvs').innerHTML=`<span class="st ok">✅ ${n} gambar (${ds[0]||'-'} → ${ds[ds.length-1]||'-'})</span>`;
+    if(CURDATE_M1&&!M_M1.length) runM1Search(CURDATE_M1); // tarikh dah dipilih sebelum senarai gambar siap
   }catch(e){
     $('dvs').innerHTML='<span class="st er">❌ '+e.message+'</span>';
   }
@@ -2046,7 +2048,7 @@ function mini(id,o){
   });
 }
 
-// ===== TAB M1 — pilih tarikh, kumpul ikut beza sama, papar guna gambar M1 ===== //
+// ===== TAB M15 (dulu tab M1, sebab tu nama dalam kod masih ...M1) — pilih tarikh, papar chart M15 tarikh tu, lepas tu chart M15 ikut beza sama ===== //
 let CAL_MONTH_M1=null, CURDATE_M1='', OPENBK_M1=null, M_M1=[];
 function renderCalendarM1(){
   const cal=$('dtCalM1');
@@ -2091,19 +2093,40 @@ function runM1Search(d){
   const g={}; BK.forEach(b=>g[b]=[]);
   for(const k in SB){
     if(k>=d) continue;
-    if(!DRV_M1[k]) continue; // tab ni khas utk M1 — skip tarikh yg takda gambar M1
+    if(!DRV[k]) continue; // skip tarikh yg takda gambar M15
     const sel=Math.abs(SB[k]-bz), fb=Math.floor(sel*10+1e-9)/10;
-    if(g[fb]!==undefined) g[fb].push({date:k, beza:SB[k], sel:Math.round(sel*100)/100, dir: H[k]?H[k].d:null, bk:fb, img:DRV_M1[k]});
+    if(g[fb]!==undefined) g[fb].push({date:k, beza:SB[k], sel:Math.round(sel*100)/100, dir: H[k]?H[k].d:null, bk:fb, img:DRV[k]});
   }
   M_M1=[];
   BK.forEach(b=>{ g[b].sort((x,y)=>y.date.localeCompare(x.date)); g[b].forEach(m=>M_M1.push(m)); });
+  OPENBK_M1 = M_M1.length ? M_M1[0].bk.toFixed(1) : null; // folder beza paling dekat terus terbuka, boleh terus scroll
   $('rcM1').style.display='block';
+  renderHariM1(d);
   renderMatchesM1();
+}
+// chart M15 tarikh yang dipilih; tekan = skrin penuh, selak hari sebelum/selepas
+function renderHariM1(d){
+  const b=$('hariM1');
+  if(!DRV[d]){ b.innerHTML=`<div class="h" style="margin:0 0 10px">${Object.keys(DRV).length?`Gambar M15 untuk ${d} belum ada dalam Drive.`:'Gambar M15 belum dimuat lagi.'}</div>`; return; }
+  const dir=H[d]?H[d].d:null;
+  b.innerHTML=`<div class="mg lg" style="margin:0 0 12px;grid-template-columns:1fr"><div class="mc"><img data-fid="${DRV[d]}" alt="Chart M15 ${d}" style="width:100%;height:auto!important;aspect-ratio:16/9;object-fit:contain;display:block;background:#05070d">
+    <div class="mi"><span class="tag tk">M15</span><span class="dd">${d}</span><span class="dd" style="color:var(--gold)">beza ${SB[d]}</span>${dir?`<span class="tag ${dir==='B'?'tb':'ts'}">${dir==='B'?'▲':'▼'}</span>`:''}</div></div></div>`;
+  const im=b.querySelector('img');
+  im.closest('.mc').onclick=()=>{
+    const all=Object.keys(DRV).sort().reverse(), n=all.indexOf(d), a=Math.max(0,n-30), days=all.slice(a,n+31);
+    const BL=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'];
+    VS.open({i:n-a,from:im,live:false,balik:i=>days[i]===d?im:null,L:days.map(k=>{
+      const p=k.split('-'), t=`${+p[2]} ${BL[p[1]-1]}`, bz=SB[k]!==undefined?'beza '+SB[k]:'M15', r=H[k]?H[k].d:null;
+      return {kunci:k,tajuk:`${t} ${p[0]}`,pendek:t,sub:bz+(r?` · <span class="${r==='B'?'up':'dn'}" style="display:inline">${r==='B'?'▲ Naik':'▼ Turun'}</span>`:''),id:DRV[k],dom:k===d?im:null,
+        ambil:()=>GBR.penuh(DRV[k],{segera:1}),info:bz,dir:r,nama:'M15_'+k,fail:()=>BUKU.blob({img:DRV[k],date:k})};
+    })});
+  };
+  loadDriveImg(im,DRV[d],1600);
 }
 function renderMatchesM1(){
   const TB=M_M1.filter(m=>m.dir==='B').length, TS=M_M1.filter(m=>m.dir==='S').length;
   $('infM1').innerHTML=`<b>${CURDATE_M1}</b> · beza <b style="color:var(--gold)">${SB[CURDATE_M1]}</b>
-    <div class="h">Jumlah ${M_M1.length} tarikh (ada gambar M1)</div>
+    <div class="h">Jumlah ${M_M1.length} tarikh lain, beza hampir sama</div>
     <div style="display:flex;gap:8px;margin-top:8px">
       <div style="flex:1;background:linear-gradient(135deg,rgba(38,194,129,.14),rgba(38,194,129,.03));border:1px solid rgba(38,194,129,.3);border-radius:12px;padding:10px;text-align:center">
         <div class="num" style="font-size:1.5em;font-weight:700;color:var(--grn)">${TB}</div>

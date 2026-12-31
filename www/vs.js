@@ -189,7 +189,7 @@ async function simpanDua(b){
   }catch(e){ kgNote('⚠️ Gagal simpan: '+esc(e.message||err)); }
   finally{ SIBUK=false; b.classList.remove('sb'); } }
 
-// ---------- dari folder beza (Utama & M1) ----------
+// ---------- dari folder beza (Utama & tab M15) ----------
 function item(src,m,c){ var im=c&&c.querySelector('img'); return {kunci:m.date,tajuk:nice(m.date),sub:'beza '+esc(m.beza)+' · selisih '+esc(m.sel)+(m.dir?' · <span class="'+(m.dir==='B'?'up':'dn')+'" style="display:inline">'+(m.dir==='B'?'▲ Naik':'▼ Turun')+'</span>':''),
   id:m.img||null,dom:im,pendek:pendek(m.date),ambil:function(){ return m.img?GBR.penuh(m.img,{segera:1}):BUKU.lukis(m); },
   info:'beza '+m.beza+' · selisih '+m.sel,dir:m.dir,nama:BUKU.nama(src,m),fail:function(){ return BUKU.blob(m); },ada:function(){ return FAVUI.has(src,m); },fav:function(b,gb){ FAVUI.tap({src:src,m:m,star:b,from:V.sx<1.05?gb:null,done:function(){ b.classList.toggle('on',FAVUI.has(src,m)); }}); b.classList.toggle('on',true); }}; }
