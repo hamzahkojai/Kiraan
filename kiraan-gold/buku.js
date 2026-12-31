@@ -15,7 +15,7 @@ function groups(src){ var A=src==='M1'?M_M1:M, g={}; A.forEach(function(m){ var 
 function curDate(){ return S.src==='M1'?CURDATE_M1:CURDATE; }
 function todayImg(){
   if(S.src==='M15' && IMGURL) return {url:IMGURL};
-  var map=S.src==='M1'?DRV_M1:DRV, id=map[curDate()]; return id?{fid:id}:null; }
+  var id=DRV[curDate()]; return id?{fid:id}:null; }
 function nice(d){ var p=d.split('-'); return (+p[2])+' '+BULAN[+p[1]-1]+' '+p[0]; }
 function hari(d){ return HARI[new Date(d+'T00:00:00').getDay()]; }
 function thumb(id,w){ return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w; }
@@ -194,7 +194,7 @@ function bindZoom(){ var z=$id('bkZ'), P=new Map(), b=null, last=0, moved=false;
 var JOB=null;
 function native(){ return kgIsNative(); }
 function safe(s){ return String(s).replace(/[\\/:*?"<>|]/g,'_'); }
-function fname(m,ext){ return 'Beza_'+m.bk.toFixed(1)+'_'+m.date+(S.src==='M1'?'_M1':'')+'.'+ext; }
+function fname(m,ext){ return 'Beza_'+m.bk.toFixed(1)+'_'+m.date+'.'+ext; }
 function extOf(b){ return /jpe?g/.test(b.type)?'jpg':/webp/.test(b.type)?'webp':'png'; }
 function folder(){ var b=bezaKini(); return safe('Beza '+(b==null?'':b)+' ('+curDate()+')'); }
 function b64blob(b,t){ var s=atob(String(b).replace(/^data:[^,]*,/,'').replace(/\s/g,'')), a=new Uint8Array(s.length); for(var i=0;i<s.length;i++) a[i]=s.charCodeAt(i); return new Blob([a],{type:t}); }
@@ -274,13 +274,13 @@ async function poster(L,sub){
       A.forEach(function(q,j){ var X=gap+(j%cols)*(cw+gap), Y=top+Math.floor(j/cols)*(ch+lab+gap), m=q[0]; x.fillStyle='#131816'; x.fillRect(X,Y,cw,ch+lab); x.drawImage(q[1],X,Y,cw,cw*q[1].height/q[1].width);
         x.font='700 30px Inter,system-ui,sans-serif'; x.fillStyle='#eaf2ee'; x.fillText(nice(m.date),X+18,Y+ch+42); var w=x.measureText(nice(m.date)).width; x.font='500 26px Inter,system-ui,sans-serif'; x.fillStyle='#88938e'; x.fillText('beza '+m.beza+' · selisih '+m.sel,X+18+w+20,Y+ch+42);
         if(m.dir){ x.textAlign='right'; x.font='700 28px Inter,system-ui,sans-serif'; x.fillStyle=m.dir==='B'?'#4fd39b':'#ff6f80'; x.fillText(m.dir==='B'?'▲':'▼',X+cw-18,Y+ch+42); x.textAlign='left'; } });
-      var b=await new Promise(function(r){ c.toBlob(r,'image/jpeg',.94); }); if(!b) throw new Error('gambar terlalu besar'); name='Poster_beza_'+k+'_'+curDate()+(S.src==='M1'?'_M1':'')+(pages>1?'_'+(p+1):'')+'.jpg';
+      var b=await new Promise(function(r){ c.toBlob(r,'image/jpeg',.94); }); if(!b) throw new Error('gambar terlalu besar'); name='Poster_beza_'+k+'_'+curDate()+(pages>1?'_'+(p+1):'')+'.jpg';
       if(nt) uris.push((await put(b,name,'')).uri); else dl(b,name); c.width=c.height=1; await _sleep(150); } }
   catch(e){ JOB=null; sheetHide(); kgNote('⚠️ Gagal buat poster: '+e.message); return; }
   got.forEach(function(q){ q[1].close&&q[1].close(); }); JOB=null; sheetHide(); var h='✅ '+(pages>1?pages+' poster':'Poster')+' beza '+k+' dah siap<br><span style="color:var(--mut);font-size:.9em">'+(nt?'Gallery › KIRAAN GOLD':'Folder Downloads')+(fail?' · '+fail+' gambar tak dapat dimuat':'')+'</span>';
   if(nt) note1(h,uris,'Beza '+k); else kgNote(h); }
 
-// ================= PINTU MASUK (tab Utama & M1) =================
+// ================= PINTU MASUK (tab Utama & tab M15; src 'M1' = tab M15) =================
 function fan(L){ var a=L.filter(function(m){return m.img;}).slice(0,3), h='<span class="bkFan" role="button" aria-label="Buka buku">'; for(var i=0;i<3;i++) h+='<i'+(a[i]?' data-bg="'+a[i].img+'"':'')+'></i>'; return h+'</span>'; }
 function folder3(L){ var a=L.filter(function(m){return m.img;}).slice(0,3), h='<span class="fd" aria-hidden="true">'; for(var i=2;i>=0;i--) h+='<i'+(a[i]?' data-bg="'+a[i].img+'"':'')+'></i>'; return h+'<b></b></span>'; }
 function dress(src){
@@ -346,7 +346,7 @@ function kadBind(G){
 window.BUKU={lukis:hUrl,simpan:function(src,m){ if(JOB) return; if(!S.open) S.src=src; saveOne(m); },
   // untuk vs.js: tulis satu fail (Gallery dalam app, Downloads dalam web)
   tulis:async function(b,name){ var n=safe(name)+'.'+extOf(b); if(native()) return put(b,n,''); dl(b,n); return null; },
-  nama:function(src,m){ return 'Beza_'+m.bk.toFixed(1)+'_'+m.date+(src==='M1'?'_M1':''); },nota:function(h,u,t){ if(native()) note1(h,u,t); else kgNote(h); },tiada:noKey,
+  nama:function(src,m){ return 'Beza_'+m.bk.toFixed(1)+'_'+m.date; },nota:function(h,u,t){ if(native()) note1(h,u,t); else kgNote(h); },tiada:noKey,
   blob:getBlob,open:open,close:close,step:step,state:S,
   back:function(){ var s=$id('bkS'); if(s&&s.classList.contains('on')){ if(JOB) JOB.stop=true; else sheetHide(); return true; } if(!S.open) return false; if(Z.on) zoomClose(); else close(); return true; }};
 })();
