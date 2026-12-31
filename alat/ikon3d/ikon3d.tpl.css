@@ -25,6 +25,7 @@ button>.ki:only-child,.kgb>.ki:only-child{width:1.85em;height:1.85em;vertical-al
 #vs .vb .fo.on,#vs .vb .pd{color:inherit}
 .bkB .ki{width:29px!important;height:29px!important}
 /* jurnal & follow */
+.flK.kosong .ki{width:40px;height:40px;margin-top:0}
 #pinl .ub .ki{width:30px;height:30px}
 #pinl .flN .ki,#fbc>summary .ki{width:28px;height:28px;margin-top:-2px}
 .flB .ki{width:28px;height:28px}
