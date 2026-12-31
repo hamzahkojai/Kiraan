@@ -620,29 +620,24 @@ html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:v
 <div id="pane-plan" class="tabPane" style="display:none">
 <div class="card" id="kgNewsCard">
   <div class="nwHead">
-    <div class="nwTitle">📰 Kalendar News<div id="kgNwSrc" class="nwSrc"></div></div>
-    <button type="button" id="kgNwMode" class="kgb nwMini">Senarai</button>
+    <div class="nwTitle">📰 News<div id="kgNwSrc" class="nwSrc"></div></div>
+    <button type="button" class="kgNwChip nwUsd" data-k="cur" data-v="USD"><span class="nwSw"><i></i></span><span class="nwUsdT">USD sahaja</span></button>
     <button type="button" id="kgNwRef" class="kgb nwMini" title="Muat semula">⟳</button>
   </div>
-  <div class="nwRow">
-    <div class="nwSeg"><button type="button" class="kgNwChip" data-k="day" data-v="today">Hari ni</button><button type="button" class="kgNwChip" data-k="day" data-v="tomorrow">Esok</button></div>
-    <button type="button" class="kgNwChip nwUsd" data-k="cur" data-v="USD"><span class="nwSw"><i></i></span><span class="nwUsdT">🇺🇸 USD sahaja</span></button>
-  </div>
-  <div class="nwLvLbl">Tahap impak <span>— tekan untuk tunjuk / sorok</span></div>
   <div class="nwLv">
-    <button type="button" class="kgNwChip nwImp" data-k="lv" data-v="High" data-c="h"><span class="nwM m3"><i></i><i></i><i></i></span><b>TINGGI</b><small>gerak kuat</small><em>✓</em></button>
-    <button type="button" class="kgNwChip nwImp" data-k="lv" data-v="Medium" data-c="m"><span class="nwM m2"><i></i><i></i><i></i></span><b>SEDERHANA</b><small>gerak sikit</small><em>✓</em></button>
-    <button type="button" class="kgNwChip nwImp" data-k="lv" data-v="Low" data-c="l"><span class="nwM m1"><i></i><i></i><i></i></span><b>RENDAH</b><small>kesan kecil</small><em>✓</em></button>
+    <button type="button" class="kgNwChip nwImp" data-k="lv" data-v="High" data-c="h"><span class="nwF im-h"></span><span><b>Merah</b><small>gerak kuat</small></span></button>
+    <button type="button" class="kgNwChip nwImp" data-k="lv" data-v="Medium" data-c="m"><span class="nwF im-m"></span><span><b>Oren</b><small>sederhana</small></span></button>
+    <button type="button" class="kgNwChip nwImp" data-k="lv" data-v="Low" data-c="l"><span class="nwF im-l"></span><span><b>Kuning</b><small>kesan kecil</small></span></button>
   </div>
-  <div id="kgNwTv" style="display:none;height:520px;border-radius:10px;overflow:hidden"></div>
-  <div id="kgNwList" style="font-size:.82em;color:var(--mut)">Memuat…</div>
-  <details style="margin-top:8px;font-size:.72em;color:var(--mut)">
-    <summary style="cursor:pointer;color:var(--gold)">📋 Tampal feed secara manual (kalau sumber lain gagal)</summary>
+  <div id="kgNwList">Memuat…</div>
+  <div id="kgNwTv" style="display:none;height:520px;overflow:hidden"></div>
+  <div class="nwFoot"><span>Masa Malaysia. Tekan news untuk masa server MT5.</span><button type="button" id="kgNwMode">Lihat TradingView</button></div>
+  <details class="nwMan">
+    <summary>Tampal feed secara manual (kalau sumber lain gagal)</summary>
     <div style="margin:6px 0;line-height:1.45">Buka <b>nfs.faireconomy.media/ff_calendar_thisweek.json</b> dalam Chrome, tekan lama → <b>Select all</b> → <b>Copy</b>, lepas tu tampal di bawah.</div>
-    <textarea id="kgNwPaste" rows="4" placeholder='[{"title":"..."' style="width:100%;box-sizing:border-box;background:#0f131c;color:var(--tx,#e6e8ee);border:1px solid var(--ln);border-radius:8px;padding:8px;font-size:.9em"></textarea>
+    <textarea id="kgNwPaste" rows="4" placeholder='[{"title":"..."' style="width:100%;box-sizing:border-box;background:var(--c2);color:var(--txt);border:1px solid var(--ln);border-radius:8px;padding:8px;font-size:.9em"></textarea>
     <div style="display:flex;align-items:center;gap:8px;margin-top:6px"><button type="button" id="kgNwUse" class="kgb">Guna feed ini</button><span id="kgNwPmsg"></span></div>
   </details>
-  <div style="font-size:.66em;color:var(--mut);margin-top:6px;line-height:1.4">Masa = <b>server XM (Athens/Helsinki)</b>, dalam kurungan masa Malaysia. Forecast dan previous dari ForexFactory; nilai "actual" tak ada dalam feed percuma.</div>
 </div>
 
 <div class="card">
@@ -3039,174 +3034,8 @@ document.addEventListener('visibilitychange',function(){if(!document.hidden&&on(
 })();
 </script>
 
-<style id="kgNewsCss">
-#kgNewsCard{--nh:#ff5c6c;--nm:#f5b942;--nl:#3fcf8e}
-#kgNewsCard .nwHead{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-#kgNewsCard .nwTitle{flex:1;font-weight:800;font-size:.95em;color:var(--txt)}
-#kgNewsCard .nwSrc{font-weight:500;font-size:.72em;color:var(--mut);margin-top:2px}
-#kgNewsCard .nwMini{padding:7px 11px!important;font-size:.74em!important}
-#kgNewsCard .nwRow{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
-#kgNewsCard .nwSeg{display:flex;background:var(--c2);border-radius:999px;padding:3px;box-shadow:var(--si,none)}
-#kgNewsCard .nwSeg button{background:none;border:0;box-shadow:none;width:auto;color:var(--mut);font-weight:800;font-size:.78em;padding:7px 14px;border-radius:999px}
-#kgNewsCard .nwSeg button.on{background:var(--mint,var(--gold));color:var(--btx,#1a1206);box-shadow:0 3px 10px rgba(80,190,150,.3)}
-#kgNewsCard .nwUsd{display:flex;align-items:center;gap:8px;background:none!important;box-shadow:none!important;border:0;width:auto;padding:4px 2px;color:var(--txt);font-weight:700;font-size:.8em}
-#kgNewsCard .nwSw{width:38px;height:22px;border-radius:999px;background:var(--c2);box-shadow:var(--si,inset 0 0 0 1px var(--ln));position:relative;transition:background .25s}
-#kgNewsCard .nwSw i{position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#7c8680;transition:transform .3s cubic-bezier(.34,1.56,.64,1),background .25s}
-#kgNewsCard .nwUsd.on .nwSw{background:rgba(106,217,176,.25)} #kgNewsCard .nwUsd.on .nwSw i{transform:translateX(16px);background:#6ad9b0}
-#kgNewsCard .nwLvLbl{font-size:.72em;font-weight:700;color:var(--mut);margin:0 0 6px}#kgNewsCard .nwLvLbl span{font-weight:500;opacity:.8}
-#kgNewsCard .nwLv{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
-#kgNewsCard .nwImp{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:auto;text-align:left;padding:10px 10px 9px!important;border-radius:16px!important;
-  background:var(--c1)!important;color:var(--txt)!important;border:1.5px solid transparent!important;box-shadow:var(--ss,none)!important;opacity:.45;filter:saturate(.4);transition:opacity .25s,filter .25s,border-color .25s}
-#kgNewsCard .nwImp b{font-size:.74em;letter-spacing:.03em}#kgNewsCard .nwImp small{font-size:.66em;color:var(--mut);font-weight:600}
-#kgNewsCard .nwImp em{position:absolute;top:7px;right:8px;font-style:normal;font-size:.8em;font-weight:900;opacity:0;transform:scale(.4);transition:all .3s cubic-bezier(.34,1.56,.64,1)}
-#kgNewsCard .nwImp.on{opacity:1;filter:none}#kgNewsCard .nwImp.on em{opacity:1;transform:none}
-#kgNewsCard .nwImp[data-c=h].on{border-color:var(--nh)!important;background:linear-gradient(160deg,rgba(255,92,108,.16),transparent 70%),var(--c1)!important}#kgNewsCard .nwImp[data-c=h] b,#kgNewsCard .nwImp[data-c=h] em{color:var(--nh)}
-#kgNewsCard .nwImp[data-c=m].on{border-color:var(--nm)!important;background:linear-gradient(160deg,rgba(245,185,66,.16),transparent 70%),var(--c1)!important}#kgNewsCard .nwImp[data-c=m] b,#kgNewsCard .nwImp[data-c=m] em{color:var(--nm)}
-#kgNewsCard .nwImp[data-c=l].on{border-color:var(--nl)!important;background:linear-gradient(160deg,rgba(63,207,142,.16),transparent 70%),var(--c1)!important}#kgNewsCard .nwImp[data-c=l] b,#kgNewsCard .nwImp[data-c=l] em{color:var(--nl)}
-#kgNewsCard .nwM{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
-#kgNewsCard .nwM i{width:5px;border-radius:2px;background:rgba(140,150,145,.3)}#kgNewsCard .nwM i:nth-child(1){height:6px}#kgNewsCard .nwM i:nth-child(2){height:10px}#kgNewsCard .nwM i:nth-child(3){height:14px}
-#kgNewsCard .nwM.m3 i{background:var(--nh)}#kgNewsCard .nwM.m2 i:nth-child(-n+2){background:var(--nm)}#kgNewsCard .nwM.m1 i:nth-child(1){background:var(--nl)}
-/* senarai */
-#kgNewsCard .nwNext{border-radius:18px;padding:14px;margin-bottom:12px;background:linear-gradient(150deg,rgba(255,92,108,.18),rgba(255,92,108,.04) 60%),var(--c2);border:1px solid rgba(255,92,108,.35)}
-#kgNewsCard .nwNext.m{background:linear-gradient(150deg,rgba(245,185,66,.16),rgba(245,185,66,.03) 60%),var(--c2);border-color:rgba(245,185,66,.35)}
-#kgNewsCard .nwNext.l{background:linear-gradient(150deg,rgba(63,207,142,.14),rgba(63,207,142,.03) 60%),var(--c2);border-color:rgba(63,207,142,.3)}
-#kgNewsCard .nwNext .k{font-size:.68em;font-weight:800;letter-spacing:.14em;color:var(--mut)}
-#kgNewsCard .nwNext .t{font-size:1.02em;font-weight:800;color:var(--txt);margin:5px 0 8px;line-height:1.25}
-#kgNewsCard .nwNext .cd{font-size:1.9em;font-weight:900;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--txt)}
-#kgNewsCard .nwNext .sub{font-size:.76em;color:var(--mut);margin-top:2px}
-#kgNewsCard .nwEv{display:flex;gap:11px;align-items:stretch;padding:11px;border-radius:16px;background:var(--c1);box-shadow:var(--ss,none);margin-bottom:8px;border:1px solid var(--cb,transparent);position:relative;overflow:hidden}
-#kgNewsCard .nwEv:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--ec)}
-#kgNewsCard .nwEv.past{opacity:.45}
-#kgNewsCard .nwEv .tm{min-width:58px;padding-left:4px}#kgNewsCard .nwEv .tm b{display:block;font-size:1.05em;color:var(--txt);font-variant-numeric:tabular-nums}#kgNewsCard .nwEv .tm span{font-size:.7em;color:var(--mut)}
-#kgNewsCard .nwEv .bd{flex:1;min-width:0}
-#kgNewsCard .nwEv .top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-#kgNewsCard .nwEv .lvT{font-size:.66em;font-weight:900;letter-spacing:.06em;color:var(--ec)}
-#kgNewsCard .nwEv .cur{font-size:.74em;font-weight:800;color:var(--txt)}
-#kgNewsCard .nwEv .rel{margin-left:auto;font-size:.68em;font-weight:700;color:var(--mut);background:var(--c2);padding:3px 8px;border-radius:999px;white-space:nowrap}
-#kgNewsCard .nwEv .rel.hot{color:#fff;background:var(--nh);animation:nwBlink 1.2s ease-in-out infinite}
-@keyframes nwBlink{50%{opacity:.6}}
-#kgNewsCard .nwEv .ti{font-size:.86em;color:var(--txt);margin-top:4px;line-height:1.3;font-weight:600}
-#kgNewsCard .nwEv .fp{display:flex;gap:6px;margin-top:6px}#kgNewsCard .nwEv .fp span{font-size:.68em;color:var(--mut);background:var(--c2);padding:3px 8px;border-radius:8px}#kgNewsCard .nwEv .fp b{color:var(--txt)}
-#kgNewsCard .nwPastH{font-size:.72em;font-weight:800;color:var(--mut);margin:12px 0 8px;cursor:pointer;list-style:none}
-#kgNewsCard .nwEmpty{text-align:center;padding:22px 10px;color:var(--mut);font-size:.84em}#kgNewsCard .nwEmpty div{font-size:2em;margin-bottom:6px}
-</style>
-<script id="kgNewsJs">
-(function(){
-'use strict';
-var G=function(i){return document.getElementById(i)};
-function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-var FEED='https://nfs.faireconomy.media/ff_calendar_thisweek.json', TTL=60*60e3, GAP=5*60e3, TZS='Europe/Athens', TZM='Asia/Kuala_Lumpur';
-var opt={day:ls('kg_nw_day')||'today',cur:ls('kg_nw_cur')||'USD',lv:(ls('kg_nw_lv')||'High,Medium,Low').split(',')}, DATA=null, SRC='', MODE=(ls('kg_nw_mode')==='list'?'list':'tv'), tvKey='';
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(m){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]})}
-function fj(u,ms){var c=new AbortController(),t=setTimeout(function(){c.abort()},ms);return fetch(u,{signal:c.signal,cache:'no-store'}).then(function(r){clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})}
-function cache(){try{return JSON.parse(ls('kg_news_cache')||'null')}catch(e){return null}}
-function save(ev,src){DATA=ev;SRC=src;ls('kg_news_cache',JSON.stringify({t:Date.now(),src:src,events:ev}));return ev}
-async function load(force){
-  var c=cache(), now=Date.now();
-  function old(){var age=now-c.t,h=Math.max(1,Math.round(age/3600e3));DATA=c.events;SRC=age<TTL?c.src+' (simpanan)':c.src+' (lama '+(h>=48?Math.round(h/24)+' hari':h+' jam')+')'}
-  if(!force&&c&&now-c.t<TTL){DATA=c.events;SRC=c.src+' (simpanan)';return}                                   /* feed ForexFactory cuma dikemas kini sejam sekali */
-  var why=[],r,gap=now-(+ls('kg_news_try')||0),canDirect=gap>=GAP;
-  var su=(ls('kg_sync_url')||'').trim(),stk=(ls('kg_sync_token')||'').trim();
-  if(su&&stk){try{r=await fj(su+(su.indexOf('?')<0?'?':'&')+'action=news&token='+encodeURIComponent(stk),30000);                       /* 1) Apps Script kau: satu tempat sahaja yang minta dari ForexFactory */
-    if(r&&Array.isArray(r.events)){save(r.events,'Apps Script'+(r.stale?' (salinan lama)':''));return}
-    why.push('Apps Script: '+((r&&(r.error||''))||'tiada data')+((r&&r.why)?' ('+String(r.why).slice(0,90)+')':''))}catch(e){why.push('Apps Script: '+String(e.message).slice(0,40))}}
-  else why.push('Apps Script belum diisi (Lain-lain → Simpan online)');
-  try{var b=(ls('kg_termux')||'http://localhost:8766').replace(/\/+$/,'');r=await fj(b+'/api/news',15000);if(r&&Array.isArray(r.events)){save(r.events,'Termux');return}why.push('Termux: tiada data')}catch(e){why.push('Termux tak sambung')}   /* 2) Termux */
-  if(canDirect){
-    ls('kg_news_try',String(now));
-    var tries=[['terus',FEED],['proksi 1','https://api.allorigins.win/raw?url='+encodeURIComponent(FEED)],['proksi 2','https://corsproxy.io/?'+encodeURIComponent(FEED)]];   /* 3) terus (selalunya disekat CORS), lepas tu proksi awam */
-    for(var k=0;k<tries.length;k++){try{r=await fj(tries[k][1],12000);if(Array.isArray(r)&&r.length){save(r,k?'ForexFactory (via '+tries[k][0]+')':'ForexFactory');return}why.push(tries[k][0]+': bukan senarai')}catch(e){why.push(tries[k][0]+': disekat / had kadar')}}
-  } else why.push('cuba terus ditangguh '+Math.ceil((GAP-gap)/60000)+' min (elak disekat ForexFactory)');
-  ls('kg_news_why',why.join(' | '));
-  if(c){old();return}
-  throw new Error('tiada sumber news boleh dicapai ['+why.join(' | ')+']')
-}
-function key(d,tz){return new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(d)}
-function hm(d,tz){return new Intl.DateTimeFormat('en-GB',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(d)}
-function rel(ms){var m=Math.round(ms/60000),a=Math.abs(m),t=a>=60?Math.floor(a/60)+'j '+(a%60?(a%60)+'m':''):a+'m';return m>=0?'dalam '+t.trim():t.trim()+' lalu'}
-function norm(e){var d=new Date(e.date);return d&&!isNaN(d)?{t:d,title:e.title||'',cur:e.country||'',imp:e.impact||'',fc:e.forecast||'',pv:e.previous||''}:null}
-function events(){return (DATA||[]).map(norm).filter(Boolean).sort(function(a,b){return a.t-b.t})}
-function wanted(e){
-  if(opt.cur==='USD'&&e.cur!=='USD')return false;
-  return opt.lv.indexOf(e.imp)>=0}
-var LC={High:'#ff5c6c',Medium:'#f5c542',Low:'#26c281'};
-function colour(i){return LC[i]||'#8a99b3'}
-function buildTv(force){
-  var host=G('kgNwTv'); if(!host) return;
-  var imp=opt.lv.map(function(v){return {Low:'-1',Medium:'0',High:'1'}[v]}).filter(Boolean).join(',')||'1';
-  var key=imp+'|'+opt.cur; if(!force&&key===tvKey&&host.firstChild) return; tvKey=key; host.innerHTML='';
-  var c=document.createElement('div');c.className='tradingview-widget-container';c.style.cssText='height:100%;width:100%';
-  var w=document.createElement('div');w.className='tradingview-widget-container__widget';w.style.cssText='height:100%;width:100%';c.appendChild(w);
-  var s=document.createElement('script');s.src='https://s3.tradingview.com/external-embedding/embed-widget-events.js';s.async=true;
-  var cfg={colorTheme:'dark',isTransparent:true,width:'100%',height:'100%',locale:'en',importanceFilter:imp}; if(opt.cur==='USD')cfg.countryFilter='us';
-  s.innerHTML=JSON.stringify(cfg); c.appendChild(s); host.appendChild(c);
-}
-var FLAG={USD:'🇺🇸',EUR:'🇪🇺',GBP:'🇬🇧',JPY:'🇯🇵',AUD:'🇦🇺',NZD:'🇳🇿',CAD:'🇨🇦',CHF:'🇨🇭',CNY:'🇨🇳',ALL:'🌐'};
-var LVM={High:['h','m3','TINGGI'],Medium:['m','m2','SEDERHANA'],Low:['l','m1','RENDAH']};
-function meter(i){var x=LVM[i]||['l','m1',String(i||'').toUpperCase()];return '<span class="nwM '+x[1]+'"><i></i><i></i><i></i></span>'}
-function cdTxt(ms){var s=Math.max(0,Math.round(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?h+'j '+String(m).padStart(2,'0')+'m':m+' min'}
-function render(){
-  var L=G('kgNwList'); if(!L) return; var now=new Date(),today=key(now,TZS),tom=key(new Date(+now+864e5),TZS),want=opt.day==='tomorrow'?tom:today;
-  var ev=events().filter(function(e){return key(e.t,TZS)===want&&wanted(e)});
-  document.querySelectorAll('.kgNwChip').forEach(function(b){var k=b.dataset.k,v=b.dataset.v;
-    if(k==='lv'){b.classList.toggle('on',opt.lv.indexOf(v)>=0);return}
-    if(k==='cur'){b.classList.toggle('on',opt.cur==='USD');return}
-    b.classList.toggle('on',opt.day===v)});
-  var tvOn=MODE==='tv'; G('kgNwTv').style.display=tvOn?'block':'none'; L.style.display=tvOn?'none':'block'; G('kgNwMode').textContent=tvOn?'📋 Senarai':'📈 TradingView';
-  var seg=document.querySelector('.nwSeg'); if(seg) seg.style.display=tvOn?'none':'';
-  if(tvOn){G('kgNwSrc').textContent='Sumber: TradingView';buildTv();return}
-  G('kgNwSrc').textContent=SRC?'Sumber: '+SRC:'';
-  if(!opt.lv.length){L.innerHTML='<div class="nwEmpty"><div>👆</div>Pilih sekurang-kurangnya satu tahap impak di atas.</div>';return}
-  if(!ev.length){L.innerHTML='<div class="nwEmpty"><div>☕</div>Tiada news '+opt.lv.map(function(v){return LVM[v][2]}).join(' / ')+(opt.cur==='USD'?' USD':'')+' untuk '+(opt.day==='tomorrow'?'esok':'hari ni')+'.</div>';return}
-  var up=ev.filter(function(e){return e.t-now>=-15*60000}), past=ev.filter(function(e){return e.t-now<-15*60000});
-  var nx=up.filter(function(e){return e.imp==='High'})[0]||up[0];
-  function card(e){
-    var d=e.t-now, x=LVM[e.imp]||['l','m1',e.imp], c={h:'var(--nh)',m:'var(--nm)',l:'var(--nl)'}[x[0]];
-    var hot=d<=15*60000&&d>=-15*60000, ps=d<-15*60000;
-    var rl=hot?(d>0?'🔥 '+cdTxt(d)+' lagi':'⚡ SEKARANG'):(ps?'Dah lepas':'dalam '+cdTxt(d));
-    return '<div class="nwEv'+(ps?' past':'')+'" style="--ec:'+c+'">'+
-      '<div class="tm"><b>'+hm(e.t,TZM)+'</b><span>MYT</span><br><span>'+hm(e.t,TZS)+' server</span></div>'+
-      '<div class="bd"><div class="top">'+meter(e.imp)+'<span class="lvT">'+x[2]+'</span><span class="cur">'+(FLAG[e.cur]||'')+' '+esc(e.cur)+'</span><span class="rel'+(hot?' hot':'')+'">'+rl+'</span></div>'+
-      '<div class="ti">'+esc(e.title)+'</div>'+
-      ((e.fc||e.pv)?'<div class="fp"><span>Ramalan <b>'+esc(e.fc||'–')+'</b></span><span>Sebelum <b>'+esc(e.pv||'–')+'</b></span></div>':'')+'</div></div>'}
-  var h='';
-  if(nx&&opt.day!=='tomorrow'){var x=LVM[nx.imp]||['l'];
-    h+='<div class="nwNext '+x[0]+'"><div class="k">SETERUSNYA · '+meter(nx.imp)+' '+(LVM[nx.imp]?LVM[nx.imp][2]:'')+'</div><div class="t">'+(FLAG[nx.cur]||'')+' '+esc(nx.title)+'</div>'+
-       '<div class="cd">'+(nx.t-now>0?cdTxt(nx.t-now):'SEKARANG')+'</div><div class="sub">'+hm(nx.t,TZM)+' waktu Malaysia · '+hm(nx.t,TZS)+' server XM'+((nx.fc||nx.pv)?' · Ramalan '+esc(nx.fc||'–')+' / Sebelum '+esc(nx.pv||'–'):'')+'</div></div>'}
-  h+=up.map(card).join('');
-  if(past.length) h+='<details><summary class="nwPastH">▸ Dah lepas ('+past.length+')</summary>'+past.map(card).join('')+'</details>';
-  L.innerHTML=h;
-}
-function pinLine(){
-  var el=G('kgPinNews'); if(!el) return;
-  var now=new Date(),nx=events().filter(function(e){return e.cur==='USD'&&e.imp==='High'&&(e.t-now)>=-30*60000&&(e.t-now)<=8*3600e3})[0];
-  if(!nx){el.style.display='none';return}
-  var diff=nx.t-now,hot=diff<=60*60000;
-  el.style.display='block';el.style.color=hot?'#ff5c6c':'var(--gold)';el.innerHTML='📰 '+hm(nx.t,TZS)+' USD '+esc(nx.title)+' · <b>'+rel(diff)+'</b>'}
-async function refresh(force){
-  if(MODE==='tv'){if(force)buildTv(true);render();return}
-  var L=G('kgNwList'); if(L&&!DATA)L.textContent='Memuat…';
-  try{await load(force);render();pinLine()}
-  catch(e){if(L)L.innerHTML='<span style="color:var(--red)">'+esc(e.message)+'.</span><div style="font-size:.85em;margin-top:4px">Cara paling pasti: letak Apps Script (Lain-lain → Simpan online), atau hidupkan gold2, atau tampal feed secara manual di bawah.</div>';pinLine()}
-}
-document.querySelectorAll('.kgNwChip').forEach(function(b){b.onclick=function(){var k=b.dataset.k,v=b.dataset.v;
-  if(k==='day')opt.day=v;else if(k==='cur')opt.cur=opt.cur==='USD'?'ALL':'USD';else{var ix=opt.lv.indexOf(v);if(ix>=0)opt.lv.splice(ix,1);else opt.lv.push(v)}
-  ls('kg_nw_day',opt.day);ls('kg_nw_cur',opt.cur);ls('kg_nw_lv',opt.lv.join(','));render()}});
-var ub=G('kgNwUse');
-if(ub)ub.onclick=function(){
-  var m=G('kgNwPmsg'),t=(G('kgNwPaste').value||'').trim();
-  try{var j=JSON.parse(t);if(!Array.isArray(j)||!j.length||!j[0].title||!j[0].date)throw new Error('format');
-    save(j,'Manual (tampal)');m.style.color='var(--grn)';m.textContent='✅ '+j.length+' event disimpan';G('kgNwPaste').value='';render();pinLine()}
-  catch(e){m.style.color='var(--red)';m.textContent='❌ Bukan feed yang sah. Salin keseluruhan teks, bermula [{'}
-};
-var md=G('kgNwMode'); if(md)md.onclick=function(){MODE=MODE==='tv'?'list':'tv';ls('kg_nw_mode',MODE);render();if(MODE==='list'&&!DATA)refresh(false)};
-var rf=G('kgNwRef'); if(rf)rf.onclick=function(){refresh(true)};
-window.kgNewsRefresh=refresh;
-setTimeout(function(){refresh(false)},1500);
-setInterval(function(){render();pinLine()},60000);
-setInterval(function(){if(!document.hidden)refresh(false)},TTL);
-})();
-</script>
+<link rel="stylesheet" href="news.css">
+<script src="news.js"></script>
 
 <script id="kgInstJs">
 (function(){
