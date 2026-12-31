@@ -1,6 +1,6 @@
 /* ===== FOLLOW (tab Jurnal) =====
-   Yang di-follow HARI NI sahaja duduk paling atas: gambar besar, nota, dan gambar market semasa yang disimpan ikut jam.
-   Favorit tanpa follow, dan follow hari sebelum ni, duduk dalam folder tarikh dia sahaja.
+   Yang di-follow untuk tarikh HARI NI sahaja duduk paling atas: gambar besar, nota, dan gambar market semasa yang disimpan ikut jam.
+   Bila folder satu tarikh dibuka (OPEN_FOLD), atas tukar kepada yang di-follow untuk tarikh tu sahaja; tutup folder, balik ke hari ni.
    Data dalam FAV: pinned (tengah follow), ikutPada (masa mula), kini:[{id,t}] (gambar semasa, isi dalam IndexedDB). */
 (function(){
 'use strict';
@@ -17,8 +17,8 @@ function kunci(f){ return f.today+'|'+f.match+'|'+(f.src||''); }
 function asli(f){ return FAV.indexOf(f)>=0?f:FAV.find(function(x){ return kunci(x)===kunci(f); })||null; }
 var FMT=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Athens',year:'numeric',month:'2-digit',day:'2-digit'});
 function hariMT5(t){ return FMT.format(t?new Date(t):new Date()); }   // hari ikut masa server MT5 (sama macam carta.js), bukan tengah malam phone
-// yang di-follow pada hari MT5 ni sahaja; kalau bercampur tarikh, yang tarikh terbaru sahaja
-function senarai(){ var h=hariMT5(), L=FAV.filter(function(f){ return f.pinned&&f.ikutPada&&hariMT5(f.ikutPada)===h; }), a=L.reduce(function(m,f){ return String(f.today)>m?String(f.today):m; },''); return L.filter(function(f){ return String(f.today)===a; }).sort(function(a,b){ return b.ikutPada-a.ikutPada; }); }
+// yang di-follow untuk tarikh folder yang terbuka, atau untuk hari ni kalau tiada folder terbuka. Tarikh lain tak pernah bercampur.
+function senarai(){ var h=OPEN_FOLD||hariMT5(); return FAV.filter(function(f){ return f.pinned&&String(f.today)===h; }).sort(function(a,b){ return (b.ikutPada||0)-(a.ikutPada||0); }); }
 function arah(f){ return f.dir==='B'?'<span class="up">▲ Naik</span>':f.dir==='S'?'<span class="dn">▼ Turun</span>':''; }   // arah tak diketahui: jangan tulis apa-apa
 function gambar(im,f){ im.alt='Chart '+nice(f.match); im.onerror=function(){ GBR.tampung(im); }; if(f.imgId) idbGet(f.imgId).then(function(u){ im.src=u||f.thumbUrl||''; }); else if(f.thumbUrl) im.src=f.thumbUrl; }
 
@@ -37,10 +37,10 @@ function isiKad(it,f){ it.classList.toggle('ikut',!!f.pinned); it.querySelector(
 
 // ---------- bahagian atas ----------
 function lukis(){ var p=$id('pinl'), L=senarai(), ada={}; if(!p) return; p.querySelectorAll('[data-simpan]').forEach(function(x){ ada[x.dataset.simpan]=x; });
-  hariLukis=hariMT5(); if(!L.length){ p.innerHTML=FAV.length?'<div class="flK kosong">'+ki('pin')+'<p><b>Belum follow apa-apa hari ni</b>Tekan Follow pada favorit yang market betul-betul ikut. Dia akan duduk kat sini.</p></div>':''; return; }
+  hariLukis=hariMT5(); if(!L.length){ p.innerHTML=FAV.length&&!OPEN_FOLD?'<div class="flK kosong">'+ki('pin')+'<p><b>Belum follow apa-apa hari ni</b>Tekan Follow pada favorit yang market betul-betul ikut. Dia akan duduk kat sini.</p></div>':''; return; }
   var f=L.find(function(x){ return kunci(x)===pilih; })||L[0], k=kunci(f), S=f.kini||[]; pilih=k;
-  var w=D.createElement('div'); w.className='flK'; w.innerHTML=(L.length>1?'<div class="flC" role="tablist" aria-label="Yang kau follow hari ni">'+L.map(function(x){ return '<button type="button" role="tab" data-f="pilih" data-k="'+esc(kunci(x))+'" aria-selected="'+(x===f)+'">'+pendek(x.match)+'</button>'; }).join('')+'</div>':'')+
-    '<div class="flA"></div><div class="flI"><div class="flT"><div><b>'+nice(f.match)+'</b><span>Beza '+esc(f.bk)+(f.dir?' · ':'')+arah(f)+'</span><span>Favorit '+nice(f.today)+'</span>'+'<span>Follow sejak '+hari(f.ikutPada)+', '+jam(f.ikutPada)+'</span></div><button type="button" class="ub" data-f="henti" aria-label="Berhenti follow">'+ki('pinf')+'</button></div>'+
+  var w=D.createElement('div'); w.className='flK'; w.innerHTML=(L.length>1?'<div class="flC" role="tablist" aria-label="Yang kau follow">'+L.map(function(x){ return '<button type="button" role="tab" data-f="pilih" data-k="'+esc(kunci(x))+'" aria-selected="'+(x===f)+'">'+pendek(x.match)+'</button>'; }).join('')+'</div>':'')+
+    '<div class="flA"></div><div class="flI"><div class="flT"><div><b>'+nice(f.match)+'</b><span>Beza '+esc(f.bk)+(f.dir?' · ':'')+arah(f)+'</span><span>Favorit '+nice(f.today)+'</span>'+(f.ikutPada?'<span>Follow sejak '+hari(f.ikutPada)+', '+jam(f.ikutPada)+'</span>':'')+'</div><button type="button" class="ub" data-f="henti" aria-label="Berhenti follow">'+ki('pinf')+'</button></div>'+
     '<button type="button" class="flN'+(f.note?'':' tiada')+'" data-f="notaAtas">'+ki('note')+'<span>'+(f.note?esc(f.note):'Tulis nota')+'</span></button>'+
     '<div class="flB"><button type="button" class="u" data-f="ambil">'+ki('camera')+'<span>Ambil chart live</span></button><button type="button" data-f="naik">'+ki('upload')+'<span>Upload</span></button></div>'+
     (S.length?'<div class="flS" aria-label="Gambar market yang disimpan"></div>':'<p class="flP">Simpan gambar market sekarang, lepas tu tekan untuk banding dengan chart ni.</p>')+'</div>';
@@ -50,7 +50,7 @@ function lukis(){ var p=$id('pinl'), L=senarai(), ada={}; if(!p) return; p.query
   p.innerHTML=''; p.appendChild(w); var c=w.querySelector('.flC [aria-selected=true]'); if(c) c.parentNode.scrollLeft=Math.max(0,c.offsetLeft-60); }
 function semasa(){ return senarai().find(function(x){ return kunci(x)===pilih; })||null; }
 function segar(f,el){ f=asli(f); simpan(); if($id('pane-jurnal').style.display==='none'){ window.renderFav(); return; } tetap(el||(f&&D.querySelector('#fl .fit[data-fk="'+kunci(f)+'"]')),lukis); if(f) D.querySelectorAll('#fl .fit').forEach(function(it){ if(it.dataset.fk===kunci(f)) isiKad(it,f); }); }
-function tanda(f,on){ f=asli(f); if(!f) return; f.pinned=!!on; if(on){ f.ikutPada=Date.now(); pilih=kunci(f); } }
+function tanda(f,on){ f=asli(f); if(!f) return; f.pinned=!!on; if(on){ f.ikutPada=Date.now(); pilih=kunci(f); if(OPEN_FOLD&&OPEN_FOLD!==String(f.today)) OPEN_FOLD=null; } }   // follow dari tab lain: jangan terlindung oleh folder lama yang terbuka
 function tukar(f,el){ f=asli(f); if(!f) return false; tanda(f,!f.pinned); try{ navigator.vibrate&&navigator.vibrate(12); }catch(_){} segar(f,el); if(f.pinned) nota(f); return f.pinned; }
 function nota(f){ if(senarai().indexOf(f)>=0) kgNote('Follow <b>'+nice(f.match)+'</b>, duduk paling atas dalam Jurnal',[['Tengok',pergi]]); else kgNote('Follow <b>'+nice(f.match)+'</b>, duduk dalam folder '+nice(f.today)); }
 function pergi(){ if(window.VS) VS.back(); var b=D.querySelector('.bnavBtn[data-pane=pane-jurnal]'); if(b&&!b.classList.contains('on')) b.click(); setTimeout(function(){ scrollTo({top:0,behavior:anim()?'smooth':'auto'}); },60); }
@@ -86,9 +86,9 @@ $id('fc').addEventListener('click',function(e){ var b=e.target.closest('[data-f]
     case 'pilih': pilih=b.dataset.k; lukis(); break; case 'henti': tukar(f); kgNote('Dah berhenti follow '+nice(f.match),[['Batal',function(){ var t=f.ikutPada; tukar(f); var g=asli(f); if(g){ g.ikutPada=t; segar(g); } }]]); break;
     case 'besar': var L=senarai(); showBig(f,L,L.indexOf(f),b); break; case 'ambil': ambil(b); break; case 'market': banding(f.kini[0].id); break; case 'banding': banding(b.dataset.simpan.slice(1)); break;
     case 'naik': sasaran=f; if(!FAIL){ FAIL=D.createElement('input'); FAIL.type='file'; FAIL.accept='image/*'; FAIL.multiple=true; FAIL.id='flFail'; FAIL.hidden=true; D.body.appendChild(FAIL); FAIL.addEventListener('change',function(){ var a=[].slice.call(FAIL.files); FAIL.value=''; naik(a); }); } FAIL.click(); break; } });
-window.FOLLOW={lukis:lukis,soal:soal,kad:kad,tanda:tanda,nota:nota,segar:segar,buang:buang,pergi:pergi,dariVS:function(f,t){ f=asli(f); return !!f&&(t?tukar(f):!!f.pinned); }};
-// app dibiar terbuka sampai hari bertukar: buang follow semalam dari atas
-function tukarHari(){ if(!D.hidden&&hariLukis&&hariMT5()!==hariLukis&&$id('pane-jurnal').style.display!=='none') lukis(); }
+window.FOLLOW={lukis:lukis,tarikh:function(el){ tetap(el,lukis); },soal:soal,kad:kad,tanda:tanda,nota:nota,segar:segar,buang:buang,pergi:pergi,dariVS:function(f,t){ f=asli(f); return !!f&&(t?tukar(f):!!f.pinned); }};
+// app dibiar terbuka sampai hari bertukar: tutup folder lama dan buang follow semalam dari atas
+function tukarHari(){ if(!D.hidden&&hariLukis&&hariMT5()!==hariLukis){ hariLukis=hariMT5(); OPEN_FOLD=null; window.renderFav(); } }
 setInterval(tukarHari,60000); D.addEventListener('visibilitychange',tukarHari);
 window.renderFav();
 })();

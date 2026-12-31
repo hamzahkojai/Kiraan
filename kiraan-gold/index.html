@@ -1419,7 +1419,7 @@ function renderFav(){
       });
       body.appendChild(nl);
     }
-    hd.onclick=()=>{ OPEN_FOLD = (OPEN_FOLD===day) ? null : day; kgLaci(l,fd,OPEN_FOLD===day); };
+    hd.onclick=()=>{ OPEN_FOLD = (OPEN_FOLD===day) ? null : day; FOLLOW.tarikh(hd); kgLaci(l,fd,OPEN_FOLD===day); };
     fd.appendChild(hd); fd.appendChild(body); l.appendChild(fd);
   });
 }
