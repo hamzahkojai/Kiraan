@@ -52,7 +52,7 @@ function percik(el){ try{ navigator.vibrate&&navigator.vibrate(12); }catch(_){} 
 // ---------- panel ----------
 function build(){ S=D.createElement('div'); S.id='fvS'; S.setAttribute('role','dialog'); S.setAttribute('aria-label','Favorit');
   S.innerHTML='<div class="bg"></div><div class="sh"><div class="hn"></div><div class="hd"><div class="th"><img alt=""></div><div class="tx"><b></b><span></span></div></div>'+
-    '<textarea rows="1" placeholder="Apa kau perasan? (tak wajib)"></textarea><div class="cp"></div><button type="button" class="fw" role="switch" aria-checked="false"><i class="ki ki-pin"></i><span><b>Follow yang ni</b><small>Letak depan sekali antara favorit hari tu</small></span><i class="sw"></i></button><div class="bt"><button type="button" class="no">Buang</button><button type="button" class="ok">Siap</button></div></div>';
+    '<textarea rows="1" placeholder="Apa kau perasan? (tak wajib)"></textarea><div class="cp"></div><button type="button" class="fw" role="switch" aria-checked="false"><i class="ki ki-pin"></i><span><b>Follow yang ni</b><small>Letak paling atas dalam Jurnal hari ni</small></span><i class="sw"></i></button><div class="bt"><button type="button" class="no">Buang</button><button type="button" class="ok">Siap</button></div></div>';
   D.body.appendChild(S); var sh=S.querySelector('.sh'), ta=S.querySelector('textarea');
   S.querySelector('.bg').addEventListener('click',function(){ tutup(); }); S.querySelector('.ok').addEventListener('click',function(){ tutup(); }); S.querySelector('.no').addEventListener('click',buang);
   S.querySelector('.fw').addEventListener('click',function(){ if(!cur) return; cur.fw=!cur.fw; suis(); try{ navigator.vibrate&&navigator.vibrate(9); }catch(_){} });
