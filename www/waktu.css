@@ -6,7 +6,7 @@
 #wkt .wkTutup{margin:0 0 10px;font-size:.88em;line-height:1.5;color:var(--txt)}
 #wkt .wkTutup b{color:var(--red)}
 #wkt table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-#wkt th{font-size:.72em;font-weight:600;color:var(--mut);text-align:right;padding:0 0 5px}
+#wkt th{white-space:nowrap;font-size:.72em;font-weight:600;color:var(--mut);text-align:right;padding:0 0 5px}
 #wkt th:last-child{padding-left:14px}
 #wkt th:first-child,#wkt td:first-child{text-align:left}
 #wkt td{padding:9px 0;border-top:1px solid var(--ln);text-align:right;font-size:.88em;color:var(--txt);white-space:nowrap}
