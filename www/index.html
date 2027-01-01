@@ -2845,11 +2845,12 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 var GEST=ls('kg_gest')==='1', MN=0.5, MX=8, S=new WeakMap(), cur=null, g=null, moved=false, md=null;
 var css=document.createElement('style');
 css.textContent='.mc .mi,.fit .cap{position:relative;z-index:2}'+
-  'body.kgGest .mc img,body.kgGest .fit img{touch-action:none;cursor:grab;transform-origin:0 0;user-select:none;-webkit-user-drag:none}'+
-  'body.kgGest .mc,body.kgGest .fit{outline:1px solid rgba(38,194,129,.6);outline-offset:-1px}'+
+  'body.kgGest .mc img{touch-action:none;cursor:grab;transform-origin:0 0;user-select:none;-webkit-user-drag:none}'+
+  'body.kgGest .mc{outline:1px solid rgba(38,194,129,.6);outline-offset:-1px}'+
+  '#pane-jurnal #kgGestBtn{display:none}'+   // gambar dalam Jurnal tak boleh diseret: tekan terus buka banding
   'body.kgGest .mg.lg .mc img{height:230px!important}';
 document.head.appendChild(css);
-function tile(img){return img&&img.closest?img.closest('.mc,.fit'):null}
+function tile(img){return img&&img.closest?img.closest('.mc'):null}
 function isImg(t){return !!(t&&t.tagName==='IMG'&&tile(t))}
 function st(img){var s=S.get(img);if(!s){s={x:0,y:0,sx:1,sy:1,t:0};S.set(img,s)}return s}
 function apply(img){var s=st(img);img.style.transformOrigin='0 0';img.style.transform=(s.x||s.y||s.sx!==1||s.sy!==1)?'translate('+s.x+'px,'+s.y+'px) scale('+s.sx+','+s.sy+')':''}
@@ -2884,12 +2885,12 @@ function wheel(e){if(!GEST||!isImg(e.target)) return;e.preventDefault();var p=re
 function md_(e){if(!GEST||!isImg(e.target)||e.button) return;e.preventDefault();cur=e.target;var s=st(cur);md={x:e.clientX,y:e.clientY,ox:s.x,oy:s.y}}
 window.addEventListener('mousemove',function(e){if(!md||!cur)return;var s=st(cur);s.x=md.ox+(e.clientX-md.x);s.y=md.oy+(e.clientY-md.y);apply(cur)});
 window.addEventListener('mouseup',function(){md=null;if(!g)cur=null});
-['mgr','fl','pinl'].forEach(function(id){var c=G(id);if(!c) return;
+['mgr'].forEach(function(id){var c=G(id);if(!c) return;
   c.addEventListener('touchstart',ts,{passive:false});c.addEventListener('touchmove',tm,{passive:false});c.addEventListener('touchend',te,{passive:false});c.addEventListener('touchcancel',te,{passive:false});
   c.addEventListener('click',swallowClick,true);c.addEventListener('wheel',wheel,{passive:false});c.addEventListener('mousedown',md_);c.addEventListener('dblclick',function(e){if(GEST&&isImg(e.target))reset(e.target)})});
 var btn=null;
 function paint(){document.body.classList.toggle('kgGest',GEST);if(btn){btn.style.background=GEST?'rgba(38,194,129,.28)':'';btn.title=GEST?'Mod gerak gambar: HIDUP':'Mod gerak gambar: MATI'}}
-function setG(v){GEST=!!v;ls('kg_gest',GEST?'1':'0');if(!GEST)document.querySelectorAll('.mc img,.fit img').forEach(reset);paint()}
+function setG(v){GEST=!!v;ls('kg_gest',GEST?'1':'0');if(!GEST)document.querySelectorAll('.mc img').forEach(reset);paint()}
 var anchor=G('kgPinSet');
 if(anchor&&anchor.parentNode){btn=document.createElement('button');btn.type='button';btn.id='kgGestBtn';btn.className='kgb';btn.style.padding='5px 8px';btn.textContent='🖼';
   anchor.parentNode.insertBefore(btn,anchor);btn.onclick=function(){setG(!GEST)}}
