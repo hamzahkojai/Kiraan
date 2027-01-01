@@ -9,6 +9,17 @@
 .rujc{flex:1;position:relative;min-height:0}
 .rujc>div,.rujc>canvas{position:absolute;inset:0;width:100%;height:100%}
 .rujc>canvas{pointer-events:none;z-index:2}
+.ruj.gmb{height:var(--rujI,29%)}
+body:has(#ruj.gmb:not([hidden])) #aline{display:none}   /* beri ruang pada chart; butiran penuh masih ada bila tekan kad akaun */
+.rujh .m{width:auto;padding:0 10px;font-size:12px;font-weight:700}
+.rujh [hidden]{display:none}
+.rujc>#rujI{display:none;overflow:hidden;background:#000;touch-action:none}
+.gmb .rujc>#rujI{display:block}
+.gmb .rujc>#rujC,.gmb .rujc>#rujG{visibility:hidden}
+#rujI img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;pointer-events:none;-webkit-user-drag:none}
+#rujS{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;text-align:center;font-size:12.5px;color:var(--mute)}
+#rujS[hidden]{display:none}
+#rujS button{min-height:38px;padding:0 16px}
 .rujt{flex:none;height:16px;margin:0 8px;display:grid;place-items:center;cursor:ns-resize;touch-action:none}
 .rujt[hidden]{display:none}
 .rujt::before{content:"";width:44px;height:4px;border-radius:9px;background:rgba(235,235,245,.3)}

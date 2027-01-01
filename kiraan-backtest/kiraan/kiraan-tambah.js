@@ -11,11 +11,18 @@ function isi(b,d){ b.hidden=!d; if(d) b.innerHTML=PL+'<span>Replay '+nice(d)+'</
 var sh=window.syncBeza;
 function simpanBeza(){ try{ if(Object.keys(SB).length) localStorage.setItem('beza_salinan',JSON.stringify(SB)); }catch(e){} }
 var mo=$id('ss1'); if(mo) new MutationObserver(simpanBeza).observe(mo,{childList:true,subtree:true});
+// gambar rujukan untuk panel atas Replay. IT = item galeri yang tengah dibuka (dia tahu cara ambil gambar dia sendiri)
+var IT={};
+function bawa(L,key){ IT={}; var o=[]; L.forEach(function(t){ if(!IT[t.kunci]){ IT[t.kunci]=t; o.push({k:t.kunci,id:t.id||null,b:t.info||''}); } }); var i=o.findIndex(function(x){ return x.k===key; }); return o.slice(Math.max(0,i-60),i+61); }
 window.KBX={
+  idGmb:function(k){ return DRV[k]||null; },
+  gmb:function(k,id,ulang){ var t=IT[k], d=t&&t.dom; id=t&&t.id||id||DRV[k];
+    if(ulang){ if(t) t.src=null; if(id) GBR.lupa(id); } else if(t){ var s=t.src||(d&&d.complete&&d.naturalWidth>1?d.currentSrc||d.src:null); if(s) return Promise.resolve(s); }
+    return Promise.resolve(t?t.ambil():id?GBR.penuh(id,{segera:1}):null).catch(function(){ return null; }); },
   beza:function(){ if(Object.keys(SB).length) return SB; try{ return JSON.parse(localStorage.getItem('beza_salinan')||'{}'); }catch(e){ return {}; } },
   arah:function(d){ return H[d]?H[d].d:null; },
   back:function(){ window.__kgBack&&window.__kgBack(); },
-  fav:function(f){ KBT.replay({d:f.today,match:f.match}); }
+  fav:function(f){ KBT.replay({d:f.today,match:f.match,gmb:bawa([VS.itemFav(f)],f.match)}); }
 };
 
 // Utama: lepas pilih tarikh, dan di atas senarai hari yang sama beza
@@ -30,7 +37,8 @@ var h=$id('hariM1'); if(h){ var b3=butang('kbtGo3',h.previousElementSibling,func
 
 // skrin penuh (tekan gambar): replay hari tu dengan gambar ni sebagai rujukan
 function pasangVS(){ var t=D.querySelector('#vs .vt'); if(!t||t.querySelector('.kbtT')) return !!t; var b=D.createElement('button'); b.type='button'; b.className='kbtT'; b.innerHTML=PL+'Replay';
-  b.addEventListener('click',function(e){ e.stopPropagation(); var s=VS.state(); if(!s) return; var o={d:s.hari,match:s.key}; if(s.hari===CURDATE) o.bz=CURBZ; VS.back(); KBT.replay(o); });
+  b.addEventListener('click',function(e){ e.stopPropagation(); var s=VS.state(); if(!s) return; var o=s.hari?{d:s.hari,match:s.key,gmb:bawa(s.L,s.key)}:{d:s.key};   // tab M15: gambar tu hari yang sama, jadi tak dibawa (nanti nampak jawapan)
+    if(s.hari===CURDATE) o.bz=CURBZ; VS.back(); KBT.replay(o); });
   t.insertBefore(b,t.lastElementChild); return true; }
 if(!pasangVS()){ var m=new MutationObserver(function(){ if(pasangVS()) m.disconnect(); }); m.observe(D.body,{childList:true}); }
 
