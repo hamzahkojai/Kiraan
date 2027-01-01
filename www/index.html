@@ -533,16 +533,20 @@ html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:v
 <div id="pane-alert" class="tabPane" style="display:none">
 <div class="card">
   <div style="font-weight:700;font-size:.9em;color:var(--gold);margin-bottom:8px">🔎 Cari Chart M15</div>
-  <div style="font-size:.72em;color:var(--mut);margin-bottom:10px;line-height:1.4">Pilih tarikh, terus keluar chart M15 hari tu. Scroll ke bawah untuk chart M15 hari lain yang beza hampir sama.</div>
+  <div style="font-size:.72em;color:var(--mut);margin-bottom:10px;line-height:1.4">Pilih tarikh, keluar chart hari tu. Scroll ke bawah untuk hari-hari sebelumnya.</div>
   <button type="button" id="dtTriggerM1" style="width:100%;text-align:left;background:var(--bg);border:1px solid var(--ln);border-radius:9px;padding:11px 12px;color:var(--mut);font-size:.88em;display:flex;justify-content:space-between;align-items:center">
     <span id="dtTriggerLabelM1">— pilih tarikh —</span><span style="color:var(--gold)">▾</span>
   </button>
   <div id="dtCalM1" style="display:none;margin-top:6px;border:1px solid var(--ln);border-radius:9px;background:var(--c1);overflow:hidden"></div>
 </div>
 <div class="card" id="rcM1" style="display:none">
-  <div id="hariM1"></div>
-  <div id="infM1"></div>
-  <div id="mgrM1" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+    <button type="button" class="btn2" id="hariSblm" aria-label="Hari sebelum">‹ Sebelum</button>
+    <b id="hariTajuk" style="text-align:center;font-size:.9em"></b>
+    <button type="button" class="btn2" id="hariSlps" aria-label="Hari selepas">Selepas ›</button>
+  </div>
+  <div id="hariM1" class="mg lg" style="grid-template-columns:1fr;margin:0"></div>
+  <div id="hariLagi" style="height:1px"></div>
 </div>
 </div><!-- /pane-alert -->
 
@@ -810,7 +814,7 @@ document.querySelectorAll('.bnavBtn').forEach(btn=>{
     var t0=performance.now(), d=650;
     (function f(t){ var p=Math.min(1,(t-t0)/d), e=1-Math.pow(1-p,3); el.textContent=Math.round(v*e); if(p<1) requestAnimationFrame(f); else el.textContent=v; })(t0);
   }
-  ['inf','infM1'].forEach(function(id){ var el=D.getElementById(id); if(!el) return;
+  ['inf'].forEach(function(id){ var el=D.getElementById(id); if(!el) return;
     new MutationObserver(function(){ el.querySelectorAll('.num').forEach(countUp); }).observe(el,{childList:true}); });
   // ---------- butang/gesture BACK: tutup panel dulu, balik Utama, baru keluar ----------
   (function(){
@@ -1100,7 +1104,7 @@ async function loadDrive(){
     }while(token);
     const ds=Object.keys(DRV).sort();
     $('dvs').innerHTML=`<span class="st ok">✅ ${n} gambar (${ds[0]||'-'} → ${ds[ds.length-1]||'-'})</span>`;
-    if(CURDATE_M1&&!M_M1.length) runM1Search(CURDATE_M1); // tarikh dah dipilih sebelum senarai gambar siap
+    if(HARI_MAHU) cariHari(HARI_MAHU); // tarikh dah dipilih sebelum senarai gambar siap
   }catch(e){
     $('dvs').innerHTML='<span class="st er">❌ '+e.message+'</span>';
   }
@@ -2043,12 +2047,15 @@ function mini(id,o){
   });
 }
 
-// ===== TAB M15 (dulu tab M1, sebab tu nama dalam kod masih ...M1) — pilih tarikh, papar chart M15 tarikh tu, lepas tu chart M15 ikut beza sama ===== //
-let CAL_MONTH_M1=null, CURDATE_M1='', OPENBK_M1=null, M_M1=[];
+// ===== TAB M15 (dulu tab M1, sebab tu id masih ...M1) — cari chart ikut tarikh sahaja. Tiada beza di sini; beza ada di Utama ===== //
+let CAL_MONTH_M1=null, CURDATE_M1='', HARI_MAHU='', HARI=[], HARI_N=0;   // HARI = semua tarikh ada gambar M15, baru dulu; HARI_N = tarikh seterusnya untuk dipapar
+const BLN=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'], NMH=['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'];
+function tarikhPendek(d){ const p=d.split('-'); return `${+p[2]} ${BLN[p[1]-1]}`; }
+function tarikhPenuh(d){ return `${NMH[new Date(d+'T00:00:00').getDay()]}, ${tarikhPendek(d)} ${d.slice(0,4)}`; }
 function renderCalendarM1(){
   const cal=$('dtCalM1');
-  const dates=Object.keys(SB).sort();
-  if(!dates.length){ cal.innerHTML='<div style="padding:14px;text-align:center;color:var(--mut);font-size:.82em">Sync beza dulu (tab Utama)</div>'; return; }
+  const dates=Object.keys(DRV).sort();
+  if(!dates.length){ cal.innerHTML='<div style="padding:14px;text-align:center;color:var(--mut);font-size:.82em">Gambar M15 belum dimuat lagi. Cuba sekejap lagi.</div>'; return; }
   if(!CAL_MONTH_M1){
     const base=new Date((CURDATE_M1||dates[dates.length-1])+'T00:00:00');
     CAL_MONTH_M1=new Date(base.getFullYear(),base.getMonth(),1);
@@ -2064,16 +2071,11 @@ function renderCalendarM1(){
   for(let i=0;i<firstDow;i++) html+='<div></div>';
   for(let day=1;day<=daysInMonth;day++){
     const iso=`${y}-${String(m+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
-    const has=SB[iso]!==undefined;
-    const sel=CURDATE_M1===iso;
+    const has=!!DRV[iso], sel=CURDATE_M1===iso;
     const bg= sel ? 'background:var(--gold);color:#1a1206' : (has ? 'background:var(--c2);color:var(--txt)' : 'color:var(--ln)');
-    html+=`<div class="calDayM1" data-d="${has?iso:''}" style="aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;font-size:.72em;${has?'cursor:pointer':''};${bg}">
-      <span class="num" style="font-weight:${sel?'800':'600'}">${day}</span>
-      ${has?`<span class="num" style="font-size:.6em;margin-top:1px;color:${sel?'#1a1206':'var(--gold)'}">${SB[iso]}</span>`:''}
-    </div>`;
+    html+=`<div class="calDayM1" data-d="${has?iso:''}" style="aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:8px;font-size:.86em;${has?'cursor:pointer':''};${bg}"><span class="num" style="font-weight:${sel?'800':'600'}">${day}</span></div>`;
   }
-  html+='</div>';
-  cal.innerHTML=html;
+  cal.innerHTML=html+'</div>';
 }
 document.getElementById('dtTriggerM1').onclick=()=>{
   const cal=$('dtCalM1');
@@ -2081,99 +2083,40 @@ document.getElementById('dtTriggerM1').onclick=()=>{
   if(open) renderCalendarM1();
   cal.style.display = open ? 'block' : 'none';
 };
-function runM1Search(d){
-  CURDATE_M1=d;
-  const bz=SB[d];
-  const BK=[0.0,0.1,0.2,0.3,0.4,0.5,0.6,0.7,0.8,0.9];
-  const g={}; BK.forEach(b=>g[b]=[]);
-  for(const k in SB){
-    if(k>=d) continue;
-    if(!DRV[k]) continue; // skip tarikh yg takda gambar M15
-    const sel=Math.abs(SB[k]-bz), fb=Math.floor(sel*10+1e-9)/10;
-    if(g[fb]!==undefined) g[fb].push({date:k, beza:SB[k], sel:Math.round(sel*100)/100, dir: H[k]?H[k].d:null, bk:fb, img:DRV[k]});
-  }
-  M_M1=[];
-  BK.forEach(b=>{ g[b].sort((x,y)=>y.date.localeCompare(x.date)); g[b].forEach(m=>M_M1.push(m)); });
-  OPENBK_M1 = M_M1.length ? M_M1[0].bk.toFixed(1) : null; // folder beza paling dekat terus terbuka, boleh terus scroll
-  $('rcM1').style.display='block';
-  renderHariM1(d);
-  renderMatchesM1();
+function cariHari(d){
+  HARI_MAHU='';
+  HARI=Object.keys(DRV).sort().reverse();
+  const n=HARI.indexOf(d); if(n<0){ HARI_MAHU=d; return; }
+  CURDATE_M1=d; CAL_MONTH_M1=null; HARI_N=n;
+  $('dtTriggerLabelM1').textContent=tarikhPenuh(d); $('dtTriggerLabelM1').style.color='var(--txt)';
+  $('hariTajuk').textContent=`${tarikhPendek(d)} ${d.slice(0,4)}`;
+  $('hariSblm').disabled=n>=HARI.length-1; $('hariSlps').disabled=n<1;
+  $('rcM1').style.display='block'; $('hariM1').innerHTML='';
+  tambahHari();
 }
-// chart M15 tarikh yang dipilih; tekan = skrin penuh, selak hari sebelum/selepas
-function renderHariM1(d){
-  const b=$('hariM1');
-  if(!DRV[d]){ b.innerHTML=`<div class="h" style="margin:0 0 10px">${Object.keys(DRV).length?`Gambar M15 untuk ${d} belum ada dalam Drive.`:'Gambar M15 belum dimuat lagi.'}</div>`; return; }
-  const dir=H[d]?H[d].d:null;
-  b.innerHTML=`<div class="mg lg" style="margin:0 0 12px;grid-template-columns:1fr"><div class="mc"><img data-fid="${DRV[d]}" alt="Chart M15 ${d}" style="width:100%;height:auto!important;aspect-ratio:16/9;object-fit:contain;display:block;background:#05070d">
-    <div class="mi"><span class="tag tk">M15</span><span class="dd">${d}</span><span class="dd" style="color:var(--gold)">beza ${SB[d]}</span>${dir?`<span class="tag ${dir==='B'?'tb':'ts'}">${dir==='B'?'▲':'▼'}</span>`:''}</div></div></div>`;
-  const im=b.querySelector('img');
-  im.closest('.mc').onclick=()=>{
-    const all=Object.keys(DRV).sort().reverse(), n=all.indexOf(d), a=Math.max(0,n-30), days=all.slice(a,n+31);
-    const BL=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'];
-    VS.open({i:n-a,from:im,live:false,balik:i=>days[i]===d?im:null,L:days.map(k=>{
-      const p=k.split('-'), t=`${+p[2]} ${BL[p[1]-1]}`, bz=SB[k]!==undefined?'beza '+SB[k]:'M15', r=H[k]?H[k].d:null;
-      return {kunci:k,tajuk:`${t} ${p[0]}`,pendek:t,sub:bz+(r?` · <span class="${r==='B'?'up':'dn'}" style="display:inline">${r==='B'?'▲ Naik':'▼ Turun'}</span>`:''),id:DRV[k],dom:k===d?im:null,
-        ambil:()=>GBR.penuh(DRV[k],{segera:1}),info:bz,dir:r,nama:'M15_'+k,fail:()=>BUKU.blob({img:DRV[k],date:k})};
-    })});
-  };
-  loadDriveImg(im,DRV[d],1600);
-}
-function renderMatchesM1(){
-  const TB=M_M1.filter(m=>m.dir==='B').length, TS=M_M1.filter(m=>m.dir==='S').length;
-  $('infM1').innerHTML=`<b>${CURDATE_M1}</b> · beza <b style="color:var(--gold)">${SB[CURDATE_M1]}</b>
-    <div class="h">Jumlah ${M_M1.length} tarikh lain, beza hampir sama</div>
-    <div style="display:flex;gap:8px;margin-top:8px">
-      <div style="flex:1;background:linear-gradient(135deg,rgba(38,194,129,.14),rgba(38,194,129,.03));border:1px solid rgba(38,194,129,.3);border-radius:12px;padding:10px;text-align:center">
-        <div class="num" style="font-size:1.5em;font-weight:700;color:var(--grn)">${TB}</div>
-        <div style="font-size:.7em;color:var(--mut)">▲ NAIK selepas 15:15</div>
-      </div>
-      <div style="flex:1;background:linear-gradient(135deg,rgba(255,92,108,.14),rgba(255,92,108,.03));border:1px solid rgba(255,92,108,.3);border-radius:12px;padding:10px;text-align:center">
-        <div class="num" style="font-size:1.5em;font-weight:700;color:var(--red)">${TS}</div>
-        <div style="font-size:.7em;color:var(--mut)">▼ TURUN selepas 15:15</div>
-      </div>
-    </div>`;
-  const groups={};
-  M_M1.forEach(m=>{ const k=m.bk.toFixed(1); (groups[k]=groups[k]||[]).push(m); });
-  const bkKeys=Object.keys(groups).sort((a,b)=>parseFloat(a)-parseFloat(b));
-  const G=$('mgrM1'); G.innerHTML='';
-  bkKeys.forEach(k=>{
-    const items=groups[k];
-    const naik=items.filter(m=>m.dir==='B').length, turun=items.filter(m=>m.dir==='S').length;
-    const det=document.createElement('details'); det.className='bkgrp'; det.style.cssText='width:100%';
-    det.open=(OPENBK_M1===k);
-    const sum=document.createElement('summary');
-    sum.style.cssText='cursor:pointer;padding:10px 12px;background:var(--c2,#131a29);border-radius:9px;font-weight:800;font-size:.85em;color:var(--gold);list-style:none;display:flex;justify-content:space-between;align-items:center;user-select:none';
-    sum.innerHTML=`<span>🎯 BEZA ${k}</span><span style="color:var(--mut);font-weight:600;font-size:.9em">${items.length} tarikh · <span style="color:var(--grn)">${naik}▲</span> <span style="color:var(--red)">${turun}▼</span> <i class="bkA">▸</i></span>`;
-    sum.addEventListener('click',(e)=>{ e.preventDefault(); OPENBK_M1=(OPENBK_M1===k)?null:k; kgBuka(G,det,OPENBK_M1===k); });
-    det.appendChild(sum);
-    const grid=document.createElement('div'); grid.className='mg lg'; grid.style.marginTop='8px';
-    items.forEach(m=>{
-      const d=document.createElement('div'); d.className='mc';
-      const dtag = m.dir ? `<span class="tag ${m.dir==='B'?'tb':'ts'}">${m.dir==='B'?'▲':'▼'}</span>` : '<span class="tag pp" style="background:var(--c2);color:var(--mut)">?</span>';
-      d.innerHTML=`<span class="qfav qfavM1" data-mdate="${m.date}" title="Simpan sbg nota">☆</span>
-        <img data-fid="${m.img}" style="width:100%;height:170px;object-fit:contain;display:block;background:#05070d" loading="lazy">
-        <div class="mi"><span class="tag tk">BEZA ${m.bk.toFixed(1)}</span><span class="dd">${m.date}</span><span class="dd" style="color:var(--gold)">${m.beza} (Δ${m.sel})</span>${dtag}</div>`;
-      const imgEl=d.querySelector('img');
-      imgEl.onclick=()=>{ VS.grid(imgEl.closest('.mc')); };
-      grid.appendChild(d);
-    });
-    det.appendChild(grid);
-    G.appendChild(det);
+function tambahHari(){   // papar 6 hari setiap kali, tambah sendiri bila discroll hampir ke bawah
+  HARI.slice(HARI_N,HARI_N+6).forEach(k=>{
+    const c=document.createElement('div'); c.className='mc';
+    c.innerHTML=`<img data-fid="${DRV[k]}" data-d="${k}" alt="Chart M15 ${k}" style="width:100%;height:auto!important;aspect-ratio:16/9;object-fit:contain;display:block;background:#05070d"><div class="mi"><span class="tag tk">M15</span><span class="dd">${tarikhPenuh(k)}</span></div>`;
+    const im=c.querySelector('img'); c.onclick=()=>hariPenuh(k,im);
+    $('hariM1').appendChild(c); loadDriveImg(im,DRV[k],1600);
   });
-  G.querySelectorAll('img[data-fid]').forEach(img=>loadDriveImg(img,img.dataset.fid,1600));
+  HARI_N+=6;
 }
+const HARI_IO=new IntersectionObserver(E=>{ if(E.some(e=>e.isIntersecting)&&CURDATE_M1&&HARI_N<HARI.length){ tambahHari(); const o=$('hariLagi'); HARI_IO.unobserve(o); HARI_IO.observe(o); } },{rootMargin:'0px 0px 900px 0px'});
+HARI_IO.observe($('hariLagi'));
+function hariPenuh(d,im){   // skrin penuh, selak hari sebelum/selepas
+  const n=HARI.indexOf(d), a=Math.max(0,n-30), days=HARI.slice(a,n+31), cari=k=>document.querySelector(`#hariM1 img[data-d="${k}"]`);
+  VS.open({i:n-a,from:im,live:false,balik:i=>cari(days[i]),L:days.map(k=>({kunci:k,tajuk:`${tarikhPendek(k)} ${k.slice(0,4)}`,pendek:tarikhPendek(k),sub:'M15',id:DRV[k],dom:cari(k),
+    ambil:()=>GBR.penuh(DRV[k],{segera:1}),info:'M15',nama:'M15_'+k,fail:()=>BUKU.blob({img:DRV[k],date:k})}))});
+}
+$('hariSblm').onclick=()=>{ const n=HARI.indexOf(CURDATE_M1); if(HARI[n+1]) cariHari(HARI[n+1]); };
+$('hariSlps').onclick=()=>{ const n=HARI.indexOf(CURDATE_M1); if(n>0) cariHari(HARI[n-1]); };
 document.addEventListener('click',e=>{
   const nav=e.target.closest && e.target.closest('.calNavM1');
   if(nav){ CAL_MONTH_M1.setMonth(CAL_MONTH_M1.getMonth()+(+nav.dataset.dir)); renderCalendarM1(); return; }
   const day=e.target.closest && e.target.closest('.calDayM1');
-  if(day && day.dataset.d){
-    const d=day.dataset.d;
-    document.getElementById('dtTriggerLabelM1').textContent=`${d}  ·  beza ${SB[d]}`;
-    document.getElementById('dtTriggerLabelM1').style.color='var(--txt)';
-    document.getElementById('dtCalM1').style.display='none';
-    runM1Search(d);
-    return;
-  }
+  if(day && day.dataset.d){ $('dtCalM1').style.display='none'; cariHari(day.dataset.d); return; }
   const inside = e.target.closest('#dtTriggerM1') || e.target.closest('#dtCalM1');
   if(!inside) document.getElementById('dtCalM1').style.display='none';
 });
