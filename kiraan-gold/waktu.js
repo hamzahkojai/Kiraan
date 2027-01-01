@@ -36,7 +36,7 @@ function tarikh(d){ var x=new Date(d+'T00:00:00Z'); return HR[x.getUTCDay()]+', 
 function lagi(ms){ var m=Math.ceil(ms/MIN), h=Math.floor(m/60), dd=Math.floor(h/24); return dd?dd+' hari '+(h%24?h%24+' jam':''):h?h+' jam '+(m%60?m%60+' min':''):m+' min'; }
 // ---------- catatan robot ----------
 function masa(c){ if(!c||c.v==null) return ''; var v=c.v, m; if(Array.isArray(v)) return ('0'+v[0]).slice(-2)+':'+('0'+v[1]).slice(-2);
-  m=/^Date\(\d+,\d+,\d+,(\d+),(\d+)/.exec(v)||/(\d{1,2}):(\d{2})/.exec(c.f||v); return m?('0'+m[1]).slice(-2)+':'+m[2]:''; }
+  m=/^Date\(\d+,\d+,\d+,(\d+),(\d+)/.exec(v)||/(\d{1,2}):(\d{2})/.exec(c.f||v); return m?('0'+m[1]).slice(-2)+':'+('0'+m[2]).slice(-2):''; }
 function tkh(c){ if(!c||c.v==null) return ''; var m=/^Date\((\d+),(\d+),(\d+)/.exec(c.v); if(m) return iso(Date.UTC(+m[1],+m[2],+m[3])); m=/(\d{4})[-.\/](\d{2})[-.\/](\d{2})/.exec(c.v); return m?m[1]+'-'+m[2]+'-'+m[3]:''; }
 function baca(tx){                                                            // teks gviz -> {tarikh: catatan}; baris paling bawah menang
   var tb=JSON.parse(tx.slice(tx.indexOf('{'),tx.lastIndexOf('}')+1)).table, nm=tb.cols.map(function(c){ return String(c.label||'').trim(); }), k={}, out={};
@@ -67,7 +67,7 @@ function robot(kini,hari,j){
   return h;
 }
 function html(kini){
-  var hari=hariServer(kini), sb=tutup(hari), d=buka(hari), j=jadual(d), nm=['Market open','Robot ambil kiraan 1','Robot ambil kiraan 2'];
+  var hari=hariServer(kini), sb=tutup(hari), d=buka(hari), j=jadual(d), nm=['Market open','Robot ambil kiraan&nbsp;1','Robot ambil kiraan&nbsp;2'];
   var dp=j.t[0]>kini, h='<div class="wkH"><b>Waktu market XM</b><span>'+(sb?'':'Hari ni, ')+tarikh(d)+'</span></div>';
   if(sb) h+='<p class="wkTutup"><b>Market tengah tutup</b> ('+sb+'). Open semula '+tarikh(d)+', '+jamMY(j.t[0])+'.</p>';
   h+='<table><thead><tr><th></th><th>Malaysia</th><th>Server XM</th></tr></thead><tbody>'+j.sv.map(function(s,i){
