@@ -7,7 +7,7 @@
 'use strict';
 var D=document, $id=function(i){return D.getElementById(i);}, FAIL='KIRAAN_LIVE_M15.json', HR=['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'], BL=['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'];
 var SEJ='https://raw.githubusercontent.com/hamzahkojai/Backtest/data/GOLDmicro_M15_ohlc.csv.gz';
-var C=[], tahu=false, rosak=false, sejB=0, sejT=0, sejN='', sejP=false, data=null, lamaC=null, hari=[], chart=null, siri=null, el=null, jam=0, ambil=null, sejak=0, cariPada=0, lama='', dahJulat=false, vsOn=false, W92=92;
+var C=[], tahu=false, rosak=false, sejB=0, sejT=0, sejN='', sejP=false, sandarT=0, data=null, lamaC=null, hari=[], chart=null, siri=null, el=null, jam=0, ambil=null, sejak=0, cariPada=0, lama='', dahJulat=false, vsOn=false, W92=92;
 function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); v===null?localStorage.removeItem(k):localStorage.setItem(k,v); }catch(e){ return null; } }
 function nilai(i){ var e=$id(i); return e?e.value.trim():''; }
 // ---------- masa server ----------
@@ -27,10 +27,11 @@ async function json(u){ var r=await fetch(u,{cache:'no-store'}); if(!r.ok){ var 
 async function cari(){ var id=ls('kg_live_id'); if(id) return id; if(Date.now()-cariPada<120000) return null; cariPada=Date.now();
   var j=await json('https://www.googleapis.com/drive/v3/files?q='+encodeURIComponent("'"+nilai('fid')+"' in parents and name='"+FAIL+"' and trashed=false")+'&fields=files(id)&key='+nilai('akey')); id=j.files&&j.files[0]&&j.files[0].id; if(id) ls('kg_live_id',id); return id||null; }
 function sah(j){ return j&&Array.isArray(j.c)&&j.c.length>10&&j.c.every(function(c,i){ return c.length===5&&isFinite(c[4])&&(!i||c[0]>j.c[i-1][0]); }); }
-function muat(paksa){ if(paksa) cariPada=0; if(ambil) return ambil; if(!nilai('fid')||!nilai('akey')||(!paksa&&D.hidden)) return Promise.resolve(); var dulu=sedia();
+function muat(paksa){ if(paksa) cariPada=0; if(ambil) return ambil; if(!paksa&&D.hidden) return Promise.resolve(); if(!nilai('fid')||!nilai('akey')) return data?Promise.resolve():sandar().then(function(){ if(data){ tahu=true; beritahu(); } },function(){}); var dulu=sedia(), ulang=false;
   return ambil=(async function(){ try{ var id=await cari(); if(id){ var j=await json('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media&key='+nilai('akey')); if(sah(j)){ tetap(j); ls('kg_live_c',JSON.stringify(j)); await skrip(); lukis(); } } }
-    catch(e){ if(e.kod===404) ls('kg_live_id',null); }
-    finally{ ambil=null; tahu=true; if(chart) chart.applyOptions({}); } if(dulu!==sedia()||paksa) beritahu(); else info(); })(); }
+    catch(e){ console.warn('live',e); if(e.kod===404&&ls('kg_live_id')){ ls('kg_live_id',null); cariPada=0; ulang=!paksa; } }
+    finally{ if(!data&&!ulang) try{ await sandar(); }catch(e){ console.warn('sandar',e); }   // Drive tak dapat: guna candle GoldFeed, jangan jatuh ke TradingView
+      ambil=null; tahu=true; if(chart) chart.applyOptions({}); } if(ulang) return muat(true); if(dulu!==sedia()||paksa) beritahu(); else info(); })(); }
 function beritahu(){ window.kgPinSemula&&kgPinSemula(); info(); if(chart) chart.applyOptions({}); }
 function info(){ var i=$id('kgPinInfo'); if(!i||!aktif()) return; var d=new Date(data.t*1000), t=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); i.textContent=basi()?'MT5 berhenti '+d.getDate()+' '+BL[d.getMonth()]+' '+t:'MT5 '+t; }
 function aktif(){ return sedia()&&el&&el.style.display!=='none'; }
@@ -88,9 +89,11 @@ function bina(){ el=$id('kgPinKg'); el.innerHTML=''; chart=LightweightCharts.cre
 function urai(t){ var o=[], i=t.indexOf('\n')+1, j, p, a; while(i>0&&i<t.length){ j=t.indexOf('\n',i); if(j<0) j=t.length; p=t.slice(i,j).split(','); i=j+1; if(p.length<5) continue; a=p[0];
     a=Date.UTC(+a.slice(0,4),a.slice(5,7)-1,+a.slice(8,10),+a.slice(11,13),+a.slice(14,16))/1000; if(a>0&&+p[4]>0&&(!o.length||a>o[o.length-1][0])) o.push([a,+p[1],+p[2],+p[3],+p[4]]); } return o; }
 async function buka1(r){ return urai(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).text()); }
+async function ambilSej(ada){ var k=null, a=null, g; try{ k=await caches.open('kg-sejarah-m15'); g=await k.match(SEJ); if(g) a=await buka1(g); }catch(e){ a=null; }
+  if(!a||!a.length||a[a.length-1][0]<ada){ try{ var r=await fetch(SEJ,{cache:'no-cache'}); if(!r.ok) throw new Error('HTTP '+r.status); var s=r.clone(), b=await buka1(r); if(b.length>100){ a=b; k&&await k.put(SEJ,s).catch(function(){}); } }catch(e){ console.warn('sejarah',e); } } return a; }
+async function sandar(){ if(!window.DecompressionStream||Date.now()-sandarT<120000) return; sandarT=Date.now(); var a=await ambilSej(server()-86400); if(data||!a||a.length<600) return; var z=a[a.length-1][0]; C=a; tetap({v:1,t:z+900-Math.round((server()-Date.now()/1000)/900)*900,c:a.slice(-500)}); sejB=1; sejP=true; await skrip(); lukis(); }
 function sejarah(){ if(sejB||!data||!window.DecompressionStream||Date.now()-sejT<60000) return; sejB=1; sejT=Date.now(); sejN='Memuat candle lama…'; chart.applyOptions({});
-  (async function(){ var k=null, a=null, g; try{ k=await caches.open('kg-sejarah-m15'); g=await k.match(SEJ); if(g) a=await buka1(g); }catch(e){ a=null; }
-    if(!a||!a.length||a[a.length-1][0]<data.c[0][0]-4*86400){ try{ var r=await fetch(SEJ,{cache:'no-cache'}); if(!r.ok) throw new Error('HTTP '+r.status); var s=r.clone(), b=await buka1(r); if(b.length>100){ a=b; k&&await k.put(SEJ,s).catch(function(){}); } }catch(e){ console.warn('sejarah',e); } }
+  (async function(){ var a=await ambilSej(data.c[0][0]-4*86400);
     sejN=''; if(!a||!a.length){ sejB=0; tuju=''; sejN='Candle lama tak dapat dimuat. Semak internet'; setTimeout(function(){ sejN=''; chart.applyOptions({}); },4000); chart.applyOptions({}); return; }
     var p=C[0][0], n=a.length; while(n&&a[n-1][0]>=p) n--; C=a.slice(0,n).concat(C); sejP=true; lukis(); if(tuju) pergi(tuju); })().catch(function(e){ console.warn(e); sejN=''; sejB=0; }); }
 // gambar chart sekarang, saiz tetap 16:9 macam gambar MT5, hari yang sama dengan yang tengah nampak
