@@ -2657,7 +2657,7 @@ var DEF='http://localhost:8766',UPC='#3aa0ff',DNC='#ff5c6c',HS=[170,260,380],DAT
 function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
 function base(){return (ls('kg_termux')||DEF).replace(/\/+$/,'')}
 var SRC=ls('kg_pinsrc'); if(['kg','tv','tx','img'].indexOf(SRC)<0) SRC='kg';
-if(SRC==='tv'&&!ls('kg_kgv1')) SRC='kg'; ls('kg_kgv1','1');   // MT5 sendiri jadi pilihan utama sekali; ⚙ boleh balik ke TradingView
+if(SRC==='tv'&&!ls('kg_kgv2')){ SRC='kg'; ls('kg_pinsrc','kg'); } ls('kg_kgv2','1');   // MT5 sendiri jadi pilihan utama sekali; ⚙ boleh balik ke TradingView
 function eff(){return SRC==='kg'&&!(window.KGC&&KGC.sedia())?'tv':SRC}   // MT5 tak hantar -> TradingView
 var SYM=ls('kg_pinsym')||'OANDA:XAUUSD', RNG=ls('kg_pinrng')||'2D', hi=+(ls('kg_pinh')||1); if(!(hi>=0&&hi<3)) hi=1;
 var open=ls('kg_pinopen')!=='0', touch=ls('kg_pintouch')!=='0', FS=false, COL=ls('kg_pincol')||'def';
