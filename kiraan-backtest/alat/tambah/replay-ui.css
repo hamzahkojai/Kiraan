@@ -1,0 +1,115 @@
+/* Rupa baru skrin Replay. Warna ikut gambar rujukan Hamzah: indigo, lavender, putih, jingga ke pink. Permukaan matte, tiada kilat kaca. */
+body.glass{--bg:#080a18;--ink:#f3f2ff;--mute:#a5a6cc;--gold:#ffb45a;--up:#2fd6a0;--dn:#ff5c80;--api:linear-gradient(160deg,#ffae55,#ff6f78 55%,#f9509b);--ungu:linear-gradient(180deg,#8d84ff,#5f50e6);--kad:#1b1d3a;
+  --g-fill:#1d2040;--g-edge:rgba(190,184,255,.13);--g-shade:inset 0 1px 0 rgba(216,212,255,.13),0 2px 6px rgba(3,3,16,.35);
+  background:linear-gradient(180deg,#10122a 0%,#080a18 42%,#080a18 70%,#10122a 100%)}
+/* ikon 3D */
+.i3{display:block;flex:none;width:26px;height:26px;background:url(ikon-replay.webp) 0 0/900% 100% no-repeat}
+.i-order{background-position-x:12.5%}.i-posisi{background-position-x:25%}.i-stats{background-position-x:37.5%}.i-log{background-position-x:50%}.i-lagi{background-position-x:62.5%}.i-potong{background-position-x:75%}.i-garis{background-position-x:87.5%}.i-tarikh{background-position-x:100%}
+/* ikon garisan putih yang licin (main, undur, tutup) */
+#playBtn,#backBtn,#nextBtn,#rujP,#rujN,#rujX,#selX,.sheet .sh .x{font-size:0!important}
+#playBtn::after,#backBtn::after,#nextBtn::after,#rujP::after,#rujN::after,#rujX::after,#selX::after,.sheet .sh .x::after,.ring .cv{content:"";display:block;width:20px;height:20px;margin:auto;background:currentColor;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat;position:static;inset:auto;border-radius:0;box-shadow:none}
+#playBtn{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 5.5v13L18.5 12z' stroke='%23000' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E")}
+#playBtn.playing{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5' y='4' width='5' height='16' rx='2'/%3E%3Crect x='14' y='4' width='5' height='16' rx='2'/%3E%3C/svg%3E")}
+#backBtn,#rujP{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 5.5 8 12l6.5 6.5'/%3E%3C/svg%3E")}
+#nextBtn,#rujN{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9.5 5.5 16 12l-6.5 6.5'/%3E%3C/svg%3E")}
+#rujX,#selX,.sheet .sh .x{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6.5 6.5 11 11M17.5 6.5l-11 11'/%3E%3C/svg%3E")}
+.ring .cv{--m:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9.5 6 6 6-6'/%3E%3C/svg%3E")}
+
+/* ---------- bar atas ---------- */
+.top{position:relative;z-index:8;padding:calc(env(safe-area-inset-top) + 4px) 8px 4px}
+.ring{display:flex;align-items:center;gap:6px}
+body #ringT{flex:1;display:flex;align-items:center;gap:10px;min-height:44px;padding:0 10px 0 12px;text-align:left;border-radius:16px;background:var(--panel2)}
+body.glass #ringT{background:var(--kad)}
+body #ringT:active{transform:none}
+.ring .fl{flex:none;display:grid;line-height:1.1}
+.ring small{font-size:10.5px;font-weight:600;color:var(--mute)}
+.ring .fl b{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.ring .in{flex:1;display:grid;justify-items:end;font-size:11.5px;font-weight:500;line-height:1.35;color:var(--mute);overflow:hidden}
+.ring .in span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ring .in span:first-child{color:var(--ink);opacity:.86}
+.ring .cv{flex:none;width:18px;height:18px;color:var(--mute);transition:transform .22s}
+.top.on .cv{transform:rotate(180deg)}
+body .ring .ik{flex:none;width:44px;min-height:44px;padding:0;display:grid;place-items:center;border-radius:16px}
+.top.ada .ring .ik{display:none}
+body .ring .quick{margin:0;padding:0;background:none!important;border:0!important;box-shadow:none!important;animation:none}
+.ring .quick::before{display:none}
+.ring #quickTxt{display:none}
+body .ring .quick button{min-height:44px;padding:0 14px;border-radius:16px;font-size:14px}
+body.glass .ring .quick button{background:linear-gradient(180deg,#f4587a,#d92b58);border-color:transparent;color:#fff;box-shadow:var(--g-shade)}
+.penuh{position:absolute;left:8px;right:8px;top:calc(100% + 2px);padding:12px;border-radius:20px;background:#15172f;border:1px solid var(--g-edge,var(--line));box-shadow:0 18px 44px rgba(2,2,12,.7);opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .18s,transform .22s cubic-bezier(.32,.72,0,1),visibility 0s .2s}
+.top.on .penuh{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+body .penuh .px{font-size:24px}
+.penuh .row1{align-items:center}
+body .penuh .acctw{display:block;margin-top:10px}
+.penuh .acct{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.penuh .acct div{grid-column:span 2}.penuh .acct div:nth-child(n+4){grid-column:span 3}
+body.glass .penuh .acct div{border-radius:14px;border-color:transparent;box-shadow:none}
+.penuh .aline{justify-content:space-between;margin-top:8px}
+.penuh .datebtn,.penuh .bezachip{min-height:38px;padding:0 12px}
+.penuh .datebtn .i3{width:20px;height:20px}
+@media(min-width:760px){.penuh{right:auto;width:440px}}
+@media(prefers-reduced-motion:reduce){.penuh,.ring .cv{transition:none}}
+
+/* ---------- atas chart ---------- */
+body .chipr button{width:38px;min-height:38px;padding:0;display:grid;place-items:center;border-radius:13px}
+body.glass .chipr button{background:rgba(29,32,64,.9)!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.chipr .i3{width:25px;height:25px}
+.drawbtn:not(.on){font-size:0}
+.drawbtn:not(.on)::before{content:"";width:25px;height:25px;background:url(ikon-replay.webp) 87.5% 0/900% 100% no-repeat}
+body .chipr .drawbtn.on{width:auto;padding:0 12px}
+body.glass .selbtn.on,body.glass .drawbtn.on{background:var(--ungu)!important}
+.newstag{max-width:calc(100% - 166px)}
+
+/* ---------- kawalan replay ---------- */
+.ctrl{display:flex;gap:4px;padding:6px 8px 0}
+body .ctrl button{flex:1 1 auto;min-height:40px;padding:0 5px;font-size:13px;border-radius:13px;overflow:visible}
+body .ctrl #playBtn{flex:1.5 1 42px}
+body .ctrl #backBtn,body .ctrl #nextBtn{flex:1.2 1 32px}
+body.glass #playBtn,body.glass #playBtn.playing{background:var(--api);color:#fff;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,236,200,.55),0 3px 10px rgba(249,80,155,.28)}
+body.glass #playBtn.playing{background:var(--ungu);box-shadow:inset 0 1px 0 rgba(230,226,255,.5),0 3px 10px rgba(95,80,230,.35)}
+body.glass #spdBtn{color:#c3bdff}
+
+/* ---------- tiket ---------- */
+.trade{position:relative;grid-template-columns:1fr 1.36fr 1fr;padding:6px 8px 7px}
+body .trade .sell,body .trade .buy{min-height:48px;padding:0;font-size:12px;letter-spacing:.06em;border-radius:16px;line-height:1.2}
+body .trade .sell small,body .trade .buy small{font-size:16px;font-weight:700;letter-spacing:-.01em;opacity:1}
+body.glass .trade .sell{background:linear-gradient(180deg,#f4587a,#d92b58);border-color:transparent;border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,214,224,.5),0 3px 10px rgba(217,43,88,.25)}
+body.glass .trade .buy{background:linear-gradient(180deg,#5b86ff,#3f4fe8);border-color:transparent;border-radius:16px;box-shadow:inset 0 1px 0 rgba(214,224,255,.5),0 3px 10px rgba(63,79,232,.28)}
+body.glass .trade .buy::before,body.glass .trade .sell::before,body.glass #playBtn::before,body.glass .gold::before,body.glass .chips button.on::before,body.glass .presets button.on::before{display:none}
+body .step{border-radius:16px}
+body .step>button{min-height:46px;width:30px;flex:none}
+.step div{flex:1;width:auto;display:block}
+body .step #tiketT{width:100%;height:100%;min-height:46px;padding:0;display:grid;place-content:center;line-height:1.2;font-size:16px;border-radius:0}
+.step #tiketT b{font-weight:700}
+.step #tiketT small{font-size:10.5px;font-weight:500;color:var(--mute)}
+body.glass .trade.buka .step{border-color:#8d84ff}
+body #tiket{position:absolute;left:8px;right:8px;bottom:100%;z-index:6;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:10px;border-radius:20px;background:#15172f;border:1px solid var(--g-edge,var(--line));box-shadow:0 -12px 40px rgba(2,2,12,.7)}
+#tiket .fld{display:block;padding:6px 10px 2px;border-radius:14px}
+#tiket .fld input{text-align:left;padding:0;min-height:32px;font-size:18px;font-weight:600}
+#tiket .pv{grid-column:1/-1;text-align:center;font-size:12.5px}
+#tiket .pv br{display:none}#tiket .pv span{margin:0 4px}
+
+/* ---------- tab bawah ---------- */
+body.apple .tabs{margin:0 8px calc(env(safe-area-inset-bottom) + 6px);border-radius:20px}
+body.glass .tabs{background:var(--kad);border-color:var(--g-edge);box-shadow:var(--g-shade);-webkit-backdrop-filter:none;backdrop-filter:none}
+body .tabs button{min-height:50px;font-size:10.5px;gap:0;padding:3px 0;border-radius:18px}
+.tabs .i3{width:28px;height:28px;transition:transform .2s cubic-bezier(.3,1.4,.5,1)}
+.tabs button.on .i3{transform:translateY(-1px) scale(1.08)}
+body.glass .tabs button.on{background:rgba(141,132,255,.2)!important;border-color:transparent!important;color:#fff;box-shadow:none!important}
+body.glass .badge{background:var(--api);box-shadow:none}
+#dataBadge .badge{position:static}
+
+/* ---------- panel rujukan ---------- */
+body.glass .ruj{background:#101227;border-color:var(--g-edge);border-radius:16px}
+.rujh button::after{width:17px!important;height:17px!important}
+
+/* ---------- lembaran ---------- */
+body.glass .sheet{background:#15172f;border-top-color:var(--g-edge);box-shadow:0 -18px 50px rgba(2,2,12,.7)}
+body.glass .sheet .sh{background:#15172f}
+body.glass .gold{background:var(--api);color:#fff;border-color:transparent;box-shadow:inset 0 1px 0 rgba(255,236,200,.5)}
+body.glass .chips button.on,body.glass .presets button.on,body.glass .cal button.on,body.glass .tagrow button.on,body.glass .selbar .go:not(.warn){background:var(--ungu)!important;color:#fff;border-color:transparent;box-shadow:none}
+body.glass .kgbar button.on{background:var(--ungu)!important;color:#fff!important}
+body.glass .kv div{box-shadow:none}
+body.glass .spdpop,body.glass .toast{background:#23264c;box-shadow:0 12px 34px rgba(2,2,12,.6);-webkit-backdrop-filter:none;backdrop-filter:none}
+body.glass .chk input[type=checkbox]:checked{background:var(--ungu);border-color:transparent;box-shadow:none}
+@media(max-width:345px){.ctrl{gap:3px}body .ctrl button{font-size:12px;padding:0 3px}body .ctrl #backBtn,body .ctrl #nextBtn{flex-basis:26px}body .ctrl #playBtn{flex-basis:36px}}

@@ -13,6 +13,9 @@ Dua app asal (`../kiraan-gold/`, APK di branch `android-app`, dan repo Backtest)
 ## Panel atas Replay
 Dari Kiraan, gambar MT5 yang tengah dibuka dibawa sekali (`KBX.gmb`) dan duduk di atas chart; butang Candle/Gambar keluar bila candle tarikh tu ada (data bermula 5 Jul 2018). Anak panah ikut galeri asal, dan langkau gambar yang terlalu dekat dengan hari replay. Dari "Hari sama beza", panel mula dengan candle.
 
+## Rupa skrin Replay
+`alat/tambah/replay-ui.*`: bar atas cuma tunjuk floating (tekan atau tarik ke bawah = akaun, harga, beza, tarikh), SL/TP/lot dalam satu kad yang keluar bila tekan nombor lot. Elemen asal dialihkan, id kekal. Ikon 3D dijana oleh `alat/ikon3d/ikon.py` jadi `ikon-replay.webp`; jangan sunting gambar tu dengan tangan.
+
 ## Keluarkan versi baru
 1. Ubah `alat/tambah/` atau `alat/bina.py`, naikkan `alat/VERSI`.
 2. `python3 alat/bina.py <folder repo Backtest>` (kemas kini dari Kiraan Gold / Backtest Gold pun guna arahan sama).

@@ -1,6 +1,6 @@
 /* DIJANA oleh alat/bina.py daripada alat/sw-asas.js.
    Semua fail satu versi duduk dalam satu cache, jadi Kiraan dan Replay tak pernah bercampur versi. */
-const AWAL = 'kiraan-backtest-', CACHE = AWAL + 'v1.3-27439765';
+const AWAL = 'kiraan-backtest-', CACHE = AWAL + 'v1.4-6979f13e';
 const FAIL = [
   './',
   './manifest.json',
@@ -51,11 +51,14 @@ const FAIL = [
   './kiraan/vs.js',
   './kiraan/waktu.css',
   './kiraan/waktu.js',
+  './replay/ikon-replay.webp',
   './replay/index.html',
   './replay/lightweight-charts.js',
   './replay/pra.js',
   './replay/replay-tambah.css',
-  './replay/replay-tambah.js'
+  './replay/replay-tambah.js',
+  './replay/replay-ui.css',
+  './replay/replay-ui.js'
 ];
 const isi = async () => { const c = await caches.open(CACHE); await c.addAll(FAIL.map(u => new Request(u, { cache: 'reload' }))); };
 // App Backtest Gold lama memadam cache app lain bila dia update. Kalau cache kita hilang, isi semula.
