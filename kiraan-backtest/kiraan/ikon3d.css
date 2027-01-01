@@ -1,0 +1,133 @@
+/* ===== IKON 3D =====
+   Semua ikon dirender sendiri dalam Blender (sumber: skrip ikon3d), satu fail i3/ikon.webp. Fail ini dijana oleh atlas.py: jangan sunting tangan. */
+.ki{width:1.62em;height:1.62em;vertical-align:-.44em;background:url(./i3/ikon.webp) var(--g) no-repeat;background-size:800% 900%;-webkit-mask:none;mask:none}
+.ki-pin{--g:42.86% 62.5%}
+.ki-pinf{--g:57.14% 62.5%}
+.ki-camera{--g:100% 0%}
+.ki-trash{--g:57.14% 87.5%}
+.ki-image{--g:0% 50%}
+.ki-images{--g:14.29% 50%}
+.ki-gear{--g:28.57% 37.5%}
+.ki-tap{--g:28.57% 87.5%}
+.ki-tall{--g:14.29% 87.5%}
+.ki-full{--g:14.29% 37.5%}
+.ki-down{--g:28.57% 25%}
+.ki-up{--g:85.71% 87.5%}
+.ki-right{--g:100% 62.5%}
+.ki-left{--g:42.86% 50%}
+.ki-ok{--g:0% 62.5%}
+.ki-warn{--g:0% 100%}
+.ki-err{--g:57.14% 25%}
+.ki-search{--g:0% 12.5%}
+.ki-zoom{--g:42.86% 100%}
+.ki-save{--g:14.29% 75%}
+.ki-upload{--g:100% 87.5%}
+.ki-x{--g:28.57% 100%}
+.ki-xm{--g:14.29% 100%}
+.ki-check{--g:28.57% 12.5%}
+.ki-star{--g:71.43% 75%}
+.ki-starf{--g:85.71% 75%}
+.ki-stack{--g:57.14% 75%}
+.ki-sort{--g:28.57% 75%}
+.ki-horiz{--g:100% 37.5%}
+.ki-disk{--g:14.29% 25%}
+.ki-target{--g:42.86% 87.5%}
+.ki-undo{--g:71.43% 87.5%}
+.ki-pencil{--g:14.29% 62.5%}
+.ki-history{--g:71.43% 37.5%}
+.ki-globe{--g:57.14% 37.5%}
+.ki-sync{--g:0% 87.5%}
+.ki-filter{--g:71.43% 25%}
+.ki-scan{--g:100% 0%}
+.ki-note{--g:100% 50%}
+.ki-cal{--g:71.43% 0%}
+.ki-folder{--g:100% 25%}
+.ki-folderO{--g:0% 37.5%}
+.ki-news{--g:85.71% 50%}
+.ki-clip{--g:42.86% 12.5%}
+.ki-calc{--g:85.71% 0%}
+.ki-bell{--g:28.57% 0%}
+.ki-mute{--g:71.43% 50%}
+.ki-dawn{--g:100% 12.5%}
+.ki-pinch{--g:28.57% 87.5%}
+.ki-cloud{--g:57.14% 12.5%}
+.ki-phone{--g:28.57% 62.5%}
+.ki-redo{--g:71.43% 62.5%}
+.ki-alarm{--g:0% 0%}
+.ki-chart{--g:14.29% 12.5%}
+.ki-coffee{--g:71.43% 12.5%}
+.ki-fire{--g:85.71% 25%}
+.ki-bolt{--g:42.86% 0%}
+.ki-spark{--g:42.86% 75%}
+.ki-back{--g:14.29% 0%}
+.ki-regang{--g:85.71% 62.5%}
+.ki-book{--g:57.14% 0%}
+.ki-deck{--g:0% 25%}
+.ki-rot{--g:0% 75%}
+.ki-poster{--g:0% 50%}
+.ki-nHome{--g:85.71% 37.5%}
+.ki-nHomeF{--g:85.71% 37.5%}
+.ki-nPlan{--g:42.86% 87.5%}
+.ki-nPlanF{--g:42.86% 87.5%}
+.ki-nJur{--g:28.57% 50%}
+.ki-nJurF{--g:28.57% 50%}
+.ki-nM1{--g:0% 12.5%}
+.ki-nM1F{--g:0% 12.5%}
+.ki-nLain{--g:28.57% 37.5%}
+.ki-nLainF{--g:28.57% 37.5%}
+.ki-emas{--g:42.86% 25%}
+.ki-coin{--g:85.71% 12.5%}
+.ki-gift{--g:42.86% 37.5%}
+.ki-moon{--g:57.14% 50%}
+.ki-sun{--g:100% 75%}
+/* pangkah untuk buang = merah */
+.del .ki-x,[data-fb] .ki-x,[data-al] .ki-x{--g:14.29% 100%}
+/* menunggu: syiling 3D berpusing */
+.ki-spin{background:url(./i3/pusing.webp) 0 0/1600% 100% no-repeat;animation:kiKoin .8s steps(16,jump-none) infinite}
+@keyframes kiKoin{to{background-position:100% 0}}
+.ki.c-ok,.ki.c-er,.ki.c-wn{color:inherit}
+.st .ki,.al-badge .ki{width:1.5em;height:1.5em}
+button>.ki:only-child,.kgb>.ki:only-child{width:1.85em;height:1.85em;vertical-align:-.55em}
+.bkA .ki{width:1.15em;height:1.15em;vertical-align:-.22em}
+#kgPin>div:first-child>.kgb .ki{width:25px;height:25px}
+/* menu bawah */
+.bi .ki{width:34px;height:34px;margin:-18px 0 0 -17px;filter:grayscale(.55) brightness(.78)}
+.bi .ki+.ki{filter:none}
+.bnavBtn.on .bi .ki+.ki{transform:scale(1.12) translateY(-2px)}
+/* kad gambar & buku */
+.mc .kdl .ki{width:27px;height:27px}
+.mc .kzr .ki{width:19px;height:19px}
+#bk .ic .ki,#bk .act .ki,#bk .seg .ki{width:28px;height:28px}
+#bkS .op .ki{width:38px;height:38px}
+#vs button .ki{width:29px;height:29px}
+#vs .vb .fo.on,#vs .vb .pd{color:inherit}
+.bkB .ki{width:29px!important;height:29px!important}
+/* jurnal & follow */
+.flK.kosong .ki{width:40px;height:40px;margin-top:0}
+#pinl .ub .ki{width:30px;height:30px}
+#pinl .flN .ki,#fbc>summary .ki{width:28px;height:28px;margin-top:-2px}
+.flB .ki{width:28px;height:28px}
+#fl .fit .fa .ki{width:25px;height:25px}
+#fl .fit .del .ki{width:25px;height:25px}
+#fvS .fw>.ki{width:32px;height:32px}
+/* bintang pada kad */
+.mc .qfav::before,.fvI::before{width:28px;height:28px;-webkit-mask:none;mask:none;background:url(./i3/ikon.webp) 71.43% 75% no-repeat!important;background-size:800% 900%!important}
+.mc .qfav.kgIsFav::before,.fvI::before{background-position:85.71% 75%!important}
+.fvI::before{width:26px;height:26px}
+/* butang tema */
+#kgThm .ki{width:30px;height:30px}
+/* folder beza: belakang dan depan berasingan, gambar terselit di tengah */
+.fd{flex-basis:62px;width:62px;height:47px;perspective:none}
+.fd::before{left:0;right:0;top:0;bottom:0;height:auto;border-radius:0;background:url(./i3/fdB.webp) center/100% 100% no-repeat;filter:none}
+.fd::after{content:none}
+.fd i{left:9px;bottom:13px;width:44px;height:27px}
+.fd b{top:0;bottom:0;height:auto;border-radius:0;background:url(./i3/fdF.webp) center/100% 100% no-repeat;box-shadow:none;transform-origin:50% 97%}
+.bkgrp[open] .fd b,.fd.buka b{transform:perspective(180px) rotateX(-34deg)}
+/* tema cerah: ikon krim digelapkan supaya nampak */
+html.soft:not(.dk) :is(.ki-x,.ki-left,.ki-right,.ki-up,.ki-down,.ki-pin){filter:brightness(.42) contrast(1.05)}
+html.soft:not(.dk) :is(.del,[data-fb],[data-al]) .ki-x{filter:none}
+#vs :is(.ki-x,.ki-left,.ki-right,.ki-up,.ki-down,.ki-pin){filter:none!important}
+#kgSetupSt{white-space:nowrap;flex:0 0 auto}
+@media (max-width:400px){ .bkgrp .bkW{display:none} .fd{flex-basis:58px;width:58px;height:44px} .fd i{width:41px;height:25px} }
+html.native #kgInstCard{display:none!important}
+@media (prefers-reduced-motion:reduce){.ki-spin{animation-duration:2.4s}}

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="theme-color" content="#0b0e0d">
+<title>KIRAAN BACKTEST</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#0b0e0d;color-scheme:dark;overscroll-behavior:none}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;background:#0b0e0d;visibility:hidden}
+iframe.on{visibility:visible}
+#nota{position:fixed;left:12px;right:12px;bottom:92px;z-index:9;display:flex;align-items:center;gap:10px;padding:10px 10px 10px 16px;border-radius:16px;background:#1b2130;color:#eef2ff;border:1px solid #33405e;box-shadow:0 12px 34px #000a;font:600 14px/1.35 system-ui,sans-serif}
+#nota[hidden]{display:none}
+#nota span{flex:1}
+#nota button{min-height:42px;padding:0 16px;border:0;border-radius:12px;background:#2f6bff;color:#fff;font:inherit;font-weight:800}
+</style>
+</head>
+<body>
+<iframe id="kiraan" class="on" title="Kiraan" src="./kiraan/index.html" allow="clipboard-write; fullscreen"></iframe>
+<iframe id="replay" title="Replay" allow="clipboard-write; fullscreen"></iframe>
+<div id="nota" role="status" hidden><span></span><button type="button"></button></div>
+<script src="./app.js"></script>
+</body>
+</html>
