@@ -70,14 +70,22 @@ function warna(){ var bm=ls('kg_pincol')==='bm', u=bm?'#3aa0ff':'#26c281', d=bm?
 function pilihan(o){ return Object.assign({layout:{background:{type:'solid',color:'#05070d'},textColor:'#8291a8',fontSize:11,fontFamily:FT,attributionLogo:true},
     grid:{vertLines:{visible:false},horzLines:{color:'rgba(138,153,179,.13)'}},rightPriceScale:{borderVisible:false,scaleMargins:{top:.13,bottom:.05}},crosshair:{mode:0},
     timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:6,minBarSpacing:.2,tickMarkFormatter:function(){ return ''; }},
-    localization:{timeFormatter:function(t){ var x=new Date(t*1000); return HR[x.getUTCDay()]+' '+x.getUTCDate()+' '+BL[x.getUTCMonth()]+' '+x.toISOString().slice(11,16); }},handleScroll:{vertTouchDrag:vsOn}},o); }
+    localization:{timeFormatter:function(t){ var x=new Date(t*1000); return HR[x.getUTCDay()]+' '+x.getUTCDate()+' '+BL[x.getUTCMonth()]+' '+x.toISOString().slice(11,16); }},handleScroll:{vertTouchDrag:tegak()}},o); }
+// ---------- skala harga (paksi kanan): tarik = besar / kecil, tekan dua kali = asal, macam TradingView ----------
+// Lightweight Charts guna vertTouchDrag untuk paksi sekali: kalau tutup, tarikan jari pada skala harga dikira skrol page. Jadi dia dihidupkan bila jari kena paksi.
+// Dalam chart: tertutup selagi skala asal (page boleh diskrol); skala dah diubah = chart boleh digeser atas/bawah.
+function tegak(){ return vsOn||!!siri&&!siri.priceScale().options().autoScale; }
+function paksi(x){ return x>=el.getBoundingClientRect().left+chart.timeScale().width(); }
+function jari(e){ if(!chart||e.touches.length>1) return; chart.applyOptions({handleScroll:{vertTouchDrag:paksi(e.touches[0].clientX)||tegak()}}); }
+function skalaAsal(){ if(siri) siri.priceScale().applyOptions({autoScale:true}); }
 function tambah(){ siri=chart.addSeries(LightweightCharts.CandlestickSeries,Object.assign({priceLineWidth:1,priceLineStyle:1},warna())); siri.attachPrimitive(new Pemisah()); }
 function lamaT(){ var x=new Date(data.c[data.c.length-1][0]*1000); return x.getUTCDate()+' '+BL[x.getUTCMonth()]+' '+x.toISOString().slice(11,16); }
 var BT='z-index:5;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:10px;background:#1e2530;color:#eef2f8;';
 var tuju='';   // tarikh yang menunggu candle lama siap dimuat
 function pergi(d){ var a=new Date(C[0][0]*1000).toISOString().slice(0,10); if(d<=a&&!sejP){ tuju=d; sejT=0; sejarah(); return; } tuju='';
-  var n=+(ls('kg_pinrng')||'2D').charAt(0)||2, h=hari.find(function(q){ return q.d>=d&&!q.depan; }); if(!h){ julat(); return; } var e=hari[h.k+n]; dahJulat=true; chart.timeScale().setVisibleLogicalRange({from:h.i-1.5,to:e?e.i+2:h.i+n*W92}); }
+  var n=+(ls('kg_pinrng')||'2D').charAt(0)||2, h=hari.find(function(q){ return q.d>=d&&!q.depan; }); if(!h){ julat(); return; } var e=hari[h.k+n]; dahJulat=true; skalaAsal(); chart.timeScale().setVisibleLogicalRange({from:h.i-1.5,to:e?e.i+2:h.i+n*W92}); }
 function bina(){ el=$id('kgPinKg'); el.innerHTML=''; chart=LightweightCharts.createChart(el,pilihan({autoSize:true})); tambah(); lama=''; dahJulat=false;
+  if(!el._jari){ el._jari=1; el.addEventListener('touchstart',jari,{capture:true,passive:true}); } [].forEach.call(el.querySelectorAll('tr:first-child>td:last-child'),function(q){ q.style.touchAction='none'; });
   var b=D.createElement('button'); b.type='button'; b.textContent='»'; b.setAttribute('aria-label','Balik ke market sekarang'); b.style.cssText='display:none;position:absolute;right:122px;bottom:38px;'+BT+'font:700 20px/40px '+FT;
   // butang tarikh: pemilih tarikh telefon duduk lutsinar di atas ikon
   var t=D.createElement('label'); t.style.cssText='position:absolute;right:76px;bottom:38px;overflow:hidden;display:block;'+BT; t.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" style="position:absolute;left:10px;top:10px" fill="none" stroke="#ffcf4d" stroke-width="2" stroke-linecap="round"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg><input type="date" aria-label="Pergi ke tarikh" min="2018-07-05" style="position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:16px">';
@@ -110,13 +118,13 @@ function lukis(){ if(!data||!window.LightweightCharts) return; if(!chart) bina()
     siri.setData(c.map(f)); if(r) chart.timeScale().setVisibleLogicalRange({from:r.from+geser,to:r.to+geser}); }
   lamaC=c; lama=k; if(!dahJulat) julat(); }
 function julat(n0){ if(!chart||!hari.length||!el||!el.clientWidth) return; if(chart.timeScale().width()<50){ if((n0||0)<60) requestAnimationFrame(function(){ julat((n0||0)+1); }); return; }   // tunggu chart dapat saiz sebenar
-  var n=+(ls('kg_pinrng')||'2D').charAt(0)||2, k=hari.findIndex(function(h){return h.kini;}), a=hari[Math.max(0,k-n+1)].i, z=C.length; dahJulat=true; chart.timeScale().setVisibleLogicalRange({from:a-1.5,to:Math.max(z+(z-a)*.12,a+n*W92)}); }
+  var n=+(ls('kg_pinrng')||'2D').charAt(0)||2, k=hari.findIndex(function(h){return h.kini;}), a=hari[Math.max(0,k-n+1)].i, z=C.length; dahJulat=true; skalaAsal(); chart.timeScale().setVisibleLogicalRange({from:a-1.5,to:Math.max(z+(z-a)*.12,a+n*W92)}); }
 window.KGC={mula:mula,muat:muat,sedia:sedia,aktif:aktif,info:info,
   papar:function(){ if(!data) return; if(!window.LightweightCharts){ skrip().then(KGC.papar,beritahu); return; } lukis(); if(!dahJulat) julat(); info(); },
   gaya:function(){ if(siri) siri.applyOptions(warna()); },julat:function(){ dahJulat=false; julat(); },
-  vs:function(v){ vsOn=v; if(!chart) return; var t=chart.timeScale(), w=t.width(), r=t.getVisibleLogicalRange(); chart.applyOptions({handleScroll:{vertTouchDrag:v}}); if(r) setTimeout(function(){ if(Math.abs(t.width()-w)>40) t.setVisibleLogicalRange(r); },90); },   // lebar panel berubah: hari yang sama kekal nampak
+  vs:function(v){ vsOn=v; if(!chart) return; var t=chart.timeScale(), w=t.width(), r=t.getVisibleLogicalRange(); chart.applyOptions({handleScroll:{vertTouchDrag:tegak()}}); if(r) setTimeout(function(){ if(Math.abs(t.width()-w)>40) t.setVisibleLogicalRange(r); },90); },   // lebar panel berubah: hari yang sama kekal nampak
   foto:function(a,b){ return window.LightweightCharts&&chart?foto(a,b):null; },
   gambar:function(){ return aktif()&&chart?chart.takeScreenshot(true,false):null; },
   pergi:pergi,
-  _uji:function(){ return {hari:hari.map(function(h){return [h.d,h.i,h.kini?1:h.depan?2:0,chart&&Math.round(X(h.i))];}),n:C.length,basi:basi(),r:chart&&chart.timeScale().getVisibleLogicalRange(),segar:segar()}; }};
+  _uji:function(){ return {harga:siri&&siri.priceScale().getVisibleRange(),auto:siri&&siri.priceScale().options().autoScale,hari:hari.map(function(h){return [h.d,h.i,h.kini?1:h.depan?2:0,chart&&Math.round(X(h.i))];}),n:C.length,basi:basi(),r:chart&&chart.timeScale().getVisibleLogicalRange(),segar:segar()}; }};
 })();
