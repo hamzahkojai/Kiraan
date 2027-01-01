@@ -64,3 +64,19 @@
 #kgPinInfo:not(:empty)::before{content:"· "}
 @media (max-width:520px){ #kgPin .kgPT{line-height:1.3} #kgPinInfo::before{content:none!important} #fl .fit .fo[aria-pressed=true] .ki{display:none} #kgPinInfo{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden} }
 @media (min-width:700px){ .flK:not(.kosong){display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:20px} .flC{grid-column:1/-1} .flT{margin-top:2px} .flS{margin-right:0;padding-right:0;margin-left:0;padding-left:2px} .fgr{grid-template-columns:repeat(3,1fr)!important;gap:12px!important} }
+/* gambar dari galeri dalam nota */
+.flL{margin-top:10px}
+#pinl .flL button{display:block;width:100%;border-radius:14px;overflow:hidden;background:#05070d}
+.flL img{display:block;width:100%;min-height:90px;max-height:68vh;object-fit:contain}
+.flL.ramai{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}
+.flL.ramai::-webkit-scrollbar{display:none}
+#pinl .flL.ramai button{flex:0 0 84%;width:84%;scroll-snap-align:start}
+.flL.ramai img{height:100%;max-height:60vh}
+#pinl .flT2{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:48px;margin-top:10px;padding:0 14px;border-radius:14px;background:var(--c2);color:var(--txt);font-size:.92em;font-weight:700}
+#pinl .flT2 .ki{width:21px;height:21px}
+#fl .fit button.gk{display:block;position:relative;width:100%;height:92px;margin-top:8px;border-radius:10px;overflow:hidden;background:#05070d}
+#fl .fit .gk img{display:block;width:100%;height:100%;object-fit:cover}
+#fl .fit .gk span{position:absolute;right:6px;bottom:6px;padding:3px 8px;border-radius:99px;background:rgba(5,7,13,.82);color:#eef2f8;font-size:.74em;font-weight:700}
+.tiadaG{position:relative;min-height:90px}
+.tiadaG img{visibility:hidden}
+.tiadaG::after{content:"Gambar ni tak ada dalam phone ni";position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8px;color:#93a0b5;font-size:.84em}

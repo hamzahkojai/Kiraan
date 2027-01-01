@@ -1659,7 +1659,7 @@ async function exportAllData(){
     for(const f of FAV){
       const o={...f};
       if(o.imgId){ o.img=await idbGet(o.imgId); delete o.imgId; }
-      if(o.kini){ const K=[]; for(const k of o.kini) K.push({t:k.t, img:await idbGet(k.id)}); o.kini=K; }
+      for(const n of ['kini','gnota']) if(o[n]){ const K=[]; for(const k of o[n]) K.push({t:k.t, img:await idbGet(k.id)}); o[n]=K; }
       favOut.push(o);
     }
     const fbOut=[];
@@ -1697,7 +1697,7 @@ async function importAllData(file){
         o.imgId=id;
       }
       delete o.img;
-      if(Array.isArray(o.kini)){ const K=[]; for(const k of o.kini){ if(!k||!String(k.img||'').startsWith('data:')) continue; const id=newImgId(); await idbPut(id,k.img); K.push({id,t:k.t}); } o.kini=K; }
+      for(const n of ['kini','gnota']) if(Array.isArray(o[n])){ const K=[]; for(const k of o[n]){ if(!k||!String(k.img||'').startsWith('data:')) continue; const id=newImgId(); await idbPut(id,k.img); K.push({id,t:k.t}); } o[n]=K; }
       FAV.push(o); addedFav++;
     }
     for(const r of (data.fb||[])){
@@ -2913,7 +2913,7 @@ var DAY=864e5, MAXIMG=6, busy=false, muted=false, timer=null, again=false, lastR
 var _sf=window.saveFav,_sb=window.saveFB,_ig=window.idbGet,_ip=window.idbPut;
 function st(m,err){var e=G('kgSySt');if(e){e.textContent=m;e.style.color=err?'var(--red)':'var(--mut)'}}
 function rid(){return Math.random().toString(36).slice(2,8)}
-function hash(e){return JSON.stringify([e.note||'',e.today||'',e.match||'',e.bk||'',e.dir||'',e.date||'',e.beza||'',e.sel||'',e.imgId||'',e.thumbUrl||''])+(e.pinned||e.kini&&e.kini.length?'|'+JSON.stringify([!!e.pinned,e.ikutPada||0,(e.kini||[]).map(function(k){return k.id})]):'')}
+function hash(e){return JSON.stringify([e.note||'',e.today||'',e.match||'',e.bk||'',e.dir||'',e.date||'',e.beza||'',e.sel||'',e.imgId||'',e.thumbUrl||''])+(e.pinned||e.kini&&e.kini.length?'|'+JSON.stringify([!!e.pinned,e.ikutPada||0,(e.kini||[]).map(function(k){return k.id})]):'')+(e.gnota&&e.gnota.length?'|g'+JSON.stringify(e.gnota.map(function(k){return k.id})):'')}
 function ensure(list,pre){var ch=false;list.forEach(function(e){if(!e.sid){e.sid=pre+(e.t||Date.now())+'_'+rid();ch=true}if(!e.ts){e.ts=e.t||Date.now();ch=true}});return ch}
 function call(method,params,body,ms){
   var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},ms||60000),o={signal:ctl.signal},u=url();
@@ -2942,7 +2942,7 @@ async function sync(){
     var changed=JSON.stringify(nf)!==JSON.stringify(FAV)||JSON.stringify(nb)!==JSON.stringify(FB);
     muted=true; try{FAV=nf;FB=nb;if(changed||c1||c2){_sf();_sb()}}finally{muted=false}
     var have={},ids=[],up=0,left=0;(rs.imgs||[]).forEach(function(i){have[i]=1});
-    FAV.concat(FB).forEach(function(e){[e.imgId].concat((e.kini||[]).map(function(k){return k.id})).forEach(function(i){if(i&&!have[i])ids.push(i)})});
+    FAV.concat(FB).forEach(function(e){[e.imgId].concat((e.kini||[]).concat(e.gnota||[]).map(function(k){return k.id})).forEach(function(i){if(i&&!have[i])ids.push(i)})});
     for(var k=0;k<ids.length;k++){
       if(up>=MAXIMG){left=ids.length-k;break}
       var d=await _ig(ids[k]); if(!d)continue;
