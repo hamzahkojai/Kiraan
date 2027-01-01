@@ -1,6 +1,6 @@
 /* DIJANA oleh alat/bina.py daripada alat/sw-asas.js.
    Semua fail satu versi duduk dalam satu cache, jadi Kiraan dan Replay tak pernah bercampur versi. */
-const AWAL = 'kiraan-backtest-', CACHE = AWAL + 'v1.5-c78f9623';
+const AWAL = 'kiraan-backtest-', CACHE = AWAL + 'v1.6-672a4edf';
 const FAIL = [
   './',
   './manifest.json',

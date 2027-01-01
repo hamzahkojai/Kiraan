@@ -62,3 +62,14 @@
 #fvS .fw[aria-checked=true] .sw{background:var(--grn)}
 #fvS .fw[aria-checked=true] .sw::after{transform:translateX(20px)}
 @media (prefers-reduced-motion:reduce){#fvS .fw .sw,#fvS .fw .sw::after{transition:none}}
+/* gambar dari galeri dalam nota */
+#fvS .gn{display:flex;gap:10px;margin-top:12px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+#fvS .gn::-webkit-scrollbar{display:none}
+#fvS .gn .tb{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 16px;border:0;border-radius:16px;background:var(--c2);color:var(--txt);box-shadow:none;font-size:.94em;font-weight:700}
+#fvS .gn .tb .ki{width:22px;height:22px}
+#fvS .gn.ada .tb{flex:0 0 84px;width:84px;height:84px;flex-direction:column;gap:6px;padding:0;font-size:.8em}
+#fvS .gi{position:relative;flex:0 0 84px;height:84px}
+#fvS .gi .gb{display:block;width:84px;height:84px;padding:0;border:0;border-radius:14px;overflow:hidden;background:#05070d;box-shadow:none}
+#fvS .gi img{display:block;width:100%;height:100%;object-fit:cover}
+#fvS .gi .gx{position:absolute;right:0;top:0;width:36px;height:36px;padding:0;border:0;border-radius:0 14px 0 14px;background:rgba(5,7,13,.8);color:#fff;box-shadow:none;display:grid;place-items:center}
+#fvS .gi .gx .ki{width:16px;height:16px}

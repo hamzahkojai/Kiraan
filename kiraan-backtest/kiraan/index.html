@@ -1661,7 +1661,7 @@ async function exportAllData(){
     for(const f of FAV){
       const o={...f};
       if(o.imgId){ o.img=await idbGet(o.imgId); delete o.imgId; }
-      if(o.kini){ const K=[]; for(const k of o.kini) K.push({t:k.t, img:await idbGet(k.id)}); o.kini=K; }
+      for(const n of ['kini','gnota']) if(o[n]){ const K=[]; for(const k of o[n]) K.push({t:k.t, img:await idbGet(k.id)}); o[n]=K; }
       favOut.push(o);
     }
     const fbOut=[];
@@ -1699,7 +1699,7 @@ async function importAllData(file){
         o.imgId=id;
       }
       delete o.img;
-      if(Array.isArray(o.kini)){ const K=[]; for(const k of o.kini){ if(!k||!String(k.img||'').startsWith('data:')) continue; const id=newImgId(); await idbPut(id,k.img); K.push({id,t:k.t}); } o.kini=K; }
+      for(const n of ['kini','gnota']) if(Array.isArray(o[n])){ const K=[]; for(const k of o[n]){ if(!k||!String(k.img||'').startsWith('data:')) continue; const id=newImgId(); await idbPut(id,k.img); K.push({id,t:k.t}); } o[n]=K; }
       FAV.push(o); addedFav++;
     }
     for(const r of (data.fb||[])){
@@ -2851,11 +2851,12 @@ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorag
 var GEST=ls('kg_gest')==='1', MN=0.5, MX=8, S=new WeakMap(), cur=null, g=null, moved=false, md=null;
 var css=document.createElement('style');
 css.textContent='.mc .mi,.fit .cap{position:relative;z-index:2}'+
-  'body.kgGest .mc img,body.kgGest .fit img{touch-action:none;cursor:grab;transform-origin:0 0;user-select:none;-webkit-user-drag:none}'+
-  'body.kgGest .mc,body.kgGest .fit{outline:1px solid rgba(38,194,129,.6);outline-offset:-1px}'+
+  'body.kgGest .mc img{touch-action:none;cursor:grab;transform-origin:0 0;user-select:none;-webkit-user-drag:none}'+
+  'body.kgGest .mc{outline:1px solid rgba(38,194,129,.6);outline-offset:-1px}'+
+  '#pane-jurnal #kgGestBtn{display:none}'+   // gambar dalam Jurnal tak boleh diseret: tekan terus buka banding
   'body.kgGest .mg.lg .mc img{height:230px!important}';
 document.head.appendChild(css);
-function tile(img){return img&&img.closest?img.closest('.mc,.fit'):null}
+function tile(img){return img&&img.closest?img.closest('.mc'):null}
 function isImg(t){return !!(t&&t.tagName==='IMG'&&tile(t))}
 function st(img){var s=S.get(img);if(!s){s={x:0,y:0,sx:1,sy:1,t:0};S.set(img,s)}return s}
 function apply(img){var s=st(img);img.style.transformOrigin='0 0';img.style.transform=(s.x||s.y||s.sx!==1||s.sy!==1)?'translate('+s.x+'px,'+s.y+'px) scale('+s.sx+','+s.sy+')':''}
@@ -2890,12 +2891,12 @@ function wheel(e){if(!GEST||!isImg(e.target)) return;e.preventDefault();var p=re
 function md_(e){if(!GEST||!isImg(e.target)||e.button) return;e.preventDefault();cur=e.target;var s=st(cur);md={x:e.clientX,y:e.clientY,ox:s.x,oy:s.y}}
 window.addEventListener('mousemove',function(e){if(!md||!cur)return;var s=st(cur);s.x=md.ox+(e.clientX-md.x);s.y=md.oy+(e.clientY-md.y);apply(cur)});
 window.addEventListener('mouseup',function(){md=null;if(!g)cur=null});
-['mgr','fl','pinl'].forEach(function(id){var c=G(id);if(!c) return;
+['mgr'].forEach(function(id){var c=G(id);if(!c) return;
   c.addEventListener('touchstart',ts,{passive:false});c.addEventListener('touchmove',tm,{passive:false});c.addEventListener('touchend',te,{passive:false});c.addEventListener('touchcancel',te,{passive:false});
   c.addEventListener('click',swallowClick,true);c.addEventListener('wheel',wheel,{passive:false});c.addEventListener('mousedown',md_);c.addEventListener('dblclick',function(e){if(GEST&&isImg(e.target))reset(e.target)})});
 var btn=null;
 function paint(){document.body.classList.toggle('kgGest',GEST);if(btn){btn.style.background=GEST?'rgba(38,194,129,.28)':'';btn.title=GEST?'Mod gerak gambar: HIDUP':'Mod gerak gambar: MATI'}}
-function setG(v){GEST=!!v;ls('kg_gest',GEST?'1':'0');if(!GEST)document.querySelectorAll('.mc img,.fit img').forEach(reset);paint()}
+function setG(v){GEST=!!v;ls('kg_gest',GEST?'1':'0');if(!GEST)document.querySelectorAll('.mc img').forEach(reset);paint()}
 var anchor=G('kgPinSet');
 if(anchor&&anchor.parentNode){btn=document.createElement('button');btn.type='button';btn.id='kgGestBtn';btn.className='kgb';btn.style.padding='5px 8px';btn.textContent='🖼';
   anchor.parentNode.insertBefore(btn,anchor);btn.onclick=function(){setG(!GEST)}}
@@ -2914,7 +2915,7 @@ var DAY=864e5, MAXIMG=6, busy=false, muted=false, timer=null, again=false, lastR
 var _sf=window.saveFav,_sb=window.saveFB,_ig=window.idbGet,_ip=window.idbPut;
 function st(m,err){var e=G('kgSySt');if(e){e.textContent=m;e.style.color=err?'var(--red)':'var(--mut)'}}
 function rid(){return Math.random().toString(36).slice(2,8)}
-function hash(e){return JSON.stringify([e.note||'',e.today||'',e.match||'',e.bk||'',e.dir||'',e.date||'',e.beza||'',e.sel||'',e.imgId||'',e.thumbUrl||''])+(e.pinned||e.kini&&e.kini.length?'|'+JSON.stringify([!!e.pinned,e.ikutPada||0,(e.kini||[]).map(function(k){return k.id})]):'')}
+function hash(e){return JSON.stringify([e.note||'',e.today||'',e.match||'',e.bk||'',e.dir||'',e.date||'',e.beza||'',e.sel||'',e.imgId||'',e.thumbUrl||''])+(e.pinned||e.kini&&e.kini.length?'|'+JSON.stringify([!!e.pinned,e.ikutPada||0,(e.kini||[]).map(function(k){return k.id})]):'')+(e.gnota&&e.gnota.length?'|g'+JSON.stringify(e.gnota.map(function(k){return k.id})):'')}
 function ensure(list,pre){var ch=false;list.forEach(function(e){if(!e.sid){e.sid=pre+(e.t||Date.now())+'_'+rid();ch=true}if(!e.ts){e.ts=e.t||Date.now();ch=true}});return ch}
 function call(method,params,body,ms){
   var ctl=new AbortController(),t=setTimeout(function(){ctl.abort()},ms||60000),o={signal:ctl.signal},u=url();
@@ -2943,7 +2944,7 @@ async function sync(){
     var changed=JSON.stringify(nf)!==JSON.stringify(FAV)||JSON.stringify(nb)!==JSON.stringify(FB);
     muted=true; try{FAV=nf;FB=nb;if(changed||c1||c2){_sf();_sb()}}finally{muted=false}
     var have={},ids=[],up=0,left=0;(rs.imgs||[]).forEach(function(i){have[i]=1});
-    FAV.concat(FB).forEach(function(e){[e.imgId].concat((e.kini||[]).map(function(k){return k.id})).forEach(function(i){if(i&&!have[i])ids.push(i)})});
+    FAV.concat(FB).forEach(function(e){[e.imgId].concat((e.kini||[]).concat(e.gnota||[]).map(function(k){return k.id})).forEach(function(i){if(i&&!have[i])ids.push(i)})});
     for(var k=0;k<ids.length;k++){
       if(up>=MAXIMG){left=ids.length-k;break}
       var d=await _ig(ids[k]); if(!d)continue;
