@@ -400,6 +400,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
 .ver{font-size:12px;color:var(--mute);text-align:center;margin-top:14px}
 </style>
 <link rel="stylesheet" href="replay-tambah.css">
+<link rel="stylesheet" href="replay-ui.css">
 </head>
 <body>
 <div class="top">
@@ -408,7 +409,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
   <div class="acctw" id="acctWrap" role="button" aria-label="Akaun"><div class="acct" id="acct"></div><div class="aline num" id="aline"></div></div>
 </div>
 
-<div class="fig"><div class="sample" id="sampleTag" hidden>DATA SAMPEL — upload CSV kat tab Lagi</div><div class="newstag num" id="newsTag" hidden></div><div id="chart"></div><canvas id="sep"></canvas><div class="chipr"><button class="selbtn" id="selBtn" aria-label="Pilih bar (replay dari mana-mana)">✂</button><button class="drawbtn" id="drawBtn">✎ Garis</button></div><div class="dragtip num" id="dragTip" hidden></div>
+<div class="fig"><div class="sample" id="sampleTag" hidden>DATA SAMPEL — upload CSV kat tab Lagi</div><div class="newstag num" id="newsTag" hidden></div><div id="chart"></div><canvas id="sep"></canvas><div class="chipr"><button class="selbtn" id="selBtn" aria-label="Pilih bar (replay dari mana-mana)">✂</button><button class="drawbtn" id="drawBtn">Garis</button></div><div class="dragtip num" id="dragTip" hidden></div>
 <div class="hello" id="hello" hidden><div class="hcard"><h3>Mula backtest</h3><p>Upload CSV dari MT4/MT5 (F2 → History Center → Export). Data &amp; trade disimpan dalam phone ni je.</p><button class="gold" id="helloUp">Upload CSV</button><button id="helloSkip">Cuba data sampel dulu</button></div></div></div>
 
 <div class="ctrl">
@@ -558,7 +559,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
 
   <button class="blk" id="openAcct" style="margin-top:8px">Akaun: modal, leverage, komisen</button>
   <div class="sec">Gaya UI</div>
-  <div class="chips" id="uiStyle" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-v="glass">Glass</button><button data-v="apple">Apple</button><button data-v="magic">Magic</button></div>
+  <div class="chips" id="uiStyle" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-v="glass">3D</button><button data-v="apple">Apple</button><button data-v="magic">Magic</button></div>
   <div class="sec">Beza</div>
   <div class="chips" id="bezaMode" style="grid-template-columns:repeat(3,minmax(0,1fr))"><button data-v="std">&lt;10 ×10</button><button data-v="raw">Raw</button><button data-v="norm">Normal</button></div>
   <p class="note">Beza = |High 09:15 − High 10:15| ikut masa server (sebelum anjak jam). Keluar lepas candle 10:15 tutup — tak intai depan. Data M1 = tepat; data M15 = anggaran (tanda ≈). &lt;10 ×10: bawah 10 darab 10 · Raw: tanpa ubah · Normal: atas 10 bahagi 10, bawah 1 darab 10.</p>
@@ -568,7 +569,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
   <div class="inline"><label class="chk"><input type="checkbox" id="ema2"> EMA</label><input type="number" id="e2p" value="50" min="2" step="1" inputmode="numeric"></div>
   <label class="chk"><input type="checkbox" id="vibOn" checked> Getar bila SL/TP/pending kena</label>
   <label class="chk"><input type="checkbox" id="sltpOn" checked> Garis SL/TP atas chart</label>
-  <div class="sec">Garis level <span class="sub">(tekan ✎ Garis atas chart, lepas tu tap harga)</span></div>
+  <div class="sec">Garis level <span class="sub">(tekan Garis atas chart, lepas tu tap harga)</span></div>
   <div id="levels"></div>
 
   <div class="sec">Semakan data <span id="dataBadge"></span></div>
@@ -577,7 +578,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
 
   <div class="sec">Sesi</div>
   <button class="blk danger" id="resetBtn">Reset sesi</button>
-  <div class="ver">Kiraan Backtest v1.3 (enjin Backtest Gold v18.1)</div>
+  <div class="ver">Kiraan Backtest v1.4 (enjin Backtest Gold v18.1)</div>
   <p class="note">MT4: F2 → pilih symbol &amp; TF → Export. Contoh: <span class="num">2024.01.02,01:00,2062.92,2065.10,2060.00,2063.40,1234</span>. MT5 bertab pun boleh. Data &amp; sesi disimpan dalam phone ni — buka balik, sambung tempat sama.</p>
 </section>
 
@@ -696,7 +697,7 @@ const chart=LightweightCharts.createChart($('chart'),{autoSize:true,
   timeScale:{timeVisible:true,secondsVisible:false,rightOffset:10,borderVisible:false},crosshair:{mode:0},rightPriceScale:{borderVisible:false}});
 const series=chart.addCandlestickSeries({upColor:'#1f9d6b',downColor:'#d9433b',borderVisible:false,wickUpColor:'#1f9d6b',wickDownColor:'#d9433b',priceFormat:{type:'price',precision:2,minMove:.01}});
 chart.subscribeCrosshairMove(p=>{const d=p&&p.seriesData&&p.seriesData.get(series);
-  if(d&&p.time){$('px').textContent=fmt(d.close);$('pt').textContent=`${fmtT(p.time)}  O ${fmt(d.open)} H ${fmt(d.high)} L ${fmt(d.low)}`}else showPrice()});
+  if(d&&p.time){$('px').textContent=fmt(d.close);$('pt').textContent=`${fmtT(p.time)}  O ${fmt(d.open)} H ${fmt(d.high)} L ${fmt(d.low)}`;if(window.BUI)BUI.silang(p.time,d)}else showPrice()});
 
 const cur=()=>bars[idx];
 const spr=()=>Math.max(0,num('spr'));
@@ -714,7 +715,7 @@ const plOf=(p,price,lots)=>(price-p.entry)*(p.side==='BUY'?1:-1)*(lots==null?p.l
 
 let lastPx=null;
 function showPrice(){const b=cur();if(!b)return;const pe=$('px');if(lastPx!=null&&b.close!==lastPx){pe.classList.remove('fu','fd');void pe.offsetWidth;pe.classList.add(b.close>lastPx?'fu':'fd')}lastPx=b.close;pe.textContent=fmt(b.close);
-  const d=new Date(b.time*1000);$('pt').textContent=`${DOW[d.getUTCDay()]} ${fmtT(b.time)} · ${idx+1}/${bars.length}`;$('bidLbl').textContent=fmt(bid(b));$('askLbl').textContent=fmt(ask(b));renderBeza();renderNextNews();if(window.BTX)BTX.detik()}
+  const d=new Date(b.time*1000);$('pt').textContent=`${DOW[d.getUTCDay()]} ${fmtT(b.time)} · ${idx+1}/${bars.length}`;$('bidLbl').textContent=fmt(bid(b));$('askLbl').textContent=fmt(ask(b));renderBeza();renderNextNews();if(window.BTX)BTX.detik();if(window.BUI)BUI.detik(b)}
 
 /* ---------- lines & markers ---------- */
 function clearLines(id){(lines[id]||[]).forEach(l=>{try{series.removePriceLine(l)}catch(e){}});delete lines[id]}
@@ -734,7 +735,7 @@ function lotSize(slDist){
   if($('lmode').value==='lot')return r2(Math.min(100,Math.max(0.01,num('lots'))));
   if(!slDist)return 0;const riskUsd=totals().bal*num('lots')/100;
   return Math.min(100,Math.max(0,Math.floor(riskUsd/(slDist*num('cs'))*100)/100))}
-function updPreview(){
+function updPreview(){if(window.BUI)BUI.tiket();
   const b=cur();if(!b)return;const slD=num('sl'),tpD=num('tp'),lots=lotSize(slD),cs=num('cs');
   const isRisk=$('lmode').value==='risk';
   if(isRisk&&!slD){$('preview').innerHTML=$('previewMini').innerHTML='<span class="wn">Risk % perlukan SL</span>';return}
@@ -855,7 +856,7 @@ function renderAcct(){const T=totals();const cell=([k,v,c])=>`<div>${k}<b class=
   $('quick').hidden=!open.length;if(open.length){const lots=open.reduce((s,p)=>s+p.lots,0);$('quickTxt').innerHTML=`${open.length} posisi · ${lots.toFixed(2)} lot · <b class="num ${cls(T.fl)}">${sgn(T.fl)}</b>`}
   $('posBadge').textContent=(open.length+pend.length)||'';
   if(curSheet==='sPos'){const has=open.length>0;['closeAll','closeHalfAll','closeWin','closeLoss','beAll'].forEach(id=>$(id).disabled=!has);$('cancelPend').disabled=!pend.length}
-  $('floatHdr').innerHTML=open.length?`<span class="${cls(T.fl)}">${sgn(T.fl)}</span>`:''}
+  if(window.BUI)BUI.akaun(T.fl,sgnC(T.fl),cls(T.fl),open);$('floatHdr').innerHTML=open.length?`<span class="${cls(T.fl)}">${sgn(T.fl)}</span>`:''}
 
 let editId=null;
 function renderPositions(force){
@@ -1097,9 +1098,9 @@ function drawLevels(){lvlLines.forEach(l=>{try{series.removePriceLine(l)}catch(e
   lvlLines=levels.map(p=>series.createPriceLine({price:p,color:'#b388ff',lineWidth:1,lineStyle:3,axisLabelVisible:true,title:'L'}));
   $('levels').innerHTML=levels.length?levels.map((p,i)=>`<div class="lvl"><span class="num" style="color:#b388ff">${fmt(p)}</span><button data-l="${i}">Buang</button></div>`).join('')+'<div class="lvl"><span></span><button data-l="all" class="danger">Buang semua</button></div>':'<div class="empty">Takde garis lagi.</div>'}
 $('levels').onclick=e=>{const b=e.target.closest('button[data-l]');if(!b)return;if(b.dataset.l==='all')levels=[];else levels.splice(+b.dataset.l,1);ls.set('levels',levels);drawLevels()};
-$('drawBtn').onclick=()=>{drawMode=!drawMode;$('drawBtn').classList.toggle('on',drawMode);$('drawBtn').textContent=drawMode?'Tap harga…':'✎ Garis'};
+$('drawBtn').onclick=()=>{drawMode=!drawMode;$('drawBtn').classList.toggle('on',drawMode);$('drawBtn').textContent=drawMode?'Tap harga…':'Garis'};
 chart.subscribeClick(pr=>{if(selMode){selClick(pr);return}if(!drawMode||!pr||!pr.point)return;const p=series.coordinateToPrice(pr.point.y);if(p==null)return;
-  levels.push(r2(p));ls.set('levels',levels);drawLevels();drawMode=false;$('drawBtn').classList.remove('on');$('drawBtn').textContent='✎ Garis';toast('Garis @ '+fmt(p))});
+  levels.push(r2(p));ls.set('levels',levels);drawLevels();drawMode=false;$('drawBtn').classList.remove('on');$('drawBtn').textContent='Garis';toast('Garis @ '+fmt(p))});
 drawLevels();
 
 /* ---------- account sheet ---------- */
@@ -1404,7 +1405,7 @@ setUiStyle(ls.get('uiStyle2','glass'));renderTags();
 if(location.protocol==='file:'||location.hostname==='localhost')window.__bz={get open(){return open},get closed(){return closed},get idx(){return idx},get pend(){return pend},series};
 
 window.BT={get raw(){return raw},get bars(){return bars},get idx(){return idx},get open(){return open},get pend(){return pend},get closed(){return closed},get isSample(){return isSample},get baseTf(){return baseTf},get curSheet(){return curSheet},get selMode(){return selMode},
-  cur,num,ls,toast,stop,run,goTime,openSheet,closeSheet,exitSel,save,segarBeza(){bezaTxt='';renderBeza()},tanyaTarikh(t){setSelFromT(t);renderDate();if(curSheet!=='sDate')openSheet('sDate');goTime(t,false);requestAnimationFrame(()=>sheetTo('dWarn'))}};
+  cur,num,ls,toast,stop,run,goTime,openSheet,closeSheet,exitSel,save,segarAkaun(){showPrice();renderAcct()},segarBeza(){bezaTxt='';renderBeza()},tanyaTarikh(t){setSelFromT(t);renderDate();if(curSheet!=='sDate')openSheet('sDate');goTime(t,false);requestAnimationFrame(()=>sheetTo('dWarn'))}};
 /* ---------- boot ---------- */
 if(!ls.get('setupDone',false))setTimeout(()=>openSheet('sAcct'),600);
 if($('lmode').value==='risk')$('lotLbl').textContent='Risk %';
@@ -1415,6 +1416,7 @@ idb('readonly',st=>st.get('data')).then(d=>{
   .finally(()=>{if($('feedOn').checked)setTimeout(()=>syncFeed(false),400)});
 }
 </script>
+<script src="replay-ui.js"></script>
 <script src="replay-tambah.js"></script>
 </body>
 </html>

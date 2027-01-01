@@ -80,18 +80,18 @@ R = ROOT / 'replay'
 shutil.rmtree(R, ignore_errors=True)
 R.mkdir()
 shutil.copy(BT / 'lightweight-charts.js', R)
-salin_tambah(R, 'pra.js', 'replay-tambah.js', 'replay-tambah.css')
+salin_tambah(R, 'pra.js', 'replay-tambah.js', 'replay-tambah.css', 'replay-ui.js', 'replay-ui.css', 'ikon-replay.webp')
 t = (BT / 'index.html').read_text()
 asas = re.search(r'Backtest Gold (v[\d.]+)</div>', t).group(1)
 HOOK = '''
 window.BT={get raw(){return raw},get bars(){return bars},get idx(){return idx},get open(){return open},get pend(){return pend},get closed(){return closed},get isSample(){return isSample},get baseTf(){return baseTf},get curSheet(){return curSheet},get selMode(){return selMode},
-  cur,num,ls,toast,stop,run,goTime,openSheet,closeSheet,exitSel,save,segarBeza(){bezaTxt='';renderBeza()},tanyaTarikh(t){setSelFromT(t);renderDate();if(curSheet!=='sDate')openSheet('sDate');goTime(t,false);requestAnimationFrame(()=>sheetTo('dWarn'))}};
+  cur,num,ls,toast,stop,run,goTime,openSheet,closeSheet,exitSel,save,segarAkaun(){showPrice();renderAcct()},segarBeza(){bezaTxt='';renderBeza()},tanyaTarikh(t){setSelFromT(t);renderDate();if(curSheet!=='sDate')openSheet('sDate');goTime(t,false);requestAnimationFrame(()=>sheetTo('dWarn'))}};
 '''
 t = tampal(t, [
     ('<link rel="manifest" href="manifest.webmanifest">', ''),
     ('<link rel="icon" href="icon-192.png">', ''),
     ('<link rel="apple-touch-icon" href="icon-192.png">', ''),
-    ('</style>\n</head>', '</style>\n<link rel="stylesheet" href="replay-tambah.css">\n</head>'),
+    ('</style>\n</head>', '</style>\n<link rel="stylesheet" href="replay-tambah.css">\n<link rel="stylesheet" href="replay-ui.css">\n</head>'),
     ("fetch('manifest.webmanifest'", "fetch('../manifest.json'"),
     ('hamzahkojai.github.io/Backtest dalam', 'hamzahkojai.github.io/Kiraan/kiraan-backtest dalam'),
     ('manifest.webmanifest ada', 'manifest.json ada'),
@@ -103,7 +103,12 @@ t = tampal(t, [
     ("function bezaNow(){const b=cur();if(!b)return {state:'na'};", "function bezaNow(){const b=cur();if(!b)return {state:'na'};if(window.BTX)return BTX.beza();"),
     ("approx=baseTf>1?'≈':'';", "approx=baseTf>1&&!z.kg?'≈':'';"),
     ("z.state==='wait'?'Beza 10:15':", "z.state==='wait'?'Beza '+(z.jam||'10:15'):"),
-    ("renderBeza();renderNextNews()}\n", "renderBeza();renderNextNews();if(window.BTX)BTX.detik()}\n"),
+    ("renderBeza();renderNextNews()}\n", "renderBeza();renderNextNews();if(window.BTX)BTX.detik();if(window.BUI)BUI.detik(b)}\n"),
+    # bar atas ringkas dan kad tiket (replay-ui.js)
+    ("$('floatHdr').innerHTML=open.length?", "if(window.BUI)BUI.akaun(T.fl,sgnC(T.fl),cls(T.fl),open);$('floatHdr').innerHTML=open.length?"),
+    ("L ${fmt(d.low)}`}else showPrice()", "L ${fmt(d.low)}`;if(window.BUI)BUI.silang(p.time,d)}else showPrice()"),
+    ("function updPreview(){", "function updPreview(){if(window.BUI)BUI.tiket();"),
+    ('<button data-v="glass">Glass</button>', '<button data-v="glass">3D</button>'),
     # chart ikut disimpan dengan setiap trade
     ("beza:bz.state==='ok'?r2(bz.val):null};", "beza:bz.state==='ok'?r2(bz.val):null,ikut:window.BTX?BTX.ikut():null};"),
     ("beza:p.beza==null?null:p.beza});", "beza:p.beza==null?null:p.beza,ikut:p.ikut||null});"),
@@ -114,10 +119,12 @@ t = tampal(t, [
     ("toast(`Pergi ke ${DOW[new Date(b.time*1000).getUTCDay()]} ${fmtT(b.time)}`)}", "toast(`Pergi ke ${DOW[new Date(b.time*1000).getUTCDay()]} ${fmtT(b.time)}`);if(window.BTX)BTX.lepasPergi()}"),
     ('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */'),
 ], 'replay/index.html')
+assert t.count('✎ Garis') == 4, t.count('✎ Garis')
+t = t.replace('✎ Garis', 'Garis')   # pensel datang dari ikon 3D
 t, n = re.subn(r'(<head>)', r'\1\n<script src="pra.js" data-nama="r"></script>', t, count=1)
 assert n == 1
 i = t.rindex('</script>') + len('</script>')
-t = t[:i] + '\n<script src="replay-tambah.js"></script>' + t[i:]
+t = t[:i] + '\n<script src="replay-ui.js"></script>\n<script src="replay-tambah.js"></script>' + t[i:]
 (R / 'index.html').write_text(t)
 
 # ---------- service worker ----------

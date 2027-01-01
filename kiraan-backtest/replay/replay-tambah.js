@@ -130,7 +130,7 @@ function pergi(){ var o=minta1; if(!o) return; indeks(); BT.stop();
   BT.goTime(t,true); }
 function lepasPergi(){ var o=minta1; if(!o||iso(sekarang())!==o.d) return; minta1=null; man={d:o.d,v:o.bz!=null&&isFinite(o.bz)?+o.bz:null}; BT.segarBeza(); if(o.match){ gambarTutup(); mahuG=!!o.gmb; ikutkan(o.match,o.d,mahuG,o.gmb); } else if(ruj&&ruj.h!==o.d) tutup(); }
 
-$('tabs').insertAdjacentHTML('afterbegin','<button id="keKiraan" aria-label="Balik ke Kiraan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M14.8 9.2A3.4 3.4 0 1 0 15.4 13H12.5"/></svg>Kiraan</button>');
+$('tabs').insertAdjacentHTML('afterbegin','<button id="keKiraan" aria-label="Balik ke Kiraan"><i class="i3 i-kiraan"></i>Kiraan</button>');
 $('keKiraan').onclick=function(){ BT.closeSheet(); KBT.tunjuk('kiraan'); };
 $('bezaChip').onclick=function(){ bukaSenarai(); };
 
@@ -140,7 +140,7 @@ window.BTX={
   ikut:function(){ var n=beza2(); return n>=0&&n<IKUT?ruj.m:null; },
   lepasPergi:lepasPergi, buka:buka,
   mula:function(){ var r=BT.ls.get('ruj',null); if(r&&!ruj&&sedia()){ indeks(); var a=pos[r.h], b=pos[iso(sekarang())]; if(a!=null&&b>=a&&b-a<(r.g?6:IKUT)){ mahuG=!!r.g; ikutkan(r.m,r.h,r.g,r.L); } } },
-  back:function(){ if(BT.curSheet){ BT.closeSheet(); return true; } if(BT.selMode){ BT.exitSel(); return true; } return false; },
+  back:function(){ if(BUI.back()) return true; if(BT.curSheet){ BT.closeSheet(); return true; } if(BT.selMode){ BT.exitSel(); return true; } return false; },
   sembunyi:function(){ BT.stop(); }, segar:function(){ cariSimpan=null; BT.segarBeza(); }
 };
 var siap=setInterval(function(){ if(sedia()){ clearInterval(siap); BTX.mula(); BTX.detik(); } },300);
