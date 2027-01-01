@@ -41,8 +41,8 @@ t = tampal(t, [
     # butang back telefon diuruskan oleh cangkerang
     ("Capacitor.registerPlugin('App'))); }catch(e){ CAPP=null; }",
      "Capacitor.registerPlugin('App'))); }catch(e){ CAPP=null; }\n    CAPP={addListener:function(){},exitApp:function(){ KBT.keluar(); }};"),
-    ('Keluar dari KIRAAN GOLD?', 'Keluar dari KIRAAN BACKTEST?'),
-    ('<h1>KIRAAN GOLD</h1>', '<h1>KIRAAN BACKTEST</h1>'),
+    # bar status telefon dah diberi ruang oleh cangkerang
+    ("setProperty('--kg-sat','28px')", "setProperty('--kg-sat','0px')"),
     ('<script src="./waktu.js"></script>', '<script src="./waktu.js"></script>\n<link rel="stylesheet" href="./kiraan-tambah.css">\n<script src="./kiraan-tambah.js"></script>'),
 ], 'kiraan/index.html')
 t, n = re.subn(r'(<head>)', r'\1\n<script src="./pra.js" data-nama="k"></script>', t, count=1)
@@ -63,6 +63,16 @@ f.write_text(tampal(f.read_text(), [
     ("case 'ikut': tukar(f,c); break;", "case 'ikut': tukar(f,c); break; case 'replay': KBX.fav(f); break;"),
     ("<div class=\"flB\">", "<div class=\"flB\"><button type=\"button\" class=\"kbtF\" data-f=\"replay\" aria-label=\"Replay hari ni\">" + MAIN + "</button>"),
 ], 'follow.js'))
+
+# update dalam app Android: keluaran backtest-v... sahaja. Folder gambar pun berasingan daripada app Kiraan Gold
+f = K / 'popup.js'
+t = f.read_text()
+assert t.count('app-v') == 4 and t.count('KIRAAN-GOLD.apk') == 1, 'popup.js berubah, semak tampalan update'
+f.write_text(t.replace('app-v', 'backtest-v').replace('KIRAAN-GOLD.apk', 'KIRAAN-BACKTEST.apk'))
+for f in [K / 'index.html', *K.glob('*.js')]:
+    t = f.read_text()
+    if 'KIRAAN GOLD' in t:
+        f.write_text(t.replace('KIRAAN GOLD', 'KIRAAN BACKTEST'))
 
 # ---------- Replay ----------
 R = ROOT / 'replay'
