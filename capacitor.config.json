@@ -1,0 +1,12 @@
+{
+  "appId": "app.kiraanbacktest.android",
+  "appName": "KIRAAN BACKTEST",
+  "webDir": "www",
+  "backgroundColor": "#0b0e0d",
+  "android": {
+    "backgroundColor": "#0b0e0d",
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false
+  }
+}

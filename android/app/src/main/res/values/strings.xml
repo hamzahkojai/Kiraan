@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">KIRAAN BACKTEST</string>
+    <string name="title_activity_main">KIRAAN BACKTEST</string>
+    <string name="package_name">app.kiraanbacktest.android</string>
+    <string name="custom_url_scheme">app.kiraanbacktest.android</string>
+</resources>

@@ -1,0 +1,95 @@
+name: Build APK KIRAAN BACKTEST
+
+on:
+  push:
+    branches: [android-backtest]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-backtest
+  cancel-in-progress: true
+
+env:
+  # commit tetap dalam branch android-app: kunci tandatangan dan API key. Jangan tukar, nanti APK baru tak boleh install atas yang lama.
+  ASAL: f5b1273
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+
+      - name: Android SDK + terima lesen
+        run: |
+          SDKM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin 2>/dev/null | sort | tail -1)/sdkmanager
+          yes | "$SDKM" --licenses > /dev/null || true
+          echo "sdk.dir=$ANDROID_HOME" > android/local.properties
+
+      - name: Ambil app dari main, kunci dari android-app
+        run: |
+          set -euo pipefail
+          git fetch -q origin android-app --unshallow || git fetch -q origin android-app
+          git fetch -q origin main
+          git archive FETCH_HEAD kiraan-backtest | tar -x
+          rm -rf www && mv kiraan-backtest www && rm -rf www/alat www/BACA.md www/sw.js
+          git show "$ASAL:android/app/kiraan-release.jks" > android/app/kiraan-release.jks
+          KUNCI=$(git show "$ASAL:www/index.html" | grep -o 'id="akey" value="[^"]*"' | cut -d'"' -f4)
+          test -n "$KUNCI"; echo "::add-mask::$KUNCI"
+          K="$KUNCI" python3 -c "
+          import os
+          p='www/index.html'; s=open(p).read(); t='<script src=\"./app.js\"></script>'
+          i=s.index('<iframe'); assert t in s
+          open(p,'w').write(s[:i]+'<script>window.KBT_KUNCI=\"'+os.environ['K']+'\"</script>\n'+s[i:])"
+
+      - run: npm ci
+      - run: npx cap sync android
+
+      - name: Build APK (release, bertandatangan)
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Semak APK
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk KIRAAN-BACKTEST.apk
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          $BT/aapt2 dump badging KIRAAN-BACKTEST.apk | grep -E "^package|^application-label:|^launchable"
+          $BT/aapt2 dump badging KIRAAN-BACKTEST.apk | grep -q "package: name='app.kiraanbacktest.android'"
+          $BT/apksigner verify KIRAAN-BACKTEST.apk
+          unzip -l KIRAAN-BACKTEST.apk | grep -E "public/(index.html|app.js|kiraan/index.html|replay/index.html)"
+
+      # Baris "- ..." dalam mesej commit jadi senarai "apa yang baru" dalam popup update app
+      - name: Catatan versi
+        run: |
+          {
+            echo "APK KIRAAN BACKTEST (build ${GITHUB_RUN_NUMBER}). App berasingan, KIRAAN GOLD tak terusik."
+            echo "Download **KIRAAN-BACKTEST.apk** di bawah, buka dari phone dan Install."
+            echo
+            echo "## Yang baru"
+            git log -1 --pretty=%b | grep '^- ' || git log -1 --pretty='- %s'
+          } > nota-versi.md
+
+      # make_latest: false, supaya "latest" kekal KIRAAN GOLD
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: backtest-v1.0.${{ github.run_number }}
+          name: KIRAAN BACKTEST 1.0.${{ github.run_number }}
+          body_path: nota-versi.md
+          files: KIRAAN-BACKTEST.apk
+          make_latest: false
