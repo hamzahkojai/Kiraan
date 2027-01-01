@@ -1,6 +1,6 @@
 /* ===== BUKU BEZA =====
    Gambar match dibuka sebagai buku (selak) atau susunan kad, dengan simpan satu / satu beza / semua / poster.
-   Guna fungsi sedia ada dalam index.html: M, M_M1, H, dec, DRV, DRV_M1, loadDriveImg, _fetchBlob, kgNote, draw … */
+   Guna fungsi sedia ada dalam index.html: M, H, dec, DRV, DRV_M1, loadDriveImg, _fetchBlob, kgNote, draw … */
 (function(){
 'use strict';
 var D=document, R=D.documentElement, $id=function(i){return D.getElementById(i);};
@@ -11,15 +11,15 @@ var S={src:'M15',k:null,i:0,mode:'buku',L:[],G:{},from:null,open:false,busy:fals
 try{ S.mode=localStorage.getItem('kg_bukumod')==='susun'?'susun':'buku'; }catch(e){}
 
 // ---------- data ----------
-function groups(src){ var A=src==='M1'?M_M1:M, g={}; A.forEach(function(m){ var k=m.bk.toFixed(1); (g[k]=g[k]||[]).push(m); }); return g; }
-function curDate(){ return S.src==='M1'?CURDATE_M1:CURDATE; }
+function groups(src){ var A=M, g={}; A.forEach(function(m){ var k=m.bk.toFixed(1); (g[k]=g[k]||[]).push(m); }); return g; }
+function curDate(){ return CURDATE; }
 function todayImg(){
   if(S.src==='M15' && IMGURL) return {url:IMGURL};
   var id=DRV[curDate()]; return id?{fid:id}:null; }
 function nice(d){ var p=d.split('-'); return (+p[2])+' '+BULAN[+p[1]-1]+' '+p[0]; }
 function hari(d){ return HARI[new Date(d+'T00:00:00').getDay()]; }
 function thumb(id,w){ return 'https://drive.google.com/thumbnail?id='+id+'&sz=w'+w; }
-function bezaKini(){ if(S.src==='M1') return SB[CURDATE_M1]; return CURBZ!=null?CURBZ:SB[CURDATE]; }
+function bezaKini(){ return CURBZ!=null?CURBZ:SB[CURDATE]; }
 // tarikh tanpa gambar Drive: lukis candle dari data dalam app
 var hCache={};
 function hCanvas(m,W,Hh){
@@ -228,7 +228,7 @@ function noteHide(){ var d=$id('kgSaveNote'); if(d){ clearTimeout(d._t); d.style
 function sheetEl(){ var s=$id('bkS'); if(s) return s; s=D.createElement('div'); s.id='bkS'; s.innerHTML='<div class="bx"></div>'; D.body.appendChild(s);
   s.addEventListener('click',function(e){ var b=e.target.closest('button'); if(e.target===s){ if(!JOB) sheetHide(); return; } if(!b) return;
     if(b.dataset.s) doSave(b.dataset.s); else if(b.dataset.a==='cancel'){ if(JOB) JOB.stop=true; else sheetHide(); } }); return s; }
-function sheetShow(){ noteHide(); sheetEl(); if(JOB){ $id('bkS').classList.add('on'); return; } var A=S.src==='M1'?M_M1:M, bx=$id('bkS').firstChild, nt=native(), m=S.L[S.i];
+function sheetShow(){ noteHide(); sheetEl(); if(JOB){ $id('bkS').classList.add('on'); return; } var A=M, bx=$id('bkS').firstChild, nt=native(), m=S.L[S.i];
   var op=function(s,ic,t,d){ return '<button type="button" class="op" data-s="'+s+'">'+IC[ic]+'<div><b>'+t+'</b><span>'+d+'</span></div></button>'; };
   bx.innerHTML='<h3>Simpan gambar</h3>'+op('one','one','Gambar ni sahaja',nice(m.date)+', saiz asal')+
     op('grp','many','Semua beza '+S.k,S.L.length+' gambar, satu fail setiap tarikh')+
@@ -241,7 +241,7 @@ function prog(t,n,N,msg,btn){ var bx=sheetEl().firstChild; if(!bx.querySelector(
   bx.querySelector('h3').textContent=t; bx.querySelector('.a').textContent=n+' daripada '+N; bx.querySelector('.c').textContent=Math.round(n/N*100)+'%'; bx.querySelector('.bar i').style.transform='scaleX('+(n/N)+')'; bx.querySelector('p').textContent=msg||''; bx.querySelector('button').textContent=btn||'Batal'; }
 function noKey(){ kgNote(native()?'⚠️ Gambar tak dapat dimuat turun. Semak internet, lepas tu cuba lagi.':'⚠️ Isi API key Google dulu dalam <b>Sumber data</b> (tab Utama), baru gambar boleh disimpan.'); }
 async function doSave(w){
-  if(JOB) return; var A=S.src==='M1'?M_M1:M, m=S.L[S.i], sub=folder();
+  if(JOB) return; var A=M, m=S.L[S.i], sub=folder();
   if(w==='one'){ sheetHide(); await saveOne(m); return; }
   if(w==='post'){ await poster(S.L.slice(),sub); return; }
   await saveMany(w,A,sub); }
@@ -280,11 +280,11 @@ async function poster(L,sub){
   got.forEach(function(q){ q[1].close&&q[1].close(); }); JOB=null; sheetHide(); var h='✅ '+(pages>1?pages+' poster':'Poster')+' beza '+k+' dah siap<br><span style="color:var(--mut);font-size:.9em">'+(nt?'Gallery › KIRAAN GOLD':'Folder Downloads')+(fail?' · '+fail+' gambar tak dapat dimuat':'')+'</span>';
   if(nt) note1(h,uris,'Beza '+k); else kgNote(h); }
 
-// ================= PINTU MASUK (tab Utama & tab M15; src 'M1' = tab M15) =================
+// ================= PINTU MASUK (tab Utama) =================
 function fan(L){ var a=L.filter(function(m){return m.img;}).slice(0,3), h='<span class="bkFan" role="button" aria-label="Buka buku">'; for(var i=0;i<3;i++) h+='<i'+(a[i]?' data-bg="'+a[i].img+'"':'')+'></i>'; return h+'</span>'; }
 function folder3(L){ var a=L.filter(function(m){return m.img;}).slice(0,3), h='<span class="fd" aria-hidden="true">'; for(var i=2;i>=0;i--) h+='<i'+(a[i]?' data-bg="'+a[i].img+'"':'')+'></i>'; return h+'<b></b></span>'; }
 function dress(src){
-  var G=$id(src==='M1'?'mgrM1':'mgr'), g=groups(src), ks=Object.keys(g).sort(), cta=$id('bkCta'+src), N=(src==='M1'?M_M1:M).length;
+  var G=$id('mgr'), g=groups(src), ks=Object.keys(g).sort(), cta=$id('bkCta'+src), N=(M).length;
   if(!cta){ cta=D.createElement('div'); cta.id='bkCta'+src; cta.className='bkCta'; cta.setAttribute('role','button'); cta.tabIndex=0; G.parentNode.insertBefore(cta,G); cta.style.marginTop='12px'; cta.addEventListener('click',function(){ open(src,cta.dataset.k,cta.querySelector('.bkFan')); }); }
   cta.style.display=N?'flex':'none'; if(!N) return; deck(src,G); cta.dataset.k=ks[0]; var all=ks.reduce(function(a,k){return a.concat(g[k]);},[]); cta.innerHTML=fan(all)+'<div class="t"><b>Buka buku beza</b><span>'+N+' gambar. Selak, zoom dan simpan.</span></div><span class="g">›</span>';
   Array.prototype.forEach.call(G.querySelectorAll('.bkgrp'),function(d){ var sp=d.querySelector('summary>span'), k=(sp.textContent.match(/\d\.\d/)||[])[0]; if(!g[k]||d.querySelector('.fd')) return; sp.className='bkL'; sp.innerHTML=folder3(g[k])+'<span>BEZA '+k+'</span>';
@@ -302,10 +302,10 @@ function zput(c,sm){ var z=zof(c), im=media(c); if(z.s<1.02){ z.s=1; z.x=z.y=0; 
   im.style.transform=z.s===1?'':'translate('+(z.x*100).toFixed(3)+'%,'+(z.y*100).toFixed(3)+'%) scale('+z.s.toFixed(4)+')';
   c.classList.toggle('kz',z.s>1); var b=c.querySelector('.kzr'); if(z.s>1&&!b){ b=D.createElement('button'); b.type='button'; b.className='kzr'; b.setAttribute('aria-label','Saiz asal'); c.appendChild(b); } if(b){ b.style.display=z.s>1?'':'none'; b.innerHTML=z.s.toFixed(1)+'× '+IC.x; } }
 function sharp(c){ var im=media(c), id=im&&im.dataset.fid; if(!id||zof(c).s<1.3||im._hi) return; im._hi=1; var u=thumb(id,2200), h=new Image(); h.onload=function(){ if(im.isConnected&&h.naturalWidth>=im.naturalWidth){ im.src=u; } }; h.onerror=function(){ im._hi=0; }; h.src=u; }
-function find(c){ var src=c.dataset.src, A=src==='M1'?M_M1:M; return A.find(function(m){return m.date===c.dataset.d;}); }
+function find(c){ var src=c.dataset.src, A=M; return A.find(function(m){return m.date===c.dataset.d;}); }
 function ctx(c){ var m=find(c); if(!m||S.open||JOB) return null; S.src=c.dataset.src; S.G=groups(S.src); S.k=m.bk.toFixed(1); S.L=S.G[S.k]; S.i=S.L.indexOf(m); return m; }
 function deck(src,G){
-  var tag=String(src==='M1'?CURDATE_M1:CURDATE); if(zkTag[src]!==tag){ zkTag[src]=tag; Object.keys(ZK).forEach(function(k){ if(k.indexOf(src+'|')===0) delete ZK[k]; }); }
+  var tag=String(CURDATE); if(zkTag[src]!==tag){ zkTag[src]=tag; Object.keys(ZK).forEach(function(k){ if(k.indexOf(src+'|')===0) delete ZK[k]; }); }
   Array.prototype.forEach.call(G.querySelectorAll('.mc'),function(c){ var q=c.querySelector('.qfav'); if(!q||c.dataset.zk) return; c.dataset.src=src; c.dataset.d=q.dataset.mdate; c.dataset.zk=src+'|'+q.dataset.mdate;
     var b=D.createElement('button'); b.type='button'; b.className='kdl'; b.setAttribute('aria-label','Simpan gambar '+c.dataset.d); b.innerHTML=SVGD; c.insertBefore(b,q.nextSibling);
     if(zof(c).s>1){ zput(c); var im=media(c); im.addEventListener('load',function(){ sharp(c); }); } });
@@ -341,7 +341,7 @@ function kadBind(G){
     if(e.target.closest('.kdl')){ stop(); var m=find(c); if(!m||JOB) return; if(!S.open) S.src=c.dataset.src; saveOne(m); return; }
     if(e.target.closest('.kzr')){ stop(); zof(c).s=1; zput(c,true); return; }
     if(Date.now()<mute||(zof(c).s>1&&e.target===media(c))) stop(); },true); }
-['renderMatches','renderMatchesM1'].forEach(function(n){ var f=window[n], src=n==='renderMatches'?'M15':'M1'; if(typeof f!=='function') return; window[n]=function(){ var r=f.apply(this,arguments); try{ dress(src); }catch(e){ console.warn('buku',e); } return r; }; });
+['renderMatches'].forEach(function(n){ var f=window[n], src='M15'; if(typeof f!=='function') return; window[n]=function(){ var r=f.apply(this,arguments); try{ dress(src); }catch(e){ console.warn('buku',e); } return r; }; });
 
 window.BUKU={lukis:hUrl,simpan:function(src,m){ if(JOB) return; if(!S.open) S.src=src; saveOne(m); },
   // untuk vs.js: tulis satu fail (Gallery dalam app, Downloads dalam web)
