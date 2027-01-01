@@ -189,11 +189,11 @@ async function simpanDua(b){
   }catch(e){ kgNote('⚠️ Gagal simpan: '+esc(e.message||err)); }
   finally{ SIBUK=false; b.classList.remove('sb'); } }
 
-// ---------- dari folder beza (Utama & tab M15) ----------
+// ---------- dari folder beza (Utama) ----------
 function item(src,m,c){ var im=c&&c.querySelector('img'); return {kunci:m.date,tajuk:nice(m.date),sub:'beza '+esc(m.beza)+' · selisih '+esc(m.sel)+(m.dir?' · <span class="'+(m.dir==='B'?'up':'dn')+'" style="display:inline">'+(m.dir==='B'?'▲ Naik':'▼ Turun')+'</span>':''),
   id:m.img||null,dom:im,pendek:pendek(m.date),ambil:function(){ return m.img?GBR.penuh(m.img,{segera:1}):BUKU.lukis(m); },
   info:'beza '+m.beza+' · selisih '+m.sel,dir:m.dir,nama:BUKU.nama(src,m),fail:function(){ return BUKU.blob(m); },ada:function(){ return FAVUI.has(src,m); },fav:function(b,gb){ FAVUI.tap({src:src,m:m,star:b,from:V.sx<1.05?gb:null,done:function(){ b.classList.toggle('on',FAVUI.has(src,m)); }}); b.classList.toggle('on',true); }}; }
-function grid(c){ var src=c.closest('#mgrM1')?'M1':'M15', C=[].slice.call(c.parentNode.querySelectorAll('.mc')), A=src==='M1'?M_M1:M, L=C.map(function(x){ var m=A.find(function(y){return y.date===x.dataset.d;}); return m&&item(src,m,x); }); if(L.indexOf(undefined)>=0) return;
+function grid(c){ var src='M15', C=[].slice.call(c.parentNode.querySelectorAll('.mc')), A=M, L=C.map(function(x){ var m=A.find(function(y){return y.date===x.dataset.d;}); return m&&item(src,m,x); }); if(L.indexOf(undefined)>=0) return;
   kgPilih(c); buka({L:L,i:C.indexOf(c),from:c.querySelector('img'),live:src==='M15',
     balik:function(i){ var x=C[i]; if(!x.isConnected) return null; kgPilih(x); var r=x.getBoundingClientRect(), p=src==='M15'?pin().getBoundingClientRect().bottom:60, n=$id('bnav').getBoundingClientRect().top; if(r.top<p+4||r.bottom>n) scrollBy({top:r.top-p-14,behavior:'instant'}); if(x.classList.contains('kz')) return null; return x.querySelector('img'); },
     tutup:function(i){ if(src==='M15'){ var m=M.find(function(y){return y.date===C[i].dataset.d;}); if(m) draw(m); } }}); }
