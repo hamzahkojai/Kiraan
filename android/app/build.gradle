@@ -14,8 +14,8 @@ android {
         applicationId "app.kiraanbacktest.android"
         minSdkVersion rootProject.ext.minSdkVersion
         // versionCode naik sendiri ikut nombor build GitHub Actions (supaya APK baru boleh install atas yang lama)
-        versionCode (System.getenv("GITHUB_RUN_NUMBER") ? System.getenv("GITHUB_RUN_NUMBER").toInteger() + 1 : 1)
-        versionName "1.0." + (System.getenv("GITHUB_RUN_NUMBER") ?: "0")
+        versionCode (System.getenv("BINAAN") ? System.getenv("BINAAN").toInteger() + 1 : 1)
+        versionName "1.0." + (System.getenv("BINAAN") ?: "0")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

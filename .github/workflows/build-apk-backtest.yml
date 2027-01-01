@@ -21,6 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
+      # nombor sambung dari 1.0.31, yang dibina masa fail ni masih berkongsi kiraan dengan app KIRAAN GOLD
+      - run: echo "BINAAN=$((GITHUB_RUN_NUMBER + 31))" >> "$GITHUB_ENV"
+
       - uses: actions/checkout@v5
 
       - uses: actions/setup-node@v5
@@ -78,7 +81,7 @@ jobs:
       - name: Catatan versi
         run: |
           {
-            echo "APK KIRAAN BACKTEST (build ${GITHUB_RUN_NUMBER}). App berasingan, KIRAAN GOLD tak terusik."
+            echo "APK KIRAAN BACKTEST (build ${BINAAN}). App berasingan, KIRAAN GOLD tak terusik."
             echo "Download **KIRAAN-BACKTEST.apk** di bawah, buka dari phone dan Install."
             echo
             echo "## Yang baru"
@@ -88,8 +91,8 @@ jobs:
       # make_latest: false, supaya "latest" kekal KIRAAN GOLD
       - uses: softprops/action-gh-release@v2
         with:
-          tag_name: backtest-v1.0.${{ github.run_number }}
-          name: KIRAAN BACKTEST 1.0.${{ github.run_number }}
+          tag_name: backtest-v1.0.${{ env.BINAAN }}
+          name: KIRAAN BACKTEST 1.0.${{ env.BINAAN }}
           body_path: nota-versi.md
           files: KIRAAN-BACKTEST.apk
           make_latest: false
