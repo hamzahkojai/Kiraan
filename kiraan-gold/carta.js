@@ -10,7 +10,12 @@ function ls(k,v){ try{ if(v===undefined) return localStorage.getItem(k); v===nul
 function nilai(i){ var e=$id(i); return e?e.value.trim():''; }
 // ---------- masa server ----------
 function server(){ var p={}; new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Athens',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(x){ p[x.type]=+x.value; }); return Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)/1000; }
-function buka(s){ var d=new Date(s*1000), h=d.getUTCHours()*60+d.getUTCMinutes(), w=d.getUTCDay(); return w>0&&w<6&&h>=80&&h<1435; }
+function cuti(d){ return !!(window.KGW&&KGW.tutup(d)); }   // hujung minggu, Krismas, Tahun Baru, Good Friday (waktu.js)
+// hari market tutup awal (lebih kurang 20:00 server): malam Krismas, malam Tahun Baru dan cuti Amerika
+function awal(d){ var x=new Date(d+'T00:00Z'), b=x.getUTCMonth()+1, h=x.getUTCDate(), w=x.getUTCDay(), n=Math.ceil(h/7), m=d.slice(5);
+  if(['12-24','12-31','06-19','07-03','07-04'].indexOf(m)>=0) return true;
+  return w===1&&(((b===1||b===2)&&n===3)||(b===5&&h>24)||(b===9&&n===1))||b===11&&((w===4&&n===4)||(w===5&&h>22&&h<30)); }
+function buka(s){ var x=new Date(s*1000), h=x.getUTCHours()*60+x.getUTCMinutes(), w=x.getUTCDay(), d=x.toISOString().slice(0,10); return w>0&&w<6&&h>=80&&h<(awal(d)?1200:1435)&&!cuti(d); }
 function segar(){ if(!data) return false; var s=server(); return !buka(s)||s-data.c[data.c.length-1][0]<2400; }   // masa market buka: candle terakhir mesti < 40 minit
 function sedia(){ return !!(data&&segar()&&window.LightweightCharts); }
 // ---------- data ----------
@@ -32,7 +37,7 @@ D.addEventListener('visibilitychange',function(){ if(!D.hidden&&jam) muat(); });
 function kiraHari(){ var L=[], k='', n=[]; data.c.forEach(function(c,i){ var d=new Date(c[0]*1000).toISOString().slice(0,10); if(d!==k){ if(L.length) n.push(i-L[L.length-1].i); k=d; L.push({i:i,d:d}); } });
   if(L.length>1&&n[0]<n[1]*.7) L.shift();   // hari pertama terpotong: garisan dia bukan permulaan hari
   n=n.slice(1).sort(function(a,b){return a-b;}); W92=n.length?n[n.length>>1]:92; var a=L[L.length-1]; L[L.length-1].kini=1;
-  for(var j=1,x=new Date(a.d+'T00:00Z');j<=3;j++){ do{ x.setUTCDate(x.getUTCDate()+1); }while(x.getUTCDay()%6===0); L.push({i:a.i+j*W92,d:x.toISOString().slice(0,10),depan:1}); }
+  for(var j=1,x=new Date(a.d+'T00:00Z');j<=3;j++){ do{ x.setUTCDate(x.getUTCDate()+1); }while(x.getUTCDay()%6===0||cuti(x.toISOString().slice(0,10))); L.push({i:a.i+j*W92,d:x.toISOString().slice(0,10),depan:1}); }
   L.forEach(function(h){ var y=new Date(h.d+'T00:00Z'); h.p=y.getUTCDate()+' '+BL[y.getUTCMonth()]; h.n=HR[y.getUTCDay()]+' '+h.p; h.s=String(y.getUTCDate()); }); hari=L; }
 // ---------- lukisan: jalur hari, garisan pemisah, nama hari di atas, tarikh emas di paksi ----------
 var GOLD='#ffcf4d', FT="Inter,'Segoe UI',system-ui,sans-serif";
