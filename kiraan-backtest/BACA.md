@@ -1,0 +1,21 @@
+# KIRAAN BACKTEST
+
+App baru: Kiraan Gold + Backtest Gold dalam satu. https://hamzahkojai.github.io/Kiraan/kiraan-backtest/
+
+Dua app asal (`../kiraan-gold/`, APK di branch `android-app`, dan repo Backtest) **cuma dibaca**. Jangan ubah mereka dari sini.
+
+## Susunan
+- `index.html` + `app.js`: cangkerang. Dua iframe (`kiraan/`, `replay/`), tukar skrin, butang back, pasang app, update.
+- `kiraan/`, `replay/`, `sw.js`: **dijana**. Jangan edit dengan tangan.
+- `alat/tambah/`: kod sambungan. `pra.js` asingkan simpanan (awalan `kbt_k_` dan `kbt_r_`), `kiraan-tambah.*` butang Replay, `replay-tambah.*` beza ikut Sheet, senarai hari sama beza, panel chart ikut.
+- `alat/bina.py`: salin dua app asal dan tampal sambungan. Berhenti dengan ralat kalau app asal dah berubah di tempat yang ditampal.
+
+## Keluarkan versi baru
+1. Ubah `alat/tambah/` atau `alat/bina.py`, naikkan `alat/VERSI`.
+2. `python3 alat/bina.py <folder repo Backtest>` (kemas kini dari Kiraan Gold / Backtest Gold pun guna arahan sama).
+3. Push ke `main`. Nama cache ikut kandungan, jadi update sampai sendiri.
+
+## Peraturan
+- Tiada intai: beza disorok sampai candle kiraan tutup (10:15; 12:15 untuk musim sejuk sejak 2026), hari dalam senarai mesti tamat (D sampai D+2) sebelum hari replay, dan panel ikut dipotong pada awal hari replay.
+- Sync online (Apps Script) dimatikan supaya data tak bercampur dengan app Kiraan Gold. Pindah data guna Export/Import.
+- API key Google tak disimpan dalam kod. Kosong = app baca yang pernah diisi dalam Kiraan Gold web di phone sama.

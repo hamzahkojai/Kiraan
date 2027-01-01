@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "KIRAAN BACKTEST",
+  "short_name": "Kiraan Backtest",
+  "lang": "ms",
+  "description": "Kiraan Gold dan replay gold M15 dalam satu app: cari hari sama beza, lepas tu backtest candle demi candle.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0e0d",
+  "theme_color": "#0b0e0d",
+  "prefer_related_applications": false,
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
