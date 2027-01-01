@@ -53,7 +53,8 @@ f = K / 'vs.js'
 f.write_text(tampal(f.read_text(), [
     ('return {kunci:m.date,', 'return {hari:CURDATE,kunci:m.date,'),
     ('return {kunci:f.match,', 'return {hari:f.today,kunci:f.match,'),
-    ('key:X.L[X.i].kunci,', 'key:X.L[X.i].kunci,hari:X.L[X.i].hari,'),
+    ('key:X.L[X.i].kunci,', 'key:X.L[X.i].kunci,hari:X.L[X.i].hari,L:X.L,'),
+    ('window.VS={banding:', 'window.VS={itemFav:itemFav,banding:'),
 ], 'vs.js'))
 
 MAIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>'
