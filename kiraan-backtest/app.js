@@ -16,12 +16,14 @@ function warna(){ try{ var m=(kini==='replay'?R:K).contentDocument.querySelector
 
 // ---------- butang back ----------
 // CloseWatcher terikat pada frame yang tengah difokus, jadi setiap bahagian ada penjaga sendiri. Chrome lama: guna history.
-var CW='CloseWatcher' in window, langkau=false;
+var C=window.Capacitor, APP=C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.App||null;   // APP = app Android
+var CW=!APP&&'CloseWatcher' in window;
+if(APP) APP.addListener('backButton',function(){ back(); });
 function back(){ if(kini==='replay'){ var w=R.contentWindow; if(!(w.BTX&&w.BTX.back())) tunjuk('kiraan'); return; } var k=window.KBT.kiraan(); if(k) k.back(); }
 function jaga(f){ if(!CW||!f||!f.CloseWatcher) return; try{ var a=W.get(f); if(a) a.destroy(); a=new f.CloseWatcher(); a.onclose=function(){ W.delete(f); if(keluarDah) return; back(); jaga((kini==='replay'?R:K).contentWindow); }; W.set(f,a); }catch(e){ W.delete(f); } }
-function kawal(){ if(!CW&&!(history.state&&history.state.kbt==='kawal')) try{ history.pushState({kbt:'kawal'},''); }catch(e){} }
-if(!CW){ try{ history.replaceState({kbt:'asas'},''); }catch(e){} kawal(); addEventListener('popstate',function(e){ if(!(e.state&&e.state.kbt==='asas')||keluarDah) return; back(); kawal(); }); }
-function keluar(){ keluarDah=true; W.forEach(function(a){ try{ a.destroy(); }catch(e){} }); W.clear(); if(!CW) history.back(); try{ window.close(); }catch(e){} setTimeout(function(){ nota('Swipe back untuk tutup'); },400); }
+function kawal(){ if(!APP&&!CW&&!(history.state&&history.state.kbt==='kawal')) try{ history.pushState({kbt:'kawal'},''); }catch(e){} }
+if(!APP&&!CW){ try{ history.replaceState({kbt:'asas'},''); }catch(e){} kawal(); addEventListener('popstate',function(e){ if(!(e.state&&e.state.kbt==='asas')||keluarDah) return; back(); kawal(); }); }
+function keluar(){ if(APP){ APP.exitApp(); return; } keluarDah=true; W.forEach(function(a){ try{ a.destroy(); }catch(e){} }); W.clear(); if(!CW) history.back(); try{ window.close(); }catch(e){} setTimeout(function(){ nota('Swipe back untuk tutup'); },400); }
 function sentuh(f){ f.addEventListener('pointerdown',function(){ keluarDah=false; if(CW){ if(!W.get(f)) jaga(f); } else kawal(); },{passive:true,capture:true}); }
 
 // ---------- nota kecil ----------
@@ -36,7 +38,7 @@ addEventListener('appinstalled',function(){ ev=null; [K,R].forEach(function(f){ 
 function hantarPasang(){ if(!ev) return; [K,R].forEach(function(f){ var w=f.contentWindow; if(!w||!w.KBT||w.__pasang===ev) return; w.__pasang=ev; var e=new w.Event('beforeinstallprompt',{cancelable:true}), a=ev; e.prompt=function(){ return a.prompt(); }; e.userChoice=a.userChoice; w.dispatchEvent(e); }); }
 
 // ---------- luar talian dan update ----------
-if('serviceWorker' in navigator&&window.isSecureContext){ var S=navigator.serviceWorker, ada=!!S.controller;
+if(!APP&&'serviceWorker' in navigator&&window.isSecureContext){ var S=navigator.serviceWorker, ada=!!S.controller;
   S.addEventListener('controllerchange',function(){ if(!ada){ ada=true; return; } nota('Versi baru dah sedia','Guna',function(){ location.reload(); }); });
   S.register('./sw.js',{updateViaCache:'none'}).then(function(r){ D.addEventListener('visibilitychange',function(){ if(!D.hidden) r.update().catch(function(){}); }); }).catch(function(){}); }
 })();

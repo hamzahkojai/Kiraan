@@ -19,3 +19,7 @@ Dua app asal (`../kiraan-gold/`, APK di branch `android-app`, dan repo Backtest)
 - Tiada intai: beza disorok sampai candle kiraan tutup (10:15; 12:15 untuk musim sejuk sejak 2026), hari dalam senarai mesti tamat (D sampai D+2) sebelum hari replay, dan panel ikut dipotong pada awal hari replay.
 - Sync online (Apps Script) dimatikan supaya data tak bercampur dengan app Kiraan Gold. Pindah data guna Export/Import.
 - API key Google tak disimpan dalam kod. Kosong = app baca yang pernah diisi dalam Kiraan Gold web di phone sama.
+
+## APK Android
+Branch `android-backtest` (pakej `app.kiraanbacktest.android`, tag `backtest-v1.0.N`, tak pernah jadi "latest"). Push ke branch tu = bina APK dari folder ni dalam `main`. Jadi: merge ke `main` dulu, lepas tu push ke `android-backtest`.
+Plugin Capacitor cuma menjawab bingkai utama; `pra.js` pinjam jambatan cangkerang untuk dua iframe.

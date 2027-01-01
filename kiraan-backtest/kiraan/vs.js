@@ -181,10 +181,10 @@ async function simpanDua(b){
       if(!kgIsNative()&&L) await new Promise(function(z){ setTimeout(z,500); });
       var r2=await BUKU.tulis(bb,t.nama.replace(/^Favorit_.*_vs_/,'Favorit_')+(g.live?'_vs_'+hari:'_zoom')+'_'+g.jam.replace(':','')+two(d.getSeconds())); if(r2){ uris.push(r2.uri); bila=r2.where; } L+=2; url=URL.createObjectURL(bb); }
     if(!L){ BUKU.tiada(); return; }
-    var kecik=function(h){ return '<span style="display:block;color:var(--mut);font-size:.9em;margin-top:2px">'+h+'</span>'; }, di=!kgIsNative()?'Downloads':bila==='Pictures'?'Gallery › KIRAAN GOLD':'My Files › Documents › KIRAAN GOLD';
+    var kecik=function(h){ return '<span style="display:block;color:var(--mut);font-size:.9em;margin-top:2px">'+h+'</span>'; }, di=!kgIsNative()?'Downloads':bila==='Pictures'?'Gallery › KIRAAN BACKTEST':'My Files › Documents › KIRAAN BACKTEST';
     var h=L===3?'✅ 2 gambar dah simpan'+kecik((g.live?'Banding + original':'Yang di-zoom + original')+' · '+di):L===2?'✅ Gambar banding dah simpan'+kecik('Original tak dapat dimuat turun. Semak internet, tekan sekali lagi.'):'✅ Original dah simpan'+kecik(di);
     if(live&&!g.live) h+=kecik(kgIsNative()?'Chart market tak dapat ditangkap.':'Chart market cuma boleh disimpan dari app Android.');
-    BUKU.nota('<span style="display:flex;gap:12px;align-items:center">'+(url?'<img src="'+url+'" alt="" style="width:46px;height:62px;object-fit:cover;object-position:top;border-radius:8px;flex:0 0 auto">':'')+'<span>'+h+'</span></span>',uris,'KIRAAN GOLD '+t.tajuk);
+    BUKU.nota('<span style="display:flex;gap:12px;align-items:center">'+(url?'<img src="'+url+'" alt="" style="width:46px;height:62px;object-fit:cover;object-position:top;border-radius:8px;flex:0 0 auto">':'')+'<span>'+h+'</span></span>',uris,'KIRAAN BACKTEST '+t.tajuk);
     if(url) setTimeout(function(){ URL.revokeObjectURL(url); },12000);
   }catch(e){ kgNote('⚠️ Gagal simpan: '+esc(e.message||err)); }
   finally{ SIBUK=false; b.classList.remove('sb'); } }

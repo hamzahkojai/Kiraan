@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <script>/* app Android (Capacitor)? */try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform())document.documentElement.classList.add('native')}catch(e){}</script>
-<title>KIRAAN GOLD</title>
+<title>KIRAAN BACKTEST</title>
 
 <link rel="stylesheet" href="./buku.css">
 <link rel="stylesheet" href="./fav.css">
@@ -16,7 +16,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="KIRAAN GOLD">
+<meta name="apple-mobile-web-app-title" content="KIRAAN BACKTEST">
 <link rel="icon" type="image/png" sizes="32x32" href="./icon-32.png">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
 <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
@@ -148,7 +148,7 @@
   .kgpre{white-space:pre-wrap;font-family:'JetBrains Mono',monospace;font-size:.74em;color:var(--mut);line-height:1.5}
 </style>
 <style id="kgSoft">
-/* ===================== KIRAAN GOLD · TEMA SOFT =====================
+/* ===================== KIRAAN BACKTEST · TEMA SOFT =====================
    html.soft      = komponen soft (bucu bulat, bayang lembut, pil mint)
    html.soft.dk   = Soft Gelap (default — jimat bateri OLED, selesa malam)
    html.anim      = animasi hidup (dimatikan kalau phone set "kurangkan gerakan") */
@@ -574,7 +574,7 @@ html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:v
 </div><!-- /pane-jurnal -->
 
 <div id="pane-lain" class="tabPane" style="display:none">
-<div class="card" id="kgVerCard" style="display:none"><div><div id="kgVerN">KIRAAN GOLD</div><div id="kgVerS" aria-live="polite"></div></div><button type="button" id="kgVerB">Semak update</button></div>
+<div class="card" id="kgVerCard" style="display:none"><div><div id="kgVerN">KIRAAN BACKTEST</div><div id="kgVerS" aria-live="polite"></div></div><button type="button" id="kgVerB">Semak update</button></div>
 
 <div class="card" id="kgSyncCard">
   <div style="font-weight:700;font-size:.9em;color:var(--gold);margin-bottom:6px">☁️ Simpan online (favorit &amp; jurnal)</div>
@@ -710,7 +710,7 @@ document.querySelectorAll('.bnavBtn').forEach(btn=>{
   var M=(!reduced&&window.Motion&&window.Motion.animate)?window.Motion:null;
   // app Android: kalau WebView lama tak bagi saiz bar status, guna anggaran
   if(R.classList.contains('native')){ try{ var pr=D.createElement('div'); pr.style.cssText='position:fixed;top:0;height:env(safe-area-inset-top,0px);height:max(env(safe-area-inset-top,0px),var(--safe-area-inset-top,0px));visibility:hidden';
-    D.body.appendChild(pr); var hh=pr.getBoundingClientRect().height; pr.remove(); if(hh<1) R.style.setProperty('--kg-sat','28px'); }catch(e){} }
+    D.body.appendChild(pr); var hh=pr.getBoundingClientRect().height; pr.remove(); if(hh<1) R.style.setProperty('--kg-sat','0px'); }catch(e){} }
   if(M) R.classList.add('mo');
   var SPR={type:'spring',stiffness:620,damping:30}, BOUNCE={type:'spring',stiffness:440,damping:12,mass:.7},
       SOFT={type:'spring',stiffness:280,damping:26};
@@ -1453,7 +1453,7 @@ function closeAnyModal(){
 }
 window.addEventListener('popstate', closeAnyModal);
 
-// ===== Simpan fail: web = download biasa; app Android = Documents/KIRAAN GOLD (nampak dalam Gallery/My Files) =====
+// ===== Simpan fail: web = download biasa; app Android = Documents/KIRAAN BACKTEST (nampak dalam Gallery/My Files) =====
 function kgIsNative(){ return document.documentElement.classList.contains('native'); }
 function kgPlug(n){ try{ return window.Capacitor&&(Capacitor.Plugins&&Capacitor.Plugins[n]||(Capacitor.registerPlugin&&Capacitor.registerPlugin(n))); }catch(e){ return null; } }
 function kgBlobToB64(b){ return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(String(r.result).split(',')[1]); r.onerror=rej; r.readAsDataURL(b); }); }
@@ -1469,11 +1469,11 @@ async function kgSaveFile(src, name){
   const blob = src instanceof Blob ? src : await (await fetch(src)).blob();
   if(kgIsNative()){
     const FS=kgPlug('Filesystem'); if(!FS) throw new Error('Filesystem plugin tiada');
-    const data=await kgBlobToB64(blob), path='KIRAAN GOLD/'+name.replace(/[\\/:*?"<>|]/g,'_');
+    const data=await kgBlobToB64(blob), path='KIRAAN BACKTEST/'+name.replace(/[\\/:*?"<>|]/g,'_');
     try{ const p=await FS.checkPermissions(); if(p&&p.publicStorage&&p.publicStorage!=='granted') await FS.requestPermissions(); }catch(e){}
     const r=await FS.writeFile({path, data, directory:'DOCUMENTS', recursive:true});
     const SH=kgPlug('Share');
-    kgNote('✅ Disimpan HD<br><span style="color:var(--mut);font-size:.9em">Documents › KIRAAN GOLD › '+name+'</span>',
+    kgNote('✅ Disimpan HD<br><span style="color:var(--mut);font-size:.9em">Documents › KIRAAN BACKTEST › '+name+'</span>',
       SH?[['Kongsi',()=>{ try{ SH.share({title:name, files:[r.uri]}); }catch(e){} }]]:[]);
     return r.uri;
   }
@@ -2488,7 +2488,7 @@ if('serviceWorker' in navigator && !document.documentElement.classList.contains(
   modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:100000;'+
     'display:none;align-items:center;justify-content:center;padding:20px';
   modal.innerHTML = `<div style="background:#161b24;border:1px solid #232a38;border-radius:14px;padding:20px;max-width:320px;color:#e8eef7;font-family:Segoe UI,system-ui,sans-serif;text-align:center">
-      <div style="font-weight:700;color:#f0b93d;margin-bottom:10px;font-size:15px">Install KIRAAN GOLD</div>
+      <div style="font-weight:700;color:#f0b93d;margin-bottom:10px;font-size:15px">Install KIRAAN BACKTEST</div>
       <div style="font-size:13px;line-height:1.6;margin-bottom:14px">
         1. Tekan butang <b>Share</b> (kotak + anak panah) kat Safari<br>
         2. Scroll & pilih <b>"Add to Home Screen"</b><br>
@@ -3089,7 +3089,7 @@ try{reduced=window.matchMedia('(prefers-reduced-motion: reduce)').matches}catch(
 function build(){
   var st=document.createElement('style');st.id='kgWelCss';st.textContent=CSS;document.head.appendChild(st);
   el=document.createElement('div');el.id='kgWel';
-  el.innerHTML='<div id="kgWelTop"><span>KIRAAN GOLD</span><a href="#" id="kgWelSkip">Langkau ›</a></div><div id="kgWelCv"></div>'+
+  el.innerHTML='<div id="kgWelTop"><span>KIRAAN BACKTEST</span><a href="#" id="kgWelSkip">Langkau ›</a></div><div id="kgWelCv"></div>'+
    '<div id="kgWelBody"><h1 id="kgWelH" class="kgWelT"></h1><p id="kgWelP" class="kgWelT"></p>'+
    '<button type="button" id="kgWelGo">MASUK APP →</button><div><div id="kgWelPill"><span id="kgWelThumb"></span>'+
    SLIDES.map(function(s,i){return '<button type="button" data-i="'+i+'">'+s.k+'</button>'}).join('')+'</div></div>'+
@@ -3193,7 +3193,7 @@ addBtn();
 })();
 </script>
 <script id="kgScanJs">
-/* ===== KIRAAN GOLD · SCAN BENTUK =====
+/* ===== KIRAAN BACKTEST · SCAN BENTUK =====
    Upload screenshot chart hari ini -> tukar candle jadi garisan harga ->
    banding dengan SEMUA tarikh dalam senarai beza hari tu (M) guna data candle H.
    Guna fungsi sedia ada: H, dec, rsm, dst, M, SORTBY, renderMatches, CURDATE, SB. */

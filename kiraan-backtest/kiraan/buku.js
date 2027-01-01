@@ -210,9 +210,9 @@ async function getBlob(m,segera){   // m.img = id Drive; tanpa gambar → lukis 
   if(!b&&native()) b=await viaNative(m.img);
   if(b) GBR.simpan(m.img,b); else b=await GBR.salinan(m.img);
   return b; }
-// tulis ke Gallery: Pictures/KIRAAN GOLD, kalau telefon tak bagi → Documents/KIRAAN GOLD
+// tulis ke Gallery: Pictures/KIRAAN BACKTEST, kalau telefon tak bagi → Documents/KIRAAN BACKTEST
 async function put(blob,name,sub){
-  var FS=kgPlug('Filesystem'), data=await kgBlobToB64(blob), p='KIRAAN GOLD/'+(sub?sub+'/':'')+name;
+  var FS=kgPlug('Filesystem'), data=await kgBlobToB64(blob), p='KIRAAN BACKTEST/'+(sub?sub+'/':'')+name;
   if(!put.ok){ put.ok=true; try{ var q=await FS.checkPermissions(); if(q&&q.publicStorage&&q.publicStorage!=='granted') await FS.requestPermissions(); }catch(e){} }
   try{ var r=await FS.writeFile({path:'Pictures/'+p,data:data,directory:'EXTERNAL_STORAGE',recursive:true}); return {uri:r.uri,where:'Pictures'}; }
   catch(e){ var r2=await FS.writeFile({path:p,data:data,directory:'DOCUMENTS',recursive:true}); return {uri:r2.uri,where:'Documents'}; } }
@@ -234,7 +234,7 @@ function sheetShow(){ noteHide(); sheetEl(); if(JOB){ $id('bkS').classList.add('
     op('grp','many','Semua beza '+S.k,S.L.length+' gambar, satu fail setiap tarikh')+
     op('all','all','Semua beza 0.0 – 0.9',A.length+' gambar, nama fail ikut beza dan tarikh')+
     op('post','post','Poster beza '+S.k,'Semua tarikh dalam satu gambar, senang hantar ke Telegram atau WhatsApp')+
-    '<div class="wh">'+(nt?'Masuk Gallery, album <b>KIRAAN GOLD</b>.':'Masuk folder Downloads. Bila banyak, jadi satu fail zip.')+'</div>';
+    '<div class="wh">'+(nt?'Masuk Gallery, album <b>KIRAAN BACKTEST</b>.':'Masuk folder Downloads. Bila banyak, jadi satu fail zip.')+'</div>';
   $id('bkS').classList.add('on'); if(anim) bx.animate([{transform:'translateY(70px)',opacity:0},{transform:'none',opacity:1}],{duration:320,easing:SPRING}); }
 function sheetHide(){ var s=$id('bkS'); s&&s.classList.remove('on'); }
 function prog(t,n,N,msg,btn){ var bx=sheetEl().firstChild; if(!bx.querySelector('.pr')) bx.innerHTML='<h3></h3><div class="pr"><div class="ln"><span class="a"></span><span class="c"></span></div><div class="bar"><i></i></div><p></p><button type="button" data-a="cancel"></button></div>';
@@ -246,7 +246,7 @@ async function doSave(w){
   if(w==='post'){ await poster(S.L.slice(),sub); return; }
   await saveMany(w,A,sub); }
 async function saveOne(m){ kgNote('⏳ Menyimpan '+nice(m.date)+'…'); var b=await getBlob(m); if(!b){ noKey(); return; } var n=fname(m,extOf(b));
-    try{ if(native()){ var r=await put(b,n,''); note1('✅ Dah simpan<br><span style="color:var(--mut);font-size:.9em">Gallery › KIRAAN GOLD › '+n+'</span>',[r.uri],n); } else { dl(b,n); kgNote('✅ Dah simpan dalam Downloads<br><span style="color:var(--mut);font-size:.9em">'+n+'</span>'); } }catch(e){ kgNote('⚠️ Gagal simpan: '+e.message); } }
+    try{ if(native()){ var r=await put(b,n,''); note1('✅ Dah simpan<br><span style="color:var(--mut);font-size:.9em">Gallery › KIRAAN BACKTEST › '+n+'</span>',[r.uri],n); } else { dl(b,n); kgNote('✅ Dah simpan dalam Downloads<br><span style="color:var(--mut);font-size:.9em">'+n+'</span>'); } }catch(e){ kgNote('⚠️ Gagal simpan: '+e.message); } }
 async function saveMany(w,A,sub){
   var L=(w==='all'?A:S.L).slice(), title=w==='all'?'Simpan semua beza':'Simpan beza '+S.k, J=JOB={stop:false}, zip=native()?null:zipper(), ok=0, bad=[], done=0, next=0, where='Pictures', lock=Promise.resolve();
   prog(title,0,L.length,'Jangan tutup app sampai siap.');
@@ -256,9 +256,9 @@ async function saveMany(w,A,sub){
       done++; prog(title,done,L.length,'Jangan tutup app sampai siap.'); if(done>=6&&!ok){ J.stop=true; J.fail=true; } } }
   await Promise.all([work(),work(),work()]); await lock; JOB=null;
   if(J.fail||(!ok&&!J.stop)){ sheetHide(); noKey(); return; }
-  if(zip&&ok) dl(zip.done(),safe('KIRAAN GOLD '+sub+(w==='all'?'':' beza '+S.k))+'.zip');
+  if(zip&&ok) dl(zip.done(),safe('KIRAAN BACKTEST '+sub+(w==='all'?'':' beza '+S.k))+'.zip');
   if(J.stop&&!ok){ sheetHide(); return; }
-  prog(J.stop?'Dihentikan':'Siap',ok,L.length,ok+' gambar disimpan. '+(zip?'Fail zip ada dalam Downloads. Buka dengan My Files, tekan Extract.':(where==='Pictures'?'Buka Gallery, album "'+sub+'".':'Buka My Files › Documents › KIRAAN GOLD › '+sub+'.'))+(bad.length?' '+bad.length+' tak dapat dimuat: '+bad.slice(0,6).join(', ')+(bad.length>6?' …':''):''),'Tutup'); }
+  prog(J.stop?'Dihentikan':'Siap',ok,L.length,ok+' gambar disimpan. '+(zip?'Fail zip ada dalam Downloads. Buka dengan My Files, tekan Extract.':(where==='Pictures'?'Buka Gallery, album "'+sub+'".':'Buka My Files › Documents › KIRAAN BACKTEST › '+sub+'.'))+(bad.length?' '+bad.length+' tak dapat dimuat: '+bad.slice(0,6).join(', ')+(bad.length>6?' …':''):''),'Tutup'); }
 function note1(h,uris,t){ var SH=kgPlug('Share'); kgNote(h,SH?[['Kongsi',function(){ try{ SH.share({title:t,files:uris}); }catch(e){} }]]:[]); }
 
 // poster: semua tarikh satu beza dalam satu gambar panjang (24 setiap keping)
@@ -277,7 +277,7 @@ async function poster(L,sub){
       var b=await new Promise(function(r){ c.toBlob(r,'image/jpeg',.94); }); if(!b) throw new Error('gambar terlalu besar'); name='Poster_beza_'+k+'_'+curDate()+(pages>1?'_'+(p+1):'')+'.jpg';
       if(nt) uris.push((await put(b,name,'')).uri); else dl(b,name); c.width=c.height=1; await _sleep(150); } }
   catch(e){ JOB=null; sheetHide(); kgNote('⚠️ Gagal buat poster: '+e.message); return; }
-  got.forEach(function(q){ q[1].close&&q[1].close(); }); JOB=null; sheetHide(); var h='✅ '+(pages>1?pages+' poster':'Poster')+' beza '+k+' dah siap<br><span style="color:var(--mut);font-size:.9em">'+(nt?'Gallery › KIRAAN GOLD':'Folder Downloads')+(fail?' · '+fail+' gambar tak dapat dimuat':'')+'</span>';
+  got.forEach(function(q){ q[1].close&&q[1].close(); }); JOB=null; sheetHide(); var h='✅ '+(pages>1?pages+' poster':'Poster')+' beza '+k+' dah siap<br><span style="color:var(--mut);font-size:.9em">'+(nt?'Gallery › KIRAAN BACKTEST':'Folder Downloads')+(fail?' · '+fail+' gambar tak dapat dimuat':'')+'</span>';
   if(nt) note1(h,uris,'Beza '+k); else kgNote(h); }
 
 // ================= PINTU MASUK (tab Utama) =================
