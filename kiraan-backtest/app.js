@@ -2,7 +2,8 @@
 (function(){
 'use strict';
 var D=document, K=D.getElementById('kiraan'), R=D.getElementById('replay'), kini='kiraan', tunggu=null, keluarDah=false, W=new Map();
-// KBT dah mesti ada sebelum skrip dalam iframe jalan
+// KBT MESTI ada sebelum skrip dalam iframe jalan. Sebab tu kiraan dimuat dari sini (K.src di bawah), bukan dari index.html:
+// kalau iframe menang lumba, semua butang Replay mati sampai app dibuka semula.
 window.KBT={
   kiraan:function(){ return K.contentWindow.KBX||null; },
   tunjuk:tunjuk,
@@ -29,8 +30,10 @@ function sentuh(f){ f.addEventListener('pointerdown',function(){ keluarDah=false
 // ---------- nota kecil ----------
 var N=D.getElementById('nota'), nt; function nota(t,b,fn){ N.firstChild.textContent=t; N.lastChild.hidden=!b; N.lastChild.style.display=b?'':'none'; N.lastChild.textContent=b||''; N.lastChild.onclick=function(){ N.hidden=true; fn&&fn(); }; N.hidden=false; clearTimeout(nt); nt=setTimeout(function(){ N.hidden=true; },b?15000:2600); }
 
-K.addEventListener('load',function(){ sentuh(K.contentWindow); jaga(K.contentWindow); warna(); hantarPasang(); setTimeout(hidup,2500); });
+K.addEventListener('load',function(){ if(!K.getAttribute('src')) return; sentuh(K.contentWindow); jaga(K.contentWindow); warna(); hantarPasang(); setTimeout(hidup,2500); });
 R.addEventListener('load',function(){ if(!R.getAttribute('src')) return; sentuh(R.contentWindow); hantarPasang(); if(kini==='replay'){ jaga(R.contentWindow); warna(); } if(tunggu&&R.contentWindow.BTX){ var o=tunggu; tunggu=null; R.contentWindow.BTX.buka(o); } });
+
+K.src='./kiraan/index.html';
 
 // ---------- pasang sebagai app: Chrome cuma beritahu cangkerang, jadi sampaikan pada kad "Pasang" dalam dua-dua bahagian ----------
 var ev=null; addEventListener('beforeinstallprompt',function(e){ e.preventDefault(); ev=e; hantarPasang(); });

@@ -87,6 +87,14 @@ HOOK = '''
 window.BT={get raw(){return raw},get bars(){return bars},get idx(){return idx},get open(){return open},get pend(){return pend},get closed(){return closed},get isSample(){return isSample},get baseTf(){return baseTf},get curSheet(){return curSheet},get selMode(){return selMode},
   cur,num,ls,toast,stop,run,goTime,openSheet,closeSheet,exitSel,save,segarAkaun(){showPrice();renderAcct()},segarBeza(){bezaTxt='';renderBeza()},tanyaTarikh(t){setSelFromT(t);renderDate();if(curSheet!=='sDate')openSheet('sDate');goTime(t,false);requestAnimationFrame(()=>sheetTo('dWarn'))}};
 '''
+LANCAR = """const WIN=3000;let w0=0,kiriQ=0;
+function tetap(a){w0=a;series.setData(bars.slice(w0,idx+1));emaData()}   // jarak dari candle terakhir kekal, jadi pandangan tak melompat
+function pandang(v){const ts=chart.timeScale();if(v===undefined){const r=ts.getVisibleLogicalRange();return r&&{from:r.from+w0,to:r.to+w0}}
+  if(v)try{ts.setVisibleLogicalRange({from:v.from-w0,to:v.to-w0})}catch(e){}}
+function lagiKiri(r){if(!r||!w0||kiriQ||r.from>300)return;kiriQ=requestAnimationFrame(()=>{kiriQ=0;const l=chart.timeScale().getVisibleLogicalRange();if(!l||!w0||l.from>300)return;
+  tetap(Math.max(0,w0-WIN+Math.min(0,Math.floor(l.from))));drawMarkers();reqSep()})}   // tarik ke belakang: tambah candle lama
+function kemasKiri(){if(selMode||idx-w0<WIN*2)return;const a=idx-WIN,l=chart.timeScale().getVisibleLogicalRange();if(l&&l.from+w0<a+300)return;tetap(a);drawMarkers()}
+"""
 t = tampal(t, [
     ('<link rel="manifest" href="manifest.webmanifest">', ''),
     ('<link rel="icon" href="icon-192.png">', ''),
@@ -117,6 +125,36 @@ t = tampal(t, [
     ("${t.tag?`<div class=\"sub tagline\">${esc(t.tag)}</div>`:''}</td><td class=\"num\">${t.lots.toFixed(2)}</td><td class=\"num\">${fmt(t.entry)}</td><td class=\"num\">${fmt(t.exit)}</td><td class=\"l\">${t.why}</td>",
      "${t.tag?`<div class=\"sub tagline\">${esc(t.tag)}</div>`:''}${t.ikut?`<div class=\"sub\">ikut ${esc(t.ikut)}</div>`:''}</td><td class=\"num\">${t.lots.toFixed(2)}</td><td class=\"num\">${fmt(t.entry)}</td><td class=\"num\">${fmt(t.exit)}</td><td class=\"l\">${t.why}</td>"),
     ("toast(`Pergi ke ${DOW[new Date(b.time*1000).getUTCDay()]} ${fmtT(b.time)}`)}", "toast(`Pergi ke ${DOW[new Date(b.time*1000).getUTCDay()]} ${fmtT(b.time)}`);if(window.BTX)BTX.lepasPergi()}"),
+    # ---- kelancaran: chart pegang beberapa ribu candle sekitar replay sahaja, bukan semua sejak 2018.
+    # Lightweight Charts proses semula SEMUA titik setiap kali candle baru masuk (200 ribu candle = ~85 ms sekali di komputer, lagi teruk di phone).
+    # w0 = indeks bars[] untuk candle pertama dalam chart; kedudukan logik chart = indeks bars[] - w0.
+    ("const cur=()=>bars[idx];", LANCAR + "const cur=()=>bars[idx];"),
+    ("idx=ti;\n  series.setData(bars.slice(0,idx+1));emaData();", "idx=ti;\n  tetap(Math.max(0,idx-WIN));"),
+    ("bars.length-1,i));series.setData(bars.slice(0,idx+1));emaData();", "bars.length-1,i));tetap(Math.max(0,idx-WIN));"),
+    ("setVisibleLogicalRange({from:idx-100,to:idx+10})", "setVisibleLogicalRange({from:idx-100-w0,to:idx+10-w0})"),
+    ("emaA.slice(0,idx+1)", "emaA.slice(w0,idx+1)"), ("emaB.slice(0,idx+1)", "emaB.slice(w0,idx+1)"),
+    ("const a=Math.max(1,Math.floor(lr.from)),z=Math.min(selMode?bars.length-1:idx,Math.ceil(lr.to));", "const a=Math.max(1,w0+Math.floor(lr.from)),z=Math.min(selMode?bars.length-1:idx,w0+Math.ceil(lr.to));"),
+    ("x0=ts.logicalToCoordinate(i-1),x1=ts.logicalToCoordinate(i);", "x0=ts.logicalToCoordinate(i-1-w0),x1=ts.logicalToCoordinate(i-w0);"),
+    ("chart.timeScale().subscribeVisibleLogicalRangeChange(reqSep);", "chart.timeScale().subscribeVisibleLogicalRangeChange(reqSep);chart.timeScale().subscribeVisibleLogicalRangeChange(lagiKiri);"),
+    ("selView=chart.timeScale().getVisibleLogicalRange();", "selView=pandang();"),
+    ("ghost.setData(bars.slice(idx+1));if(selView)try{chart.timeScale().setVisibleLogicalRange(selView)}catch(e){}", "ghost.setData(bars.slice(idx+1));pandang(selView);"),
+    ("if(!silent&&selView)try{chart.timeScale().setVisibleLogicalRange(selView)}catch(e){}reqSep()", "if(!silent)pandang(selView);reqSep()"),
+    ("Math.min(bars.length-1,Math.round(lg))", "Math.min(bars.length-1,w0+Math.round(lg))"),
+    ("x0=ts.logicalToCoordinate(selI);", "x0=ts.logicalToCoordinate(selI-w0);"),
+    ("if(seen.has(p.id)||p.time>now)continue;", "if(seen.has(p.id)||p.time>now||bars[w0]&&p.time<bars[w0].time)continue;"),
+    ("function renderAll(){reqSep();", "function renderAll(){kemasKiri();reqSep();"),
+    # kerja setiap frame yang tak nampak di skrin
+    ("const fmtM=x=>(Math.round(x*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});", "const NF=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),fmtM=x=>NF.format(Math.round(x*100)/100);"),
+    ("pe.classList.remove('fu','fd');void pe.offsetWidth;", "pe.classList.remove('fu','fd');if(!document.body.classList.contains('glass'))void pe.offsetWidth;"),
+    ("$('acct2').innerHTML=A.map(cell).join('');$('acct3').innerHTML=A.map(cell).join('');", "for(const k of ['acct2','acct3'])if(curSheet===$(k).closest('.sheet').id)$(k).innerHTML=A.map(cell).join('');"),
+    ("$('scrim').classList.add('on');curSheet=id;", "$('scrim').classList.add('on');curSheet=id;if(cur())renderAcct();"),
+    # market terus jalan lepas order, close, SL/TP (macam market betul). Yang nak berhenti: Lagi > "Pause bila SL/TP/pending kena"
+    ("$('autoPause').checked=ls.get('autoPause',true);", "$('autoPause').checked=ls.get('autoPause',false);"),
+    ('id="autoPause" checked>', 'id="autoPause">'),
+    ("function closeAllNow(){stop();", "function closeAllNow(){"), ("function closeHalfNow(){stop();", "function closeHalfNow(){"),
+    ("closePos(p,p.lots,ex,why,b.time);ev=true;", "closePos(p,p.lots,ex,why,b.time);ev=true;toast(`${why} kena · ${sgnM(closed[closed.length-1].pl)}`);"),
+    ("if(!best)return;stop();drag=best;", "if(!best)return;best.main=!!timer;stop();drag=best;"),
+    ("vib(12);renderAll();save()}}\n", "vib(12);renderAll();save()}if(d.main)play()}\n"),
     ('/* ---------- boot ---------- */', HOOK + '/* ---------- boot ---------- */'),
 ], 'replay/index.html')
 assert t.count('✎ Garis') == 4, t.count('✎ Garis')

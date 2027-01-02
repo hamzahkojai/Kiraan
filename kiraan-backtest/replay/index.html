@@ -555,7 +555,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
     <label>Butang skip ke jam<input type="time" id="skipTime" value="09:15"></label>
     <label>Anjak jam (+/-)<input type="number" id="tzo" value="0" step="1" inputmode="numeric"></label>
   </div>
-  <label class="chk"><input type="checkbox" id="autoPause" checked> Pause bila SL/TP/pending kena</label>
+  <label class="chk"><input type="checkbox" id="autoPause"> Pause bila SL/TP/pending kena</label>
 
   <button class="blk" id="openAcct" style="margin-top:8px">Akaun: modal, leverage, komisen</button>
   <div class="sec">Gaya UI</div>
@@ -578,7 +578,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
 
   <div class="sec">Sesi</div>
   <button class="blk danger" id="resetBtn">Reset sesi</button>
-  <div class="ver">Kiraan Backtest v1.7 (enjin Backtest Gold v18.1)</div>
+  <div class="ver">Kiraan Backtest v1.8 (enjin Backtest Gold v18.1)</div>
   <p class="note">MT4: F2 → pilih symbol &amp; TF → Export. Contoh: <span class="num">2024.01.02,01:00,2062.92,2065.10,2060.00,2063.40,1234</span>. MT5 bertab pun boleh. Data &amp; sesi disimpan dalam phone ni — buka balik, sambung tempat sama.</p>
 </section>
 
@@ -590,7 +590,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
 const $=id=>document.getElementById(id);
 const r2=x=>Math.round(x*100)/100;
 const fmt=x=>(Math.round(x*100)/100).toFixed(2);
-const fmtM=x=>(Math.round(x*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const NF=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),fmtM=x=>NF.format(Math.round(x*100)/100);
 const sgnM=x=>(x>0?'+':'')+fmtM(x);
 const fmtC=x=>{const a=Math.abs(x);return a>=1e9?(x/1e9).toFixed(2)+'B':a>=1e6?(x/1e6).toFixed(a>=1e8?1:2)+'M':a>=1e5?(x/1e3).toFixed(1)+'k':a>=1000?Math.round(x).toLocaleString('en-US'):fmtM(x)};
 const sgnC=x=>(x>0?'+':'')+fmtC(x);
@@ -605,7 +605,7 @@ const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTi
 const num=id=>{const v=parseFloat($(id).value);return isFinite(v)?v:0};
 
 for(const k of ['lots','sl','tp','bal','cs','spr','tzo','lmode','lev','comm','so','e1p','e2p']){const v=ls.get(k,null);if(v!=null)$(k).value=v}
-$('autoPause').checked=ls.get('autoPause',true);
+$('autoPause').checked=ls.get('autoPause',false);
 for(const [k,d] of [['sepOn',true],['ema1',false],['ema2',false],['vibOn',true],['sltpOn',true],['feedOn',true],['newsOn',true]])$(k).checked=ls.get(k,d);
 
 /* ---------- state ---------- */
@@ -699,6 +699,13 @@ const series=chart.addCandlestickSeries({upColor:'#1f9d6b',downColor:'#d9433b',b
 chart.subscribeCrosshairMove(p=>{const d=p&&p.seriesData&&p.seriesData.get(series);
   if(d&&p.time){$('px').textContent=fmt(d.close);$('pt').textContent=`${fmtT(p.time)}  O ${fmt(d.open)} H ${fmt(d.high)} L ${fmt(d.low)}`;if(window.BUI)BUI.silang(p.time,d)}else showPrice()});
 
+const WIN=3000;let w0=0,kiriQ=0;
+function tetap(a){w0=a;series.setData(bars.slice(w0,idx+1));emaData()}   // jarak dari candle terakhir kekal, jadi pandangan tak melompat
+function pandang(v){const ts=chart.timeScale();if(v===undefined){const r=ts.getVisibleLogicalRange();return r&&{from:r.from+w0,to:r.to+w0}}
+  if(v)try{ts.setVisibleLogicalRange({from:v.from-w0,to:v.to-w0})}catch(e){}}
+function lagiKiri(r){if(!r||!w0||kiriQ||r.from>300)return;kiriQ=requestAnimationFrame(()=>{kiriQ=0;const l=chart.timeScale().getVisibleLogicalRange();if(!l||!w0||l.from>300)return;
+  tetap(Math.max(0,w0-WIN+Math.min(0,Math.floor(l.from))));drawMarkers();reqSep()})}   // tarik ke belakang: tambah candle lama
+function kemasKiri(){if(selMode||idx-w0<WIN*2)return;const a=idx-WIN,l=chart.timeScale().getVisibleLogicalRange();if(l&&l.from+w0<a+300)return;tetap(a);drawMarkers()}
 const cur=()=>bars[idx];
 const spr=()=>Math.max(0,num('spr'));
 const bid=b=>b.close,ask=b=>b.close+spr();
@@ -714,7 +721,7 @@ const vib=pt=>{if($('vibOn').checked&&navigator.vibrate)try{navigator.vibrate(pt
 const plOf=(p,price,lots)=>(price-p.entry)*(p.side==='BUY'?1:-1)*(lots==null?p.lots:lots)*num('cs');
 
 let lastPx=null;
-function showPrice(){const b=cur();if(!b)return;const pe=$('px');if(lastPx!=null&&b.close!==lastPx){pe.classList.remove('fu','fd');void pe.offsetWidth;pe.classList.add(b.close>lastPx?'fu':'fd')}lastPx=b.close;pe.textContent=fmt(b.close);
+function showPrice(){const b=cur();if(!b)return;const pe=$('px');if(lastPx!=null&&b.close!==lastPx){pe.classList.remove('fu','fd');if(!document.body.classList.contains('glass'))void pe.offsetWidth;pe.classList.add(b.close>lastPx?'fu':'fd')}lastPx=b.close;pe.textContent=fmt(b.close);
   const d=new Date(b.time*1000);$('pt').textContent=`${DOW[d.getUTCDay()]} ${fmtT(b.time)} · ${idx+1}/${bars.length}`;$('bidLbl').textContent=fmt(bid(b));$('askLbl').textContent=fmt(ask(b));renderBeza();renderNextNews();if(window.BTX)BTX.detik();if(window.BUI)BUI.detik(b)}
 
 /* ---------- lines & markers ---------- */
@@ -726,7 +733,7 @@ function drawLines(p,isPend){clearLines(p.id);const L=[];
   lines[p.id]=L}
 function drawMarkers(){
   const m=[],seen=new Set(),now=cur()?cur().time:0,src=closed.length>800?closed.slice(-800):closed;
-  for(const p of src.concat(open)){if(seen.has(p.id)||p.time>now)continue;seen.add(p.id);
+  for(const p of src.concat(open)){if(seen.has(p.id)||p.time>now||bars[w0]&&p.time<bars[w0].time)continue;seen.add(p.id);
     m.push({time:p.time,position:p.side==='BUY'?'belowBar':'aboveBar',color:p.side==='BUY'?'#3b82f6':'#ef4444',shape:p.side==='BUY'?'arrowUp':'arrowDown',size:.8})}
   m.sort((a,b)=>a.time-b.time);series.setMarkers(m)}
 
@@ -793,7 +800,7 @@ function processBar(b){
     let ex=null,why='';const fresh=p.fillBar===b.time;
     if(p.side==='BUY'){if(p.sl&&lo<=p.sl){ex=fresh?p.sl:Math.min(p.sl,op);why='SL'}else if(!fresh&&p.tp&&hi>=p.tp){ex=Math.max(p.tp,op);why='TP'}}
     else{if(p.sl&&hi>=p.sl){ex=fresh?p.sl:Math.max(p.sl,op);why='SL'}else if(!fresh&&p.tp&&lo<=p.tp){ex=Math.min(p.tp,op);why='TP'}}
-    if(ex!=null){if(why==='SL'&&Math.abs(p.sl-p.entry)<0.005)why='BE';closePos(p,p.lots,ex,why,b.time);ev=true;if(why==='TP')confetti()}}
+    if(ex!=null){if(why==='SL'&&Math.abs(p.sl-p.entry)<0.005)why='BE';closePos(p,p.lots,ex,why,b.time);ev=true;toast(`${why} kena · ${sgnM(closed[closed.length-1].pl)}`);if(why==='TP')confetti()}}
   const so=num('so');let sot=false;
   for(let k=0;so>0&&k<100&&open.length;k++){const adv=p=>p.side==='BUY'?b.low:b.high+s;let fl=0,mg=0,w=null,wv=Infinity;
     for(const p of open){const v=plOf(p,adv(p));fl+=v;mg+=mOf(p);if(v<wv){wv=v;w=p}}
@@ -852,7 +859,7 @@ function renderAcct(){const T=totals();const cell=([k,v,c])=>`<div>${k}<b class=
   const mlc=T.ml==null?'':T.ml<=num('so')*1.5?'dn':T.ml<=100?'wn':'';
   $('aline').innerHTML=`<span>Net <b class="${cls(T.net)}">${sgnC(T.net)}</b> (${sgn(T.net/num('bal')*100)}%)</span><span>Margin <b>${fmtC(T.margin)}</b></span><span>Free <b>${fmtC(T.free)}</b></span><span>ML <b class="${mlc}">${T.ml==null?'—':Math.round(T.ml).toLocaleString('en-US')+'%'}</b></span>`;
   const A=[['Baki',fmtM(T.bal),''],['Equity',fmtM(T.eq),''],['Floating',sgnM(T.fl),cls(T.fl)],['Total untung',sgnM(T.gp),T.gp>0?'up':''],['Total rugi',fmtM(T.gl),T.gl<0?'dn':''],['Net',sgnM(T.net),cls(T.net)],['Margin',fmtM(T.margin),''],['Free margin',fmtM(T.free),T.free<0?'dn':''],['Margin level',T.ml==null?'—':Math.round(T.ml).toLocaleString('en-US')+'%',mlc]];
-  $('acct2').innerHTML=A.map(cell).join('');$('acct3').innerHTML=A.map(cell).join('');
+  for(const k of ['acct2','acct3'])if(curSheet===$(k).closest('.sheet').id)$(k).innerHTML=A.map(cell).join('');
   $('quick').hidden=!open.length;if(open.length){const lots=open.reduce((s,p)=>s+p.lots,0);$('quickTxt').innerHTML=`${open.length} posisi · ${lots.toFixed(2)} lot · <b class="num ${cls(T.fl)}">${sgn(T.fl)}</b>`}
   $('posBadge').textContent=(open.length+pend.length)||'';
   if(curSheet==='sPos'){const has=open.length>0;['closeAll','closeHalfAll','closeWin','closeLoss','beAll'].forEach(id=>$(id).disabled=!has);$('cancelPend').disabled=!pend.length}
@@ -911,7 +918,7 @@ function renderLog(){
 
 let lastStatsN=-1;
 let statsDirty=true,logDirty=true;
-function renderAll(){reqSep();showPrice();renderAcct();if(curSheet==='sPos')renderPositions();updPreview();
+function renderAll(){kemasKiri();reqSep();showPrice();renderAcct();if(curSheet==='sPos')renderPositions();updPreview();
   if(closed.length!==lastStatsN){lastStatsN=closed.length;statsDirty=logDirty=true}
   if(statsDirty&&curSheet==='sStats'){statsDirty=false;renderStats()}
   if(logDirty&&curSheet==='sLog'){logDirty=false;renderLog()}}
@@ -933,7 +940,7 @@ function back(n){
   snaps=snaps.filter(x=>x.t<=T);if(!snaps.length)snaps.push({t:T,s:JSON.stringify(st)});
   for(const id in lines)clearLines(id);lines={};
   open=st.open;pend=st.pend;closed=closed.slice(0,st.n||0);seq=st.seq;idx=ti;
-  series.setData(bars.slice(0,idx+1));emaData();reqSep();open.forEach(p=>drawLines(p,false));pend.forEach(o=>drawLines(o,true));
+  tetap(Math.max(0,idx-WIN));reqSep();open.forEach(p=>drawLines(p,false));pend.forEach(o=>drawLines(o,true));
   drawMarkers();chart.timeScale().scrollToPosition(10,false);renderFull();save()}
 let lastPersist=0,persistT=0;
 function persist(){clearTimeout(persistT);persistT=0;if(isSample||!bars.length)return;lastPersist=Date.now();
@@ -943,8 +950,8 @@ function save(){snap();if(isSample||!bars.length)return;
 
 function resetSession(){for(const id in lines)clearLines(id);lines={};open=[];pend=[];closed=[];seq=0;renderFull();resetSnaps()}
 
-function setStart(i){stop();if(selMode)exitSel(true);idx=Math.max(1,Math.min(bars.length-1,i));series.setData(bars.slice(0,idx+1));emaData();reqSep();
-  chart.timeScale().setVisibleLogicalRange({from:idx-100,to:idx+10});drawMarkers();renderAll()}
+function setStart(i){stop();if(selMode)exitSel(true);idx=Math.max(1,Math.min(bars.length-1,i));tetap(Math.max(0,idx-WIN));reqSep();
+  chart.timeScale().setVisibleLogicalRange({from:idx-100-w0,to:idx+10-w0});drawMarkers();renderAll()}
 
 function build(keepTime){
   const tf=+$('tf').value||baseTf;$('tzo').dataset.applied=num('tzo');bars=resample(raw,tf,num('tzo')*3600);
@@ -1025,9 +1032,9 @@ $('positions').onclick=$('pendings').onclick=e=>{const btn=e.target.closest('but
   else if(a==='be'){const b=cur(),inProfit=(exitPx(p,b)-p.entry)*(p.side==='BUY'?1:-1)>0;if(!inProfit)return toast('Harga belum lepas entry — BE tak boleh');
     p.sl=p.entry;drawLines(p,false);renderAll();save();toast(`#${p.id} SL ke BE`)}};
 
-function closeAllNow(){stop();if(!open.length)return toast('Takde posisi terbuka');const n=closeFrac(open,1,'Close all');vib(25);toast(`${n} posisi ditutup`)}
+function closeAllNow(){if(!open.length)return toast('Takde posisi terbuka');const n=closeFrac(open,1,'Close all');vib(25);toast(`${n} posisi ditutup`)}
 $('closeAll').onclick=closeAllNow;
-function closeHalfNow(){stop();if(!open.length)return toast('Takde posisi terbuka');const n=closeFrac(open,.5,'Close all');toast(`Separuh ${n} posisi ditutup`)}
+function closeHalfNow(){if(!open.length)return toast('Takde posisi terbuka');const n=closeFrac(open,.5,'Close all');toast(`Separuh ${n} posisi ditutup`)}
 $('closeHalfAll').onclick=closeHalfNow;
 $('closeWin').onclick=()=>{const b=cur(),l=open.filter(p=>plOf(p,exitPx(p,b))>0);if(!l.length)return toast('Takde posisi untung');closeFrac(l,1,'Close win');toast(`${l.length} posisi untung ditutup`)};
 $('closeLoss').onclick=()=>{const b=cur(),l=open.filter(p=>plOf(p,exitPx(p,b))<0);if(!l.length)return toast('Takde posisi rugi');closeFrac(l,1,'Close loss');toast(`${l.length} posisi rugi ditutup`)};
@@ -1056,7 +1063,7 @@ let emaA=[],emaB=[];
 function calcEma(per){per=Math.max(2,Math.round(per)||20);const k=2/(per+1),out=new Array(bars.length);let e=null;
   for(let i=0;i<bars.length;i++){const c=bars[i].close;e=e==null?c:c*k+e*(1-k);out[i]=i>=per-1?{time:bars[i].time,value:e}:null}return out}
 function emaCalc(){emaA=$('ema1').checked?calcEma(num('e1p')):[];emaB=$('ema2').checked?calcEma(num('e2p')):[]}
-function emaData(){ema1S.setData(emaA.length?emaA.slice(0,idx+1).filter(Boolean):[]);ema2S.setData(emaB.length?emaB.slice(0,idx+1).filter(Boolean):[])}
+function emaData(){ema1S.setData(emaA.length?emaA.slice(w0,idx+1).filter(Boolean):[]);ema2S.setData(emaB.length?emaB.slice(w0,idx+1).filter(Boolean):[])}
 function emaStep(){if(emaA[idx])ema1S.update(emaA[idx]);if(emaB[idx])ema2S.update(emaB[idx])}
 for(const k of ['ema1','ema2','e1p','e2p'])$(k).addEventListener('change',()=>{ls.set(k,$(k).type==='checkbox'?$(k).checked:$(k).value);emaCalc();emaData()});
 
@@ -1071,12 +1078,12 @@ function drawSep(){
   const ts=chart.timeScale(),lr=ts.getVisibleLogicalRange();if(!lr)return;
   let pw=W;try{pw=W-chart.priceScale('right').width()}catch(e){}
   let ph=H;try{ph=H-ts.height()}catch(e){}
-  const a=Math.max(1,Math.floor(lr.from)),z=Math.min(selMode?bars.length-1:idx,Math.ceil(lr.to));
+  const a=Math.max(1,w0+Math.floor(lr.from)),z=Math.min(selMode?bars.length-1:idx,w0+Math.ceil(lr.to));
   const dk=t=>Math.floor(t/86400);let lastLbl=-1e9;
   sctx.font='600 11px Archivo, system-ui, sans-serif';sctx.textBaseline='middle';
   if($('sepOn').checked)for(let i=a;i<=z;i++){
     const t0=bars[i-1].time,t1=bars[i].time;if(dk(t0)===dk(t1))continue;
-    const x0=ts.logicalToCoordinate(i-1),x1=ts.logicalToCoordinate(i);if(x0==null||x1==null)continue;
+    const x0=ts.logicalToCoordinate(i-1-w0),x1=ts.logicalToCoordinate(i-w0);if(x0==null||x1==null)continue;
     const x=Math.round((x0+x1)/2)+.5;if(x<0||x>pw)continue;
     const d=new Date(t1*1000),wk=d.getUTCDay()===1||(t1-t0)>2*86400;
     sctx.save();sctx.strokeStyle=wk?'rgba(217,170,60,.9)':'rgba(217,170,60,.55)';sctx.lineWidth=wk?2:1.2;sctx.setLineDash(wk?[]:[6,4]);
@@ -1086,7 +1093,7 @@ function drawSep(){
       sctx.fillStyle=wk?'#d9aa3c':'rgba(30,26,18,.92)';sctx.beginPath();sctx.roundRect?sctx.roundRect(lx,y-9,tw,18,9):sctx.rect(lx,y-9,tw,18);sctx.fill();
       sctx.fillStyle=wk?'#14110a':'#e9c46a';sctx.fillText(lbl,lx+5,y);lastLbl=x}}
   drawNews(ts,pw,ph,a,z);if(selMode)drawSel(ts,pw,ph)}
-chart.timeScale().subscribeVisibleLogicalRangeChange(reqSep);
+chart.timeScale().subscribeVisibleLogicalRangeChange(reqSep);chart.timeScale().subscribeVisibleLogicalRangeChange(lagiKiri);
 const sepRO=new ResizeObserver(reqSep);sepRO.observe(sepC);
 $('sepOn').addEventListener('change',()=>{ls.set('sepOn',$('sepOn').checked);reqSep()});
 $('vibOn').addEventListener('change',()=>ls.set('vibOn',$('vibOn').checked));
@@ -1210,7 +1217,7 @@ function dragTip(y,txt){const t=$('dragTip');t.hidden=false;t.style.top=y+'px';t
 chartEl.addEventListener('pointerdown',e=>{if(drawMode||selMode||!bars.length||e.button>0)return;const r=chartEl.getBoundingClientRect(),y=e.clientY-r.top;let best=null,bd=20;
   for(const p of open){const L=lines[p.id];if(!L)continue;for(const k of ['sl','tp']){if(!L[k]||!p[k])continue;const cy=series.priceToCoordinate(p[k]);if(cy==null)continue;const d=Math.abs(cy-y);if(d<bd){bd=d;best={p,k,line:L[k],orig:p[k],val:p[k]}}}}
   for(const o of pend){const L=lines[o.id];if(!L||!L.pend)continue;const cy=series.priceToCoordinate(o.price);if(cy==null)continue;const d=Math.abs(cy-y);if(d<bd){bd=d;best={p:o,k:'price',line:L.pend,orig:o.price,val:o.price,pend:true}}}
-  if(!best)return;stop();drag=best;chart.applyOptions({handleScroll:false,handleScale:false});try{chartEl.setPointerCapture(e.pointerId)}catch(_){}
+  if(!best)return;best.main=!!timer;stop();drag=best;chart.applyOptions({handleScroll:false,handleScale:false});try{chartEl.setPointerCapture(e.pointerId)}catch(_){}
   e.preventDefault();e.stopPropagation();vib(8);dragMove(y)},{capture:true});
 function dragMove(y){const pr=series.coordinateToPrice(y);if(pr==null)return;drag.val=r2(pr);drag.line.applyOptions({price:drag.val});const p=drag.p;
   if(drag.pend)return dragTip(y,`${p.label} ${fmt(drag.val)}`);
@@ -1222,7 +1229,7 @@ function dragEnd(){if(!drag)return;const d=drag;drag=null;$('dragTip').hidden=tr
   else{const px=exitPx(p,b),buy=p.side==='BUY';
     if(d.k==='sl'&&(buy?d.val>=px:d.val<=px))bad=`SL ${buy?'BUY kena bawah':'SELL kena atas'} ${fmt(px)}`;
     else if(d.k==='tp'&&(buy?d.val<=px:d.val>=px))bad=`TP ${buy?'BUY kena atas':'SELL kena bawah'} ${fmt(px)}`;else p[d.k]=d.val}
-  if(bad){d.line.applyOptions({price:d.orig});toast(bad)}else{toast(`#${p.id} ${d.pend?'harga':d.k.toUpperCase()} → ${fmt(d.val)}`);vib(12);renderAll();save()}}
+  if(bad){d.line.applyOptions({price:d.orig});toast(bad)}else{toast(`#${p.id} ${d.pend?'harga':d.k.toUpperCase()} → ${fmt(d.val)}`);vib(12);renderAll();save()}if(d.main)play()}
 chartEl.addEventListener('pointerup',e=>{if(drag){e.stopPropagation();dragEnd()}},{capture:true});
 chartEl.addEventListener('pointercancel',dragEnd,{capture:true});
 
@@ -1307,19 +1314,19 @@ function selRender(){const busy=open.length+pend.length;$('selTxt').textContent=
   $('selGo').classList.toggle('warn',selArm);$('selGo').textContent=selArm?'Tutup & mula':'▶ Mula sini';
   $('selHint').textContent=selArm?`${busy} posisi/pending akan ditutup`:'Tap chart untuk pilih bar';reqSep()}
 function enterSel(){if(!bars.length)return;stop();if(drawMode)$('drawBtn').click();closeSheet();$('spdPop').hidden=true;
-  selMode=true;selI=idx;selArm=false;selView=chart.timeScale().getVisibleLogicalRange();
+  selMode=true;selI=idx;selArm=false;selView=pandang();
   if(!ghost)ghost=chart.addCandlestickSeries({upColor:'rgba(31,157,107,.38)',downColor:'rgba(217,67,59,.38)',borderVisible:false,wickUpColor:'rgba(31,157,107,.38)',wickDownColor:'rgba(217,67,59,.38)',priceLineVisible:false,lastValueVisible:false,priceFormat:{type:'price',precision:2,minMove:.01}});
-  ghost.setData(bars.slice(idx+1));if(selView)try{chart.timeScale().setVisibleLogicalRange(selView)}catch(e){}
+  ghost.setData(bars.slice(idx+1));pandang(selView);
   document.querySelector('.ctrl').hidden=true;$('selBar').hidden=false;$('selBtn').classList.add('on');selRender();vib(10)}
 function exitSel(silent){if(!selMode)return;selMode=false;selArm=false;if(ghost)ghost.setData([]);
   document.querySelector('.ctrl').hidden=false;$('selBar').hidden=true;$('selBtn').classList.remove('on');
-  if(!silent&&selView)try{chart.timeScale().setVisibleLogicalRange(selView)}catch(e){}reqSep()}
+  if(!silent)pandang(selView);reqSep()}
 function selClick(pr){if(!pr||!pr.point)return;const lg=chart.timeScale().coordinateToLogical(pr.point.x);if(lg==null)return;
-  selI=Math.max(1,Math.min(bars.length-1,Math.round(lg)));selArm=false;vib(8);selRender()}
+  selI=Math.max(1,Math.min(bars.length-1,w0+Math.round(lg)));selArm=false;vib(8);selRender()}
 function selGo(){if(selI===idx){exitSel();return}
   if((open.length||pend.length)&&!selArm){selArm=true;vib([20,40,20]);selRender();return}
   const t=bars[selI].time;exitSel(true);goTime(t,true)}
-function drawSel(ts,pw,ph){const x0=ts.logicalToCoordinate(selI);if(x0==null)return;const x=Math.round(x0)+.5;
+function drawSel(ts,pw,ph){const x0=ts.logicalToCoordinate(selI-w0);if(x0==null)return;const x=Math.round(x0)+.5;
   if(x<pw){sctx.fillStyle='rgba(47,123,255,.07)';sctx.fillRect(Math.max(0,x),0,pw-Math.max(0,x),ph)}
   if(x<-2||x>pw+2)return;
   sctx.save();sctx.strokeStyle='#2f7bff';sctx.lineWidth=2;sctx.setLineDash([]);sctx.beginPath();sctx.moveTo(x,0);sctx.lineTo(x,ph);sctx.stroke();
@@ -1339,7 +1346,7 @@ function openSheet(id){
   if(curSheet===id)return closeSheet();
   document.querySelectorAll('.sheet').forEach(s=>s.classList.toggle('on',s.id===id));
   tabsEl.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.s===id));
-  $('scrim').classList.add('on');curSheet=id;
+  $('scrim').classList.add('on');curSheet=id;if(cur())renderAcct();
   if(id==='sPos')renderPositions(true);if(id==='sStats'){statsDirty=false;renderStats();requestAnimationFrame(()=>drawEq())}if(id==='sLog'){logDirty=false;renderLog()}}
 function closeSheet(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));tabsEl.querySelectorAll('button').forEach(b=>b.classList.remove('on'));$('scrim').classList.remove('on');curSheet=null;if(document.activeElement)document.activeElement.blur()}
 tabsEl.onclick=e=>{const b=e.target.closest('button[data-s]');if(b)openSheet(b.dataset.s)};
