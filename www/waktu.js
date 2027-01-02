@@ -76,7 +76,8 @@ function html(kini){
   return h+'<div class="wkR">'+robot(kini,hari,j)+'</div>';
 }
 if(typeof module!=='undefined'&&module.exports){ module.exports={jadual:jadual,tutup:tutup,buka:buka,baca:baca,semak:semak,jamMY:jamMY,hariServer:hariServer}; return; }
-root.KGW={tutup:tutup};   // carta.js guna senarai cuti yang sama
+root.KGW={tutup:tutup,jadual:jadual,buka:buka,tambah:tambah,hariServer:hariServer,jamMY:jamMY};   // notis.js guna jadual yang sama
+   // carta.js guna senarai cuti yang sama
 var D=document, el=null, lama='', sejak=0;
 function lukis(){ if(!el) return; var h=html(Date.now()); if(h!==lama){ lama=h; el.innerHTML=h; } }
 function ambil(){

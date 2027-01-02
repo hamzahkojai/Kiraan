@@ -43,7 +43,7 @@ var JURL='https://hamzahkojai.github.io/Kiraan/kiraan-gold/jadual-news.json';
 function et(d,h){var t=Date.parse(d+'T'+h+':00Z');for(var o=4;o<6;o++){var x=new Date(t+o*3600e3);if(key(x,'America/New_York')===d&&hm(x,'America/New_York')===h)return x}return new Date(t+5*3600e3)}
 function jadual(){function ada(j){if(!j||!Array.isArray(j.events)||!j.events.length)throw new Error('jadual');
     JAD=j.events.map(function(e){return {t:et(e[0],e[1]),title:e[4],cur:e[2],imp:e[3],fc:'',pv:'',dpn:true}})}
-  return fj('jadual-news.json',8000).then(ada).catch(function(){}).then(function(){if(JAD.length)render();return fj(JURL+'?d='+key(new Date(),TZM),8000)}).then(ada).catch(function(){}).then(function(){if(JAD.length){render();pinLine()}})}
+  return fj('jadual-news.json',8000).then(ada).catch(function(){}).then(function(){if(JAD.length)render();return fj(JURL+'?d='+key(new Date(),TZM),8000)}).then(ada).catch(function(){}).then(function(){if(JAD.length){render();pinLine();window.dispatchEvent(new Event('kg-news'))}})}
 function batas(ff){   // Ahad 00:00 New York selepas minggu dalam feed
   if(!ff.length)return new Date(0);
   var k=key(ff[ff.length-1].t,'America/New_York'),d=new Date(k+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+7-d.getUTCDay());return et(d.toISOString().slice(0,10),'00:00')}
@@ -102,7 +102,7 @@ function pinLine(){
 async function refresh(force){
   var L=G('kgNwList'); if(L&&!DATA)L.innerHTML='<div class="nwEmpty">Memuat…</div>';
   try{await load(force);GAGAL=false}catch(e){GAGAL=true}   /* senarai tak dapat: tunjuk jadual rasmi, jangan biar kosong */
-  render();pinLine()
+  render();pinLine();window.dispatchEvent(new Event('kg-news'))
 }
 document.querySelectorAll('.kgNwChip').forEach(function(b){b.onclick=function(){var k=b.dataset.k,v=b.dataset.v;
   if(k==='cur')opt.cur=opt.cur==='USD'?'ALL':'USD';else{var ix=opt.lv.indexOf(v);if(ix>=0)opt.lv.splice(ix,1);else opt.lv.push(v)}
@@ -116,6 +116,9 @@ if(ub)ub.onclick=function(){
 };
 var rf=G('kgNwRef'); if(rf)rf.onclick=function(){refresh(true)};
 window.kgNewsRefresh=refresh;
+/* news merah USD untuk notification (notis.js): feed minggu ni, lepas tu jadual rasmi */
+window.kgNewsMerah=function(){var ff=(DATA||[]).map(norm).filter(Boolean).sort(function(a,b){return a.t-b.t}),b=batas(ff);
+  return ff.concat(JAD.filter(function(e){return e.t>=b})).filter(function(e){return e.cur==='USD'&&e.imp==='High'})};
 setTimeout(function(){refresh(false);jadual()},1500);
 setInterval(function(){render();pinLine()},60000);
 setInterval(function(){if(!document.hidden)refresh(false)},TTL);

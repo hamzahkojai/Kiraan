@@ -19,6 +19,7 @@ public class MainActivity extends BridgeActivity {
         SplashScreen.installSplashScreen(this);
         registerPlugin(SkrinPlugin.class); // tangkap chart semasa untuk gambar banding (mesti sebelum super.onCreate)
         registerPlugin(KemasPlugin.class); // update app dari dalam app
+        registerPlugin(NotisPlugin.class); // notification, termasuk masa app tertutup (Jaga.java)
         super.onCreate(savedInstanceState);
         ikonRecents();
         // Bar status & navigasi gelap/lutsinar dengan ikon cerah (sesuai tema Soft Gelap)
