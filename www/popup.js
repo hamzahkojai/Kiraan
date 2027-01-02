@@ -16,7 +16,7 @@ function tutup(){ if(!kini) return; kini=null; var k=S.querySelector('.kt'); fun
 
 // ---------- pengesahan ----------
 window.TANYA=function(o){ return new Promise(function(z){ if(kini){ z(false); return; }
-  var k=buka((o.im?'<div class="gb"><img alt="" src="'+esc(o.im)+'"></div>':'')+'<div class="is"><h3 id="kgPopT">'+esc(o.t)+'</h3><p id="kgPopS">'+(o.s||'')+'</p><div class="bt"><button type="button" class="no">'+esc(o.tidak||'Tak jadi')+'</button><button type="button" class="ya bh">'+esc(o.ya||'Ya, buang')+'</button></div></div>',function(){ jawab(false); }), sudah=false, t0=performance.now();
+  var k=buka((o.im?'<div class="gb"><img alt="" src="'+esc(o.im)+'"></div>':'')+'<div class="is"><h3 id="kgPopT">'+esc(o.t)+'</h3><p id="kgPopS">'+(o.s||'')+'</p><div class="bt"><button type="button" class="no">'+esc(o.tidak||'Tak jadi')+'</button><button type="button" class="ya'+(o.baik?'':' bh')+'">'+esc(o.ya||'Ya, buang')+'</button></div></div>',function(){ jawab(false); }), sudah=false, t0=performance.now();
   function jawab(v){ if(sudah) return; sudah=true; tutup(); z(v); }
   var im=k.querySelector('.gb img'); if(im) im.onerror=function(){ im.parentNode.remove(); };
   k.querySelector('.no').onclick=function(){ jawab(false); }; k.querySelector('.ya').onclick=function(){ if(performance.now()-t0>350) jawab(true); };   // elak tertekan dua kali laju

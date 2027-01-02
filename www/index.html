@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="./fav.css">
 <link rel="stylesheet" href="./ikon.css">
 <link rel="stylesheet" href="./gaya.css">
-<link rel="stylesheet" href="./vs.css"><link rel="stylesheet" href="./follow.css"><link rel="stylesheet" href="./waktu.css"><link rel="stylesheet" href="./popup.css"><link rel="stylesheet" href="./ikon3d.css"><link rel="preload" as="image" href="./i3/ikon.webp">
+<link rel="stylesheet" href="./vs.css"><link rel="stylesheet" href="./follow.css"><link rel="stylesheet" href="./waktu.css"><link rel="stylesheet" href="./popup.css"><link rel="stylesheet" href="./notis.css"><link rel="stylesheet" href="./ikon3d.css"><link rel="preload" as="image" href="./i3/ikon.webp">
 <meta name="theme-color" content="#0b0e0d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -384,6 +384,7 @@ html.native body::before{content:"";position:fixed;top:0;left:0;right:0;height:v
 <header id="kgHdr">
   <img class="lg lgD" src="./logo-mark-dark.png" alt=""><img class="lg lgL" src="./logo-mark.png" alt="">
   <div class="tt"><h1>KIRAAN GOLD</h1><div class="sub">GOLDmicro M15 · cari hari dengan beza sama</div></div>
+  <button type="button" id="kgLoc" title="Notification" aria-label="Notification" hidden><i class="ki ki-bell"></i></button>
   <button type="button" id="kgThm" title="Tukar tema"></button>
 </header>
 
@@ -845,6 +846,7 @@ document.querySelectorAll('.bnavBtn').forEach(btn=>{
     function handleBack(){
       var o;
       if(window.POPUP&&window.POPUP.back()){ return; }
+      else if(window.NOTIS&&window.NOTIS.back()){ return; }
       else if((o=vis('kgExit'))){ hideExit(); }
       else if(window.FAVUI&&window.FAVUI.back()){ return; }
       else if(window.VS&&window.VS.back()){ return; }
@@ -4013,5 +4015,6 @@ addBtn();
 <script src="./vs.js"></script>
 <script src="./follow.js"></script>
 <script src="./waktu.js"></script>
+<script src="./notis.js"></script>
 </body>
 </html>
