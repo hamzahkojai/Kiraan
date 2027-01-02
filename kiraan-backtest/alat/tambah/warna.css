@@ -1,0 +1,27 @@
+/* Warna chart pilihan sendiri (warna.js). --latar = seluruh skrin, --carta = chart */
+body,body.apple,body.magic,body.glass{--bg:var(--latar,#000);background:var(--latar,#000)}
+.fig,.rujc{background:var(--carta,#000)}
+body.cerah .newstag{background:#3b1d0a;border-color:#7a3d16}
+body.cerah .sample{background:#3a2d0c}
+#wBuka{display:flex;align-items:center;gap:7px;text-align:left;padding:0 14px;margin:2px 0 14px}
+#wBuka span{flex:1}
+#wBuka i,.wtab i{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.45)}
+/* chart mesti nampak masa memilih */
+body .sheet#sWarna{max-height:min(62dvh,520px);box-shadow:none}
+body:has(#sWarna.on) .scrim{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.wset{display:flex;gap:8px;overflow-x:auto;margin:0 -14px;padding:2px 14px 8px;scrollbar-width:none}
+.wset::-webkit-scrollbar{display:none}
+body .wset button{flex:none;width:76px;min-height:0;padding:6px 4px 5px;border-radius:14px;font-size:11px;font-weight:600;display:grid;gap:4px;justify-items:center}
+.wset svg{width:54px;height:34px;display:block}
+body .wset button.on,body .wtab button.on{border-color:#fff!important;box-shadow:0 0 0 1px #fff!important}
+.wtab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:4px 0 10px}
+body .wtab button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 4px;border-radius:14px;font-size:12.5px;white-space:nowrap}
+.wtab i{width:16px;height:16px}
+.wpal{display:grid;grid-template-columns:repeat(auto-fill,minmax(38px,1fr));gap:6px}
+body .wpal button{min-height:38px;padding:0;border-radius:12px;background:var(--c)!important;border:1px solid rgba(255,255,255,.28)!important;box-shadow:none!important}
+body .wpal button.on{outline:2px solid #fff;outline-offset:2px}
+.wsv{position:relative;height:110px;margin-top:12px;border-radius:14px;background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,hsl(var(--h,0) 100% 50%));touch-action:none}
+.wh{position:relative;height:26px;margin-top:12px;border-radius:99px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red);touch-action:none}
+.wsv i,.wh i{position:absolute;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #0009,0 2px 6px #0008;pointer-events:none}
+.wh i{top:50%}
+.wkod{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end;margin-top:12px}

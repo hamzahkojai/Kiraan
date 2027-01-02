@@ -1,7 +1,7 @@
 /* Rupa baru skrin Replay. Warna ikut gambar rujukan Hamzah: indigo, lavender, putih, jingga ke pink. Permukaan matte, tiada kilat kaca. */
 body.glass{--bg:#080a18;--ink:#f3f2ff;--mute:#a5a6cc;--gold:#ffb45a;--up:#2fd6a0;--dn:#ff5c80;--api:linear-gradient(160deg,#ffae55,#ff6f78 55%,#f9509b);--ungu:linear-gradient(180deg,#8d84ff,#5f50e6);--kad:#1b1d3a;
   --g-fill:#1d2040;--g-edge:rgba(190,184,255,.13);--g-shade:inset 0 1px 0 rgba(216,212,255,.13),0 2px 6px rgba(3,3,16,.35);
-  background:linear-gradient(180deg,#10122a 0%,#080a18 42%,#080a18 70%,#10122a 100%)}
+  background:#000}
 /* ikon 3D */
 .i3{display:block;flex:none;width:26px;height:26px;background:url(ikon-replay.webp) 0 0/900% 100% no-repeat}
 .i-order{background-position-x:12.5%}.i-posisi{background-position-x:25%}.i-stats{background-position-x:37.5%}.i-log{background-position-x:50%}.i-lagi{background-position-x:62.5%}.i-potong{background-position-x:75%}.i-garis{background-position-x:87.5%}.i-tarikh{background-position-x:100%}

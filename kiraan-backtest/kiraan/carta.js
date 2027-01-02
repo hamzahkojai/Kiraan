@@ -53,9 +53,9 @@ function tanda(){ var akhir=-99, W=chart.timeScale().width(); return nampak().ma
 function Pemisah(){ var self=this; this.axis=[];
   this.view={zOrder:function(){return 'bottom';},renderer:function(){return {draw:function(t){ t.useMediaCoordinateSpace(function(s){ var c=s.context, W=s.mediaSize.width, H=s.mediaSize.height; nampak().forEach(function(h){ var k=h.k, a=X(h.i), b=hari[k+1]?X(hari[k+1].i):W+999; if(a===null||b<0||a>W) return;
       if(h.kini||k%2){ c.fillStyle=h.kini?'rgba(255,207,77,.055)':'rgba(255,255,255,.028)'; c.fillRect(Math.max(0,a),0,Math.min(W,b)-Math.max(0,a),H); }
-      if(a>=0){ c.strokeStyle=h.depan?'rgba(201,210,223,.28)':'rgba(232,238,247,.8)'; c.lineWidth=1; c.setLineDash([3,3]); c.beginPath(); c.moveTo(Math.round(a)+.5,0); c.lineTo(Math.round(a)+.5,H); c.stroke(); c.setLineDash([]); } }); }); }};}};
+      if(a>=0){ c.strokeStyle=KBW.cerah()?(h.depan?'rgba(40,48,62,.3)':'rgba(40,48,62,.75)'):h.depan?'rgba(201,210,223,.28)':'rgba(232,238,247,.8)'; c.lineWidth=1; c.setLineDash([3,3]); c.beginPath(); c.moveTo(Math.round(a)+.5,0); c.lineTo(Math.round(a)+.5,H); c.stroke(); c.setLineDash([]); } }); }); }};}};
   this.jam={zOrder:function(){return 'bottom';},renderer:function(){return {draw:function(t){ t.useMediaCoordinateSpace(function(s){ if(!data) return; var c=s.context, ts=chart.timeScale(), W=s.mediaSize.width, r=ts.getVisibleLogicalRange(), bs=ts.options().barSpacing, L=tanda(), a, b;
-      var q=[1,2,4,8,12,16,24,32,48].find(function(n){ return n*bs>=60; }); if(!r||!q) return; c.font='500 11px '+FT; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#8291a8';
+      var q=[1,2,4,8,12,16,24,32,48].find(function(n){ return n*bs>=60; }); if(!r||!q) return; c.font='500 11px '+FT; c.textAlign='center'; c.textBaseline='middle'; c.fillStyle=KBW.teks();
       for(a=Math.max(0,Math.ceil(r.from)),b=Math.min(C.length-1,Math.floor(r.to));a<=b;a++){ var m=C[a][0]; if(m%(q*900)) continue; var x=ts.logicalToCoordinate(a); if(x===null||x<16||x>W-16||L.some(function(h){ return h.ok&&Math.abs(Math.max(28,Math.min(W-28,h.x))-x)<50; })) continue; c.fillText(new Date(m*1000).toISOString().slice(11,16),x,s.mediaSize.height/2); } }); }};}};
   this.nama={zOrder:function(){return 'top';},renderer:function(){return {draw:function(t){ t.useMediaCoordinateSpace(function(s){ var c=s.context, W=s.mediaSize.width; c.textBaseline='middle'; if(basi()||sejN){ var z=sejN||'Laptop berhenti hantar · '+lamaT(); c.font='700 11px '+FT; var zw=c.measureText(z).width; c.fillStyle=sejN?'rgba(20,26,36,.92)':'#ff5964'; c.fillRect(W/2-zw/2-8,s.mediaSize.height-26,zw+16,20); c.fillStyle='#fff'; c.fillText(z,W/2-zw/2,s.mediaSize.height-15.5); }
       nampak().forEach(function(h){ var k=h.k, a=X(h.i), b=hari[k+1]?X(hari[k+1].i):W; if(a===null||b<8||a>W-8) return;
@@ -66,9 +66,9 @@ Pemisah.prototype={paneViews:function(){ return [this.view,this.nama]; },updateA
   timeAxisViews:function(){ return tanda().map(function(q){ var h=q.h, x=q.x, ok=q.ok;
     return {coordinate:function(){return x||0;},text:function(){return h.p;},textColor:function(){return h.kini?'#1a1303':h.depan?'#93a0b5':GOLD;},backColor:function(){return h.kini?GOLD:h.depan?'#141a24':'#2b230c';},visible:function(){return ok;},tickVisible:function(){return true;}}; }); }};
 // ---------- chart ----------
-function warna(){ var bm=ls('kg_pincol')==='bm', u=bm?'#3aa0ff':'#26c281', d=bm?'#ff5c6c':'#ff5964'; return {upColor:u,downColor:d,wickUpColor:u,wickDownColor:d,borderVisible:false}; }
-function pilihan(o){ return Object.assign({layout:{background:{type:'solid',color:'#05070d'},textColor:'#8291a8',fontSize:11,fontFamily:FT,attributionLogo:true},
-    grid:{vertLines:{visible:false},horzLines:{color:'rgba(138,153,179,.13)'}},rightPriceScale:{borderVisible:false,scaleMargins:{top:.13,bottom:.05}},crosshair:{mode:0},
+function warna(){ var bm=ls('kg_pincol')==='bm', u=bm?'#3aa0ff':'#26c281', d=bm?'#ff5c6c':'#ff5964'; if(!bm) return KBW.lilin(u,d); return {upColor:u,downColor:d,wickUpColor:u,wickDownColor:d,borderVisible:false}; }
+function pilihan(o){ return Object.assign({layout:{background:{type:'solid',color:KBW.bg()},textColor:KBW.teks(),fontSize:11,fontFamily:FT,attributionLogo:true},
+    grid:{vertLines:{visible:false},horzLines:{color:KBW.grid()}},rightPriceScale:{borderVisible:false,scaleMargins:{top:.13,bottom:.05}},crosshair:{mode:0},
     timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:6,minBarSpacing:.2,tickMarkFormatter:function(){ return ''; }},
     localization:{timeFormatter:function(t){ var x=new Date(t*1000); return HR[x.getUTCDay()]+' '+x.getUTCDate()+' '+BL[x.getUTCMonth()]+' '+x.toISOString().slice(11,16); }},handleScroll:{vertTouchDrag:tegak()}},o); }
 // ---------- skala harga (paksi kanan): tarik = besar / kecil, tekan dua kali = asal, macam TradingView ----------
@@ -121,7 +121,7 @@ function julat(n0){ if(!chart||!hari.length||!el||!el.clientWidth) return; if(ch
   var n=+(ls('kg_pinrng')||'2D').charAt(0)||2, k=hari.findIndex(function(h){return h.kini;}), a=hari[Math.max(0,k-n+1)].i, z=C.length; dahJulat=true; skalaAsal(); chart.timeScale().setVisibleLogicalRange({from:a-1.5,to:Math.max(z+(z-a)*.12,a+n*W92)}); }
 window.KGC={mula:mula,muat:muat,sedia:sedia,aktif:aktif,info:info,
   papar:function(){ if(!data) return; if(!window.LightweightCharts){ skrip().then(KGC.papar,beritahu); return; } lukis(); if(!dahJulat) julat(); info(); },
-  gaya:function(){ if(siri) siri.applyOptions(warna()); },julat:function(){ dahJulat=false; julat(); },
+  gaya:function(){ if(siri) siri.applyOptions(warna()); if(chart) chart.applyOptions({layout:{background:{type:'solid',color:KBW.bg()},textColor:KBW.teks()},grid:{horzLines:{color:KBW.grid()}}}); },julat:function(){ dahJulat=false; julat(); },
   vs:function(v){ vsOn=v; if(!chart) return; var t=chart.timeScale(), w=t.width(), r=t.getVisibleLogicalRange(); chart.applyOptions({handleScroll:{vertTouchDrag:tegak()}}); if(r) setTimeout(function(){ if(Math.abs(t.width()-w)>40) t.setVisibleLogicalRange(r); },90); },   // lebar panel berubah: hari yang sama kekal nampak
   foto:function(a,b){ return window.LightweightCharts&&chart?foto(a,b):null; },
   gambar:function(){ return aktif()&&chart?chart.takeScreenshot(true,false):null; },
