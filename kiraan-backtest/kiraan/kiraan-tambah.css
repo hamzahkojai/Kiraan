@@ -15,3 +15,7 @@
 #pinl .flB .kbtF{flex:0 0 46px;padding:0}
 #pinl .flB button:last-child{padding:0 11px}
 #pinl .flB .u{padding:0 8px;min-width:0}
+/* tiga butang tak muat sebaris dalam kad kecil: Follow dapat baris sendiri */
+#fl .fit .fa{flex-wrap:wrap}
+#fl .fit .fa .fo{flex:1 0 100%}
+#fl .fit .fa .fn{flex:1 1 44px}

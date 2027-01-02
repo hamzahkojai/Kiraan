@@ -20,5 +20,7 @@ try{ var C=window.parent!==window&&window.parent.Capacitor; if(C&&C.isNativePlat
 if(window.ServiceWorkerContainer) ServiceWorkerContainer.prototype.register=function(){ return this.ready; };
 // API key Google: kalau belum diisi di sini, BACA (tak ubah) yang pernah diisi dalam Kiraan Gold versi web di phone yang sama
 try{ if(me.dataset.nama==='k'&&!localStorage.getItem('kg_akey')){ var k=window.parent.KBT_KUNCI||g.call(localStorage,'kg_akey'); if(k) localStorage.setItem('kg_akey',k); } }catch(e){}
-window.KBT=window.parent!==window&&window.parent.KBT||{replay:function(){},tunjuk:function(){},keluar:function(){}};
+// dicari setiap kali dipakai, bukan disimpan sekali: cangkerang mungkin siap lepas iframe ni
+var kosong={replay:function(){},tunjuk:function(){},keluar:function(){}};
+Object.defineProperty(window,'KBT',{get:function(){ return window.parent!==window&&window.parent.KBT||kosong; }});
 })();

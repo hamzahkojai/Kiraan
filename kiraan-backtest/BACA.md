@@ -10,6 +10,11 @@ Dua app asal (`../kiraan-gold/`, APK di branch `android-app`, dan repo Backtest)
 - `alat/tambah/`: kod sambungan. `pra.js` asingkan simpanan (awalan `kbt_k_` dan `kbt_r_`), `kiraan-tambah.*` butang Replay, `replay-tambah.*` beza ikut Sheet, senarai hari sama beza, panel chart ikut.
 - `alat/bina.py`: salin dua app asal dan tampal sambungan. Berhenti dengan ralat kalau app asal dah berubah di tempat yang ditampal.
 
+## Kelancaran Replay
+Chart cuma pegang 3000 ke 6000 candle sekitar replay (`w0` = indeks `bars[]` untuk candle pertama dalam chart), sebab Lightweight Charts proses semula semua titik setiap candle baru. Kedudukan logik chart = indeks `bars[]` - `w0`; guna `pandang()` untuk simpan atau pulihkan pandangan. Tarik ke belakang = candle lama ditambah sendiri.
+
+`kiraan/` mesti dimuat oleh `app.js`, bukan `src` dalam `index.html`: kalau iframe siap dulu daripada `window.KBT`, semua butang Replay mati.
+
 ## Panel atas Replay
 Dari Kiraan, gambar MT5 yang tengah dibuka dibawa sekali (`KBX.gmb`) dan duduk di atas chart; butang Candle/Gambar keluar bila candle tarikh tu ada (data bermula 5 Jul 2018). Anak panah ikut galeri asal, dan langkau gambar yang terlalu dekat dengan hari replay. Dari "Hari sama beza", panel mula dengan candle.
 
