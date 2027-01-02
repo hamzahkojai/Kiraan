@@ -32,7 +32,7 @@ def salin_tambah(dst, *nama):
 K = ROOT / 'kiraan'
 shutil.rmtree(K, ignore_errors=True)
 shutil.copytree(KG, K, ignore=shutil.ignore_patterns('sw.js', 'manifest.json', 'screenshot-*', 'icon-512.png', 'icon-maskable-512.png'))
-salin_tambah(K, 'pra.js', 'kiraan-tambah.js', 'kiraan-tambah.css')
+salin_tambah(K, 'pra.js', 'warna.js', 'kiraan-tambah.js', 'kiraan-tambah.css')
 
 f = K / 'index.html'
 t = f.read_text()
@@ -43,7 +43,7 @@ t = tampal(t, [
      "Capacitor.registerPlugin('App'))); }catch(e){ CAPP=null; }\n    CAPP={addListener:function(){},exitApp:function(){ KBT.keluar(); }};"),
     # bar status telefon dah diberi ruang oleh cangkerang
     ("setProperty('--kg-sat','28px')", "setProperty('--kg-sat','0px')"),
-    ('<script src="./waktu.js"></script>', '<script src="./waktu.js"></script>\n<link rel="stylesheet" href="./kiraan-tambah.css">\n<script src="./kiraan-tambah.js"></script>'),
+    ('<script src="./waktu.js"></script>', '<script src="./waktu.js"></script>\n<script src="./warna.js"></script>\n<link rel="stylesheet" href="./kiraan-tambah.css">\n<script src="./kiraan-tambah.js"></script>'),
 ], 'kiraan/index.html')
 t, n = re.subn(r'(<head>)', r'\1\n<script src="./pra.js" data-nama="k"></script>', t, count=1)
 assert n == 1
@@ -56,6 +56,17 @@ f.write_text(tampal(f.read_text(), [
     ('key:X.L[X.i].kunci,', 'key:X.L[X.i].kunci,hari:X.L[X.i].hari,L:X.L,'),
     ('window.VS={banding:', 'window.VS={itemFav:itemFav,banding:'),
 ], 'vs.js'))
+
+# chart market ikut warna yang dipilih dalam Replay (warna.js). "Biru merah" dalam kad market tetap menang kalau dia pilih.
+f = K / 'carta.js'
+f.write_text(tampal(f.read_text(), [
+    ("d=bm?'#ff5c6c':'#ff5964'; return {", "d=bm?'#ff5c6c':'#ff5964'; if(!bm) return KBW.lilin(u,d); return {"),
+    ("color:'#05070d'},textColor:'#8291a8'", "color:KBW.bg()},textColor:KBW.teks()"),
+    ("horzLines:{color:'rgba(138,153,179,.13)'}", "horzLines:{color:KBW.grid()}"),
+    ("h.depan?'rgba(201,210,223,.28)':'rgba(232,238,247,.8)'", "KBW.cerah()?(h.depan?'rgba(40,48,62,.3)':'rgba(40,48,62,.75)'):h.depan?'rgba(201,210,223,.28)':'rgba(232,238,247,.8)'"),
+    ("c.fillStyle='#8291a8';", "c.fillStyle=KBW.teks();"),
+    ("gaya:function(){ if(siri) siri.applyOptions(warna()); }", "gaya:function(){ if(siri) siri.applyOptions(warna()); if(chart) chart.applyOptions({layout:{background:{type:'solid',color:KBW.bg()},textColor:KBW.teks()},grid:{horzLines:{color:KBW.grid()}}}); }"),
+], 'carta.js'))
 
 MAIN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>'
 f = K / 'follow.js'
@@ -80,11 +91,11 @@ R = ROOT / 'replay'
 shutil.rmtree(R, ignore_errors=True)
 R.mkdir()
 shutil.copy(BT / 'lightweight-charts.js', R)
-salin_tambah(R, 'pra.js', 'replay-tambah.js', 'replay-tambah.css', 'replay-ui.js', 'replay-ui.css', 'ikon-replay.webp')
+salin_tambah(R, 'pra.js', 'replay-tambah.js', 'replay-tambah.css', 'replay-ui.js', 'replay-ui.css', 'warna.js', 'warna.css', 'ikon-replay.webp')
 t = (BT / 'index.html').read_text()
 asas = re.search(r'Backtest Gold (v[\d.]+)</div>', t).group(1)
 HOOK = '''
-window.BT={get raw(){return raw},get bars(){return bars},get idx(){return idx},get open(){return open},get pend(){return pend},get closed(){return closed},get isSample(){return isSample},get baseTf(){return baseTf},get curSheet(){return curSheet},get selMode(){return selMode},
+window.BT={chart,series,reqSep,get ghost(){return ghost},get raw(){return raw},get bars(){return bars},get idx(){return idx},get open(){return open},get pend(){return pend},get closed(){return closed},get isSample(){return isSample},get baseTf(){return baseTf},get curSheet(){return curSheet},get selMode(){return selMode},
   cur,num,ls,toast,stop,run,goTime,openSheet,closeSheet,exitSel,save,segarAkaun(){showPrice();renderAcct()},segarBeza(){bezaTxt='';renderBeza()},tanyaTarikh(t){setSelFromT(t);renderDate();if(curSheet!=='sDate')openSheet('sDate');goTime(t,false);requestAnimationFrame(()=>sheetTo('dWarn'))}};
 '''
 LANCAR = """const WIN=3000;let w0=0,kiriQ=0;
@@ -99,7 +110,7 @@ t = tampal(t, [
     ('<link rel="manifest" href="manifest.webmanifest">', ''),
     ('<link rel="icon" href="icon-192.png">', ''),
     ('<link rel="apple-touch-icon" href="icon-192.png">', ''),
-    ('</style>\n</head>', '</style>\n<link rel="stylesheet" href="replay-tambah.css">\n<link rel="stylesheet" href="replay-ui.css">\n</head>'),
+    ('</style>\n</head>', '</style>\n<link rel="stylesheet" href="replay-tambah.css">\n<link rel="stylesheet" href="replay-ui.css">\n<link rel="stylesheet" href="warna.css">\n</head>'),
     ("fetch('manifest.webmanifest'", "fetch('../manifest.json'"),
     ('hamzahkojai.github.io/Backtest dalam', 'hamzahkojai.github.io/Kiraan/kiraan-backtest dalam'),
     ('manifest.webmanifest ada', 'manifest.json ada'),
@@ -137,12 +148,15 @@ t = tampal(t, [
     ("x0=ts.logicalToCoordinate(i-1),x1=ts.logicalToCoordinate(i);", "x0=ts.logicalToCoordinate(i-1-w0),x1=ts.logicalToCoordinate(i-w0);"),
     ("chart.timeScale().subscribeVisibleLogicalRangeChange(reqSep);", "chart.timeScale().subscribeVisibleLogicalRangeChange(reqSep);chart.timeScale().subscribeVisibleLogicalRangeChange(lagiKiri);"),
     ("selView=chart.timeScale().getVisibleLogicalRange();", "selView=pandang();"),
-    ("ghost.setData(bars.slice(idx+1));if(selView)try{chart.timeScale().setVisibleLogicalRange(selView)}catch(e){}", "ghost.setData(bars.slice(idx+1));pandang(selView);"),
+    ("ghost.setData(bars.slice(idx+1));if(selView)try{chart.timeScale().setVisibleLogicalRange(selView)}catch(e){}", "ghost.setData(bars.slice(idx+1));KBW.pakai();pandang(selView);"),
     ("if(!silent&&selView)try{chart.timeScale().setVisibleLogicalRange(selView)}catch(e){}reqSep()", "if(!silent)pandang(selView);reqSep()"),
     ("Math.min(bars.length-1,Math.round(lg))", "Math.min(bars.length-1,w0+Math.round(lg))"),
     ("x0=ts.logicalToCoordinate(selI);", "x0=ts.logicalToCoordinate(selI-w0);"),
     ("if(seen.has(p.id)||p.time>now)continue;", "if(seen.has(p.id)||p.time>now||bars[w0]&&p.time<bars[w0].time)continue;"),
     ("function renderAll(){reqSep();", "function renderAll(){kemasKiri();reqSep();"),
+    # warna pilihan sendiri (warna.js)
+    ("series.applyOptions({upColor:C[0],downColor:C[1],wickUpColor:C[0],wickDownColor:C[1]});", "window.TEMA=C;series.applyOptions({upColor:C[0],downColor:C[1],wickUpColor:C[0],wickDownColor:C[1]});"),
+    ("for(const id of ['a_bal','a_eq','a_fl','a_gp','a_gl']){const el=$(id);if(el)el._fl=null}", "if(window.KBW)KBW.pakai();for(const id of ['a_bal','a_eq','a_fl','a_gp','a_gl']){const el=$(id);if(el)el._fl=null}"),
     # kerja setiap frame yang tak nampak di skrin
     ("const fmtM=x=>(Math.round(x*100)/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});", "const NF=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),fmtM=x=>NF.format(Math.round(x*100)/100);"),
     ("pe.classList.remove('fu','fd');void pe.offsetWidth;", "pe.classList.remove('fu','fd');if(!document.body.classList.contains('glass'))void pe.offsetWidth;"),
@@ -162,7 +176,7 @@ t = t.replace('✎ Garis', 'Garis')   # pensel datang dari ikon 3D
 t, n = re.subn(r'(<head>)', r'\1\n<script src="pra.js" data-nama="r"></script>', t, count=1)
 assert n == 1
 i = t.rindex('</script>') + len('</script>')
-t = t[:i] + '\n<script src="replay-ui.js"></script>\n<script src="replay-tambah.js"></script>' + t[i:]
+t = t[:i] + '\n<script src="replay-ui.js"></script>\n<script src="warna.js"></script>\n<script src="replay-tambah.js"></script>' + t[i:]
 (R / 'index.html').write_text(t)
 
 # ---------- service worker ----------

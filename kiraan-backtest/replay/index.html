@@ -401,6 +401,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
 </style>
 <link rel="stylesheet" href="replay-tambah.css">
 <link rel="stylesheet" href="replay-ui.css">
+<link rel="stylesheet" href="warna.css">
 </head>
 <body>
 <div class="top">
@@ -578,7 +579,7 @@ body.glass .chk input[type=checkbox]:checked{background:linear-gradient(90deg,#0
 
   <div class="sec">Sesi</div>
   <button class="blk danger" id="resetBtn">Reset sesi</button>
-  <div class="ver">Kiraan Backtest v1.8 (enjin Backtest Gold v18.1)</div>
+  <div class="ver">Kiraan Backtest v1.9 (enjin Backtest Gold v18.1)</div>
   <p class="note">MT4: F2 → pilih symbol &amp; TF → Export. Contoh: <span class="num">2024.01.02,01:00,2062.92,2065.10,2060.00,2063.40,1234</span>. MT5 bertab pun boleh. Data &amp; sesi disimpan dalam phone ni — buka balik, sambung tempat sama.</p>
 </section>
 
@@ -1316,7 +1317,7 @@ function selRender(){const busy=open.length+pend.length;$('selTxt').textContent=
 function enterSel(){if(!bars.length)return;stop();if(drawMode)$('drawBtn').click();closeSheet();$('spdPop').hidden=true;
   selMode=true;selI=idx;selArm=false;selView=pandang();
   if(!ghost)ghost=chart.addCandlestickSeries({upColor:'rgba(31,157,107,.38)',downColor:'rgba(217,67,59,.38)',borderVisible:false,wickUpColor:'rgba(31,157,107,.38)',wickDownColor:'rgba(217,67,59,.38)',priceLineVisible:false,lastValueVisible:false,priceFormat:{type:'price',precision:2,minMove:.01}});
-  ghost.setData(bars.slice(idx+1));pandang(selView);
+  ghost.setData(bars.slice(idx+1));KBW.pakai();pandang(selView);
   document.querySelector('.ctrl').hidden=true;$('selBar').hidden=false;$('selBtn').classList.add('on');selRender();vib(10)}
 function exitSel(silent){if(!selMode)return;selMode=false;selArm=false;if(ghost)ghost.setData([]);
   document.querySelector('.ctrl').hidden=false;$('selBar').hidden=true;$('selBtn').classList.remove('on');
@@ -1403,15 +1404,15 @@ function setUiStyle(v){v=['glass','apple','magic'].includes(v)?v:'glass';documen
   if(v==='glass')document.body.classList.add('apple','glass');else document.body.classList.add(v);ls.set('uiStyle2',v);
   $('uiStyle').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
   const C={glass:['#2fd38a','#ff4d6d'],apple:['#30d158','#ff453a'],magic:['#1f9d6b','#d9433b']}[v];
-  series.applyOptions({upColor:C[0],downColor:C[1],wickUpColor:C[0],wickDownColor:C[1]});
+  window.TEMA=C;series.applyOptions({upColor:C[0],downColor:C[1],wickUpColor:C[0],wickDownColor:C[1]});
   chart.applyOptions({layout:{fontFamily:v==='magic'?'Archivo':'-apple-system,BlinkMacSystemFont,Inter,system-ui,sans-serif',textColor:v==='glass'?'rgba(214,222,255,.62)':'#8b929e'},grid:{horzLines:{color:v==='glass'?'rgba(255,255,255,.05)':'#1c222b'}}});
   const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content={glass:'#04060c',apple:'#000000',magic:'#0e1116'}[v];
-  for(const id of ['a_bal','a_eq','a_fl','a_gp','a_gl']){const el=$(id);if(el)el._fl=null}requestAnimationFrame(()=>{for(const id of ['a_bal','a_eq','a_fl','a_gp','a_gl'])fitEl($(id))})}
+  if(window.KBW)KBW.pakai();for(const id of ['a_bal','a_eq','a_fl','a_gp','a_gl']){const el=$(id);if(el)el._fl=null}requestAnimationFrame(()=>{for(const id of ['a_bal','a_eq','a_fl','a_gp','a_gl'])fitEl($(id))})}
 $('uiStyle').onclick=e=>{const b=e.target.closest('button[data-v]');if(b){setUiStyle(b.dataset.v);requestAnimationFrame(setTabsH)}};
 setUiStyle(ls.get('uiStyle2','glass'));renderTags();
 if(location.protocol==='file:'||location.hostname==='localhost')window.__bz={get open(){return open},get closed(){return closed},get idx(){return idx},get pend(){return pend},series};
 
-window.BT={get raw(){return raw},get bars(){return bars},get idx(){return idx},get open(){return open},get pend(){return pend},get closed(){return closed},get isSample(){return isSample},get baseTf(){return baseTf},get curSheet(){return curSheet},get selMode(){return selMode},
+window.BT={chart,series,reqSep,get ghost(){return ghost},get raw(){return raw},get bars(){return bars},get idx(){return idx},get open(){return open},get pend(){return pend},get closed(){return closed},get isSample(){return isSample},get baseTf(){return baseTf},get curSheet(){return curSheet},get selMode(){return selMode},
   cur,num,ls,toast,stop,run,goTime,openSheet,closeSheet,exitSel,save,segarAkaun(){showPrice();renderAcct()},segarBeza(){bezaTxt='';renderBeza()},tanyaTarikh(t){setSelFromT(t);renderDate();if(curSheet!=='sDate')openSheet('sDate');goTime(t,false);requestAnimationFrame(()=>sheetTo('dWarn'))}};
 /* ---------- boot ---------- */
 if(!ls.get('setupDone',false))setTimeout(()=>openSheet('sAcct'),600);
@@ -1424,6 +1425,7 @@ idb('readonly',st=>st.get('data')).then(d=>{
 }
 </script>
 <script src="replay-ui.js"></script>
+<script src="warna.js"></script>
 <script src="replay-tambah.js"></script>
 </body>
 </html>

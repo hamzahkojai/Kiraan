@@ -21,6 +21,9 @@ Dari Kiraan, gambar MT5 yang tengah dibuka dibawa sekali (`KBX.gmb`) dan duduk d
 ## Rupa skrin Replay
 `alat/tambah/replay-ui.*`: bar atas cuma tunjuk floating (tekan atau tarik ke bawah = akaun, harga, beza, tarikh), SL/TP/lot dalam satu kad yang keluar bila tekan nombor lot. Elemen asal dialihkan, id kekal. Ikon 3D dijana oleh `alat/ikon3d/ikon.py` jadi `ikon-replay.webp`; jangan sunting gambar tu dengan tangan.
 
+## Warna chart
+`alat/tambah/warna.*` (Replay > Lagi > Warna background dan candle): background, candle naik, candle turun. Asal hitam pekat. Disimpan dalam `kbt_warna` milik cangkerang, jadi chart market dalam Kiraan ikut sekali. Apa-apa lukisan baru atas chart mesti boleh dibaca pada background cerah (`KBW.cerah()`).
+
 ## Keluarkan versi baru
 1. Ubah `alat/tambah/` atau `alat/bina.py`, naikkan `alat/VERSI`.
 2. `python3 alat/bina.py <folder repo Backtest>` (kemas kini dari Kiraan Gold / Backtest Gold pun guna arahan sama).
